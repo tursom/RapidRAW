@@ -348,6 +348,30 @@ fn save_viewer_state(app_handle: &AppHandle, window: &tauri::WebviewWindow) {
 }
 
 #[cfg(not(target_os = "android"))]
+pub fn flush_viewer_state(app_handle: &AppHandle) -> Result<(), String> {
+    let Some(window) = app_handle.get_webview_window(VIEWER_LABEL) else {
+        return Ok(());
+    };
+    if window.is_minimized().map_err(|e| e.to_string())? {
+        return Ok(());
+    }
+    let size = window.inner_size().map_err(|e| e.to_string())?;
+    let position = window.outer_position().map_err(|e| e.to_string())?;
+    crate::write_window_state_checked(
+        app_handle,
+        VIEWER_STATE_FILE,
+        &crate::WindowState {
+            width: size.width,
+            height: size.height,
+            x: position.x,
+            y: position.y,
+            maximized: window.is_maximized().unwrap_or(false),
+            fullscreen: window.is_fullscreen().unwrap_or(false),
+        },
+    )
+}
+
+#[cfg(not(target_os = "android"))]
 fn place_viewer(
     app_handle: &AppHandle,
     window: &tauri::WebviewWindow,
@@ -433,7 +457,7 @@ pub async fn open_viewer_window(title: String, app_handle: AppHandle) -> Result<
 
     #[cfg(not(target_os = "android"))]
     {
-        let window = tauri::WebviewWindowBuilder::new(
+        let window_builder = tauri::WebviewWindowBuilder::new(
             &app_handle,
             VIEWER_LABEL,
             tauri::WebviewUrl::App("index.html".into()),
@@ -443,9 +467,8 @@ pub async fn open_viewer_window(title: String, app_handle: AppHandle) -> Result<
         .decorations(true)
         .focused(false)
         .visible(false)
-        .min_inner_size(VIEWER_MIN_SIZE.0, VIEWER_MIN_SIZE.1)
-        .build()
-        .map_err(|e| e.to_string())?;
+        .min_inner_size(VIEWER_MIN_SIZE.0, VIEWER_MIN_SIZE.1);
+        let window = window_builder.build().map_err(|e| e.to_string())?;
 
         let saved = place_viewer(&app_handle, &window);
 

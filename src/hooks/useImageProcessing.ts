@@ -12,6 +12,8 @@ import { debouncedSave, getOriginalAdjustments } from './useEditorActions';
 import { globalImageCache } from '../utils/ImageLRUCache';
 import { prepareAdjustmentsPayload } from '../utils/backendPayload';
 import { calculateTargetResolution, getVisibleImageRegion } from '../utils/previewResolution';
+import { isHistoryMode } from '../utils/appMode';
+import { registerDataFlusher, trackDataWrite } from '../utils/pendingDataWrites';
 
 const isWgpuRender = (buffer: ArrayBuffer) => new TextDecoder().decode(buffer.slice(0, 11)) === 'WGPU_RENDER';
 
@@ -70,6 +72,7 @@ export function useImageProcessing(
   const inFlightCountRef = useRef(0);
   const pendingApplyRef = useRef<{ adjustments: Adjustments; targetRes?: number } | null>(null);
   const dragIdleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const unsavedSyncRef = useRef(new Map<string, Partial<Adjustments>>());
   const activeWaveformChannelRef = useRef(activeWaveformChannel);
   activeWaveformChannelRef.current = activeWaveformChannel;
 
@@ -447,6 +450,69 @@ export function useImageProcessing(
     };
   }, [isComparing, setEditor]);
 
+  const queueDirtyAdjustments = useCallback(() => {
+    // Read live state: migration can begin before React runs the edit's effect,
+    // while dragging, or while the final render is still waiting in its idle timer.
+    const { selectedImage: image, adjustments: current } = useEditorStore.getState();
+    if (!image?.isReady) return;
+    const prev = prevAdjustmentsRef.current;
+    if (!prev || prev.path !== image.path) {
+      prevAdjustmentsRef.current = { path: image.path, adjustments: current };
+      return;
+    }
+    if (prev.adjustments === current) return;
+    debouncedSave(image.path, current);
+
+    const settings = useSettingsStore.getState().appSettings?.copyPasteSettings;
+    const otherPaths = useLibraryStore.getState().multiSelectedPaths.filter((p) => p !== image.path);
+    if (settings?.autoSync && otherPaths.length > 0) {
+      const delta: Partial<Adjustments> = {};
+      const includedKeys = settings.includedAdjustments || COPYABLE_ADJUSTMENT_KEYS;
+      for (const key of Object.keys(current) as Array<keyof Adjustments>) {
+        if (
+          includedKeys.includes(key as string) &&
+          JSON.stringify(current[key]) !== JSON.stringify(prev.adjustments[key])
+        ) {
+          (delta as any)[key] = current[key];
+        }
+      }
+      if (Object.keys(delta).length > 0) {
+        if (!isHistoryMode()) {
+          otherPaths.forEach((path) => globalImageCache.delete(path));
+          void invoke(Invokes.ApplyAdjustmentsToPaths, { paths: otherPaths, adjustments: delta }).catch((err) => {
+            console.error('Failed to apply adjustments to multi-selection:', err);
+          });
+        } else {
+          otherPaths.forEach((path) => {
+            globalImageCache.delete(path);
+            // Carry unsaved fields forward when another edit supersedes a failed
+            // auto-sync, so its latest retry includes every still-dirty field.
+            const snapshot = { ...unsavedSyncRef.current.get(path), ...delta };
+            unsavedSyncRef.current.set(path, snapshot);
+            const save = () =>
+              invoke(Invokes.ApplyAdjustmentsToPaths, { paths: [path], adjustments: snapshot }).then(() => {
+                if (unsavedSyncRef.current.get(path) === snapshot) unsavedSyncRef.current.delete(path);
+              });
+            const saving = trackDataWrite(`auto-sync:${path}`, save(), save);
+            void saving.catch((err) => console.error('Failed to apply adjustments to multi-selection:', err));
+          });
+        }
+      }
+    }
+    prevAdjustmentsRef.current = { path: image.path, adjustments: current };
+  }, [prevAdjustmentsRef]);
+
+  useEffect(
+    () =>
+      registerDataFlusher(() => {
+        if (!isHistoryMode()) return;
+        queueDirtyAdjustments();
+        // This flusher may run after the debounce's own flusher in the registry.
+        return debouncedSave.flush();
+      }),
+    [queueDirtyAdjustments],
+  );
+
   useEffect(() => {
     if (!selectedImage?.isReady) return;
 
@@ -471,39 +537,7 @@ export function useImageProcessing(
 
         if (previewOverride) return;
 
-        const prev = prevAdjustmentsRef.current;
-
-        if (!prev || prev.path !== selectedImage.path) {
-          prevAdjustmentsRef.current = { path: selectedImage.path, adjustments };
-          return;
-        }
-
-        const hasAdjustmentsChanged = prev.adjustments !== adjustments;
-
-        if (hasAdjustmentsChanged) {
-          debouncedSave(selectedImage.path, adjustments);
-
-          const otherPaths = multiSelectedPaths.filter((p) => p !== selectedImage.path);
-          if (appSettings?.copyPasteSettings?.autoSync && otherPaths.length > 0) {
-            const delta: Partial<Adjustments> = {};
-            const includedKeys = appSettings?.copyPasteSettings?.includedAdjustments || COPYABLE_ADJUSTMENT_KEYS;
-            for (const key of Object.keys(adjustments) as Array<keyof Adjustments>) {
-              if (includedKeys.includes(key as string)) {
-                if (JSON.stringify(adjustments[key]) !== JSON.stringify(prev.adjustments[key])) {
-                  (delta as any)[key] = adjustments[key];
-                }
-              }
-            }
-            if (Object.keys(delta).length > 0) {
-              otherPaths.forEach((p) => globalImageCache.delete(p));
-              invoke(Invokes.ApplyAdjustmentsToPaths, { paths: otherPaths, adjustments: delta }).catch((err) => {
-                console.error('Failed to apply adjustments to multi-selection:', err);
-              });
-            }
-          }
-
-          prevAdjustmentsRef.current = { path: selectedImage.path, adjustments };
-        }
+        queueDirtyAdjustments();
       }, 50);
     }
 

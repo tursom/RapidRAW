@@ -277,6 +277,8 @@ pub async fn start_background_indexing(
     app_handle: AppHandle,
     state: State<'_, AppState>,
 ) -> Result<(), String> {
+    #[cfg(not(target_os = "android"))]
+    let write = crate::storage_location::data_write_guard()?;
     if let Some(handle) = state.indexing_task_handle.lock().unwrap().take() {
         println!("Cancelling previous indexing task.");
         handle.abort();
@@ -303,6 +305,9 @@ pub async fn start_background_indexing(
     let app_handle_clone = app_handle.clone();
 
     let task: JoinHandle<()> = tokio::spawn(async move {
+        // Retain admission through model inference, thumbnail generation and sidecar writes.
+        #[cfg(not(target_os = "android"))]
+        let _write = write;
         let image_paths: Vec<PathBuf> = match fs::read_dir(&folder_path) {
             Ok(entries) => entries
                 .filter_map(Result::ok)
@@ -374,41 +379,72 @@ pub async fn start_background_indexing(
                         gpu_context_inner.as_ref(),
                     ) {
                         Ok(image) => {
-                            if let Ok(ai_tags) = generate_tags_with_clip(
+                            match generate_tags_with_clip(
                                 &image,
                                 &clip_models_inner.model,
                                 &clip_models_inner.tokenizer,
                                 (*tags_inner).clone(),
                                 ai_tag_count,
                             ) {
-                                println!("Found AI tags for {}: {:?}", path_str, ai_tags);
+                                Ok(ai_tags) => {
+                                    println!("Found AI tags for {}: {:?}", path_str, ai_tags);
 
-                                let _ = crate::exif_processing::update_sidecar(
-                                    &sidecar_path,
-                                    &source_path,
-                                    |metadata| {
-                                        let mut existing_tags: HashSet<String> = metadata
-                                            .tags
-                                            .take()
-                                            .unwrap_or_default()
-                                            .into_iter()
-                                            .collect();
+                                    let updated = crate::exif_processing::update_sidecar(
+                                        &sidecar_path,
+                                        &source_path,
+                                        |metadata| {
+                                            let mut existing_tags: HashSet<String> = metadata
+                                                .tags
+                                                .take()
+                                                .unwrap_or_default()
+                                                .into_iter()
+                                                .collect();
 
-                                        existing_tags.extend(ai_tags);
+                                            existing_tags.extend(ai_tags);
 
-                                        let mut final_tags: Vec<String> =
-                                            existing_tags.into_iter().collect();
-                                        final_tags.sort_unstable();
+                                            let mut final_tags: Vec<String> =
+                                                existing_tags.into_iter().collect();
+                                            final_tags.sort_unstable();
 
-                                        metadata.tags = Some(final_tags);
-                                    },
-                                );
+                                            metadata.tags = Some(final_tags);
+                                        },
+                                    );
+                                    #[cfg(target_os = "android")]
+                                    let _ = updated;
+                                    #[cfg(not(target_os = "android"))]
+                                    if let Err(error) = updated {
+                                        let _ = app_handle_inner.emit(
+                                            "indexing-error",
+                                            format!(
+                                                "Failed to save tags for {}: {}",
+                                                path_str, error
+                                            ),
+                                        );
+                                    }
+                                }
+                                #[cfg(not(target_os = "android"))]
+                                Err(error) => {
+                                    let _ = app_handle_inner.emit(
+                                        "indexing-error",
+                                        format!(
+                                            "Failed to generate tags for {}: {}",
+                                            path_str, error
+                                        ),
+                                    );
+                                }
+                                #[cfg(target_os = "android")]
+                                Err(_) => {}
                             }
                         }
                         Err(e) => {
                             eprintln!(
                                 "Could not get or generate image for tagging {}: {}",
                                 path_str, e
+                            );
+                            #[cfg(not(target_os = "android"))]
+                            let _ = app_handle_inner.emit(
+                                "indexing-error",
+                                format!("Could not load image for tagging {}: {}", path_str, e),
                             );
                         }
                     }
@@ -478,17 +514,34 @@ pub fn add_tag_for_paths(
     tag: String,
     app_handle: AppHandle,
 ) -> Result<(), String> {
-    paths.par_iter().for_each(|path| {
-        let tag_clone = tag.clone();
-        if let Err(e) = modify_tags_for_path(path, &app_handle, |tags| {
-            if !tags.contains(&tag_clone) {
-                tags.push(tag_clone.clone());
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
+    #[cfg(not(target_os = "android"))]
+    {
+        paths.par_iter().try_for_each(|path| {
+            let tag_clone = tag.clone();
+            modify_tags_for_path(path, &app_handle, |tags| {
+                if !tags.contains(&tag_clone) {
+                    tags.push(tag_clone.clone());
+                }
+            })
+            .map_err(|e| format!("Failed to add tag to {}: {}", path, e))
+        })
+    }
+    #[cfg(target_os = "android")]
+    {
+        paths.par_iter().for_each(|path| {
+            let tag_clone = tag.clone();
+            if let Err(e) = modify_tags_for_path(path, &app_handle, |tags| {
+                if !tags.contains(&tag_clone) {
+                    tags.push(tag_clone.clone());
+                }
+            }) {
+                eprintln!("Failed to add tag to {}: {}", path, e);
             }
-        }) {
-            eprintln!("Failed to add tag to {}: {}", path, e);
-        }
-    });
-    Ok(())
+        });
+        Ok(())
+    }
 }
 
 #[tauri::command]
@@ -497,15 +550,30 @@ pub fn remove_tag_for_paths(
     tag: String,
     app_handle: AppHandle,
 ) -> Result<(), String> {
-    paths.par_iter().for_each(|path| {
-        let tag_clone = tag.clone();
-        if let Err(e) = modify_tags_for_path(path, &app_handle, |tags| {
-            tags.retain(|t| t != &tag_clone);
-        }) {
-            eprintln!("Failed to remove tag from {}: {}", path, e);
-        }
-    });
-    Ok(())
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
+    #[cfg(not(target_os = "android"))]
+    {
+        paths.par_iter().try_for_each(|path| {
+            let tag_clone = tag.clone();
+            modify_tags_for_path(path, &app_handle, |tags| {
+                tags.retain(|t| t != &tag_clone);
+            })
+            .map_err(|e| format!("Failed to remove tag from {}: {}", path, e))
+        })
+    }
+    #[cfg(target_os = "android")]
+    {
+        paths.par_iter().for_each(|path| {
+            let tag_clone = tag.clone();
+            if let Err(e) = modify_tags_for_path(path, &app_handle, |tags| {
+                tags.retain(|t| t != &tag_clone);
+            }) {
+                eprintln!("Failed to remove tag from {}: {}", path, e);
+            }
+        });
+        Ok(())
+    }
 }
 
 fn rrdata_source_path(rrdata: &Path) -> Option<PathBuf> {
@@ -534,6 +602,8 @@ fn retain_tags_under(
     app_handle: &AppHandle,
     keep: impl Fn(&str) -> bool,
 ) -> Result<usize, String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     if !Path::new(root_path).exists() {
         return Err(format!("Root path does not exist: {}", root_path));
     }
@@ -569,6 +639,15 @@ fn retain_tags_under(
                 }
             }
         });
+        #[cfg(not(target_os = "android"))]
+        let updated =
+            updated.map_err(|e| format!("Failed to update tags in {}: {}", path.display(), e))?;
+        #[cfg(not(target_os = "android"))]
+        {
+            updated_count += 1;
+            sync_xmp_for_rrdata(path, &updated, enable_xmp_sync, create_xmp_if_missing);
+        }
+        #[cfg(target_os = "android")]
         if let Ok(metadata) = updated {
             updated_count += 1;
             sync_xmp_for_rrdata(path, &metadata, enable_xmp_sync, create_xmp_if_missing);

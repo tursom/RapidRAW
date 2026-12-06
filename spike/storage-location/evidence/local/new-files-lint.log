@@ -1,0 +1,2 @@
+npm notice run npx
+npm notice run 'eslint' spike/storage-location src/store/useStorageLocationStore.ts src/components/modals/StorageLocationModal.tsx src/components/panel/settings/StorageLocationSettings.tsx src/utils/pendingDataWrites.ts

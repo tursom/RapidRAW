@@ -1,0 +1,51 @@
+{
+  "scope": "TASKS.md task 7.5 desktop data storage location",
+  "implementationComplete": true,
+  "allPlatformAcceptanceComplete": false,
+  "windowsNative": {
+    "buildExitCode": 0,
+    "identifier": "io.github.tursom.RapidRAW.storage-test75",
+    "binarySha256": "cac9c2a47fc69131986b03c6583487ef8832e66abef9de358aa822361d57d0ce",
+    "sourceFilesVerified": 104,
+    "migrationRoundTrip": "passed",
+    "keepDeleteBothDirections": "passed",
+    "missingCustomHeadlessExitCode": 2,
+    "ownedAppsRemaining": 0,
+    "scheduledTasksRemoved": 16,
+    "generatedData": "preserved on E:"
+  },
+  "windowsFilesystemAndProcessLockTests": 51,
+  "linuxFilesystemAndProcessLockTests": 55,
+  "linuxIntegratedTestsBeforeCacheCleanup": {
+    "storage": 57,
+    "lut": 1,
+    "originalRawLogs": "removed by workspace cache cleanup; observed passing in session"
+  },
+  "browserTests": {
+    "ui": 19,
+    "realHookRegressions": 18,
+    "nativeTransport": "mock"
+  },
+  "androidExtractedCompatibilityTests": 26,
+  "nativeAndroidTested": false,
+  "typescript": {
+    "baselineDiagnostics": 57,
+    "finalDiagnostics": 57,
+    "addedFileCodeCounts": 0,
+    "wholeProjectGreen": false
+  },
+  "mac": {
+    "preflightNativeDirectoriesLogsAssetAndRender": "observed",
+    "finalFeatureBuildMigrationFilmstripAndCleanup": "pending",
+    "host": "192.168.0.50",
+    "connectionFailure": "No route to host"
+  },
+  "manualCasesPending": [
+    "real disk unplug/replug",
+    "space exhaustion",
+    "antivirus/file locks",
+    "native recovery/folder chooser clicks",
+    "native existing-data selection",
+    "large native-copy cancellation"
+  ]
+}

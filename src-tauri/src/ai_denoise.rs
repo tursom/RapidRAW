@@ -46,17 +46,48 @@ fn cache() -> std::sync::MutexGuard<'static, DenoiseCache> {
 }
 
 pub fn initialize_cache_dir(cache_dir: PathBuf) {
+    #[cfg(not(target_os = "android"))]
+    let _write = match crate::storage_location::data_write_guard() {
+        Ok(write) => write,
+        Err(error) => {
+            log::error!("Cannot initialize AI denoise cache: {}", error);
+            return;
+        }
+    };
     let dir = cache_dir.join("ai_denoise");
+    // The cache root must already exist; never recursively recreate an unavailable root.
+    #[cfg(not(target_os = "android"))]
+    let initialized = fs::create_dir(&dir);
+    #[cfg(target_os = "android")]
     let _ = fs::create_dir_all(&dir);
+    #[cfg(not(target_os = "android"))]
+    if let Err(error) = initialized
+        && !(error.kind() == std::io::ErrorKind::AlreadyExists && dir.is_dir())
+    {
+        log::error!("Cannot initialize AI denoise cache: {}", error);
+        return;
+    }
     cache().dir = Some(dir);
 }
 
 pub fn set_disk_cache_limit_gb(limit_gb: u32) {
+    #[cfg(not(target_os = "android"))]
+    let write = match crate::storage_location::data_write_guard() {
+        Ok(write) => write,
+        Err(error) => {
+            log::error!("Cannot change AI denoise cache limit: {}", error);
+            return;
+        }
+    };
     let limit = u64::from(limit_gb.max(1)) * 1024 * 1024 * 1024;
     if DISK_CACHE_LIMIT_BYTES.swap(limit, Ordering::Relaxed) > limit
         && let Some(dir) = cache().dir.clone()
     {
-        std::thread::spawn(move || evict_disk_cache(&dir, None));
+        std::thread::spawn(move || {
+            #[cfg(not(target_os = "android"))]
+            let _write = write;
+            evict_disk_cache(&dir, None);
+        });
     }
 }
 
@@ -209,7 +240,14 @@ fn read_from_disk(key: &str, source: &str) -> Option<DenoisedBase> {
         .read_exact(bytemuck::cast_slice_mut(&mut data))
         .ok()?;
 
-    if let Ok(file) = File::options().write(true).open(&path) {
+    // Cache reads may continue during migration; touching their LRU timestamp is a write.
+    #[cfg(not(target_os = "android"))]
+    let touch_admission = crate::storage_location::data_write_guard();
+    #[cfg(not(target_os = "android"))]
+    let may_touch = touch_admission.is_ok();
+    #[cfg(target_os = "android")]
+    let may_touch = true;
+    if may_touch && let Ok(file) = File::options().write(true).open(&path) {
         let _ = file.set_modified(SystemTime::now());
     }
 
@@ -224,6 +262,8 @@ fn read_from_disk(key: &str, source: &str) -> Option<DenoisedBase> {
 }
 
 fn write_to_disk(entry: &DenoisedBase) -> Result<(), String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let path = entry_path(&entry.key).ok_or("AI denoise cache directory is not initialized")?;
     let tmp_path = path.with_extension("tmp");
 
@@ -458,6 +498,9 @@ fn denoise_into_cache(
         height,
         data,
     });
+    #[cfg(not(target_os = "android"))]
+    write_to_disk(&entry).map_err(|e| format!("Failed to persist AI denoise cache: {}", e))?;
+    #[cfg(target_os = "android")]
     if let Err(e) = write_to_disk(&entry) {
         log::warn!("Failed to persist AI denoise cache: {}", e);
     }
@@ -493,13 +536,19 @@ async fn generate(
     key: String,
     source: String,
     fingerprint: u64,
+    #[cfg(not(target_os = "android"))] admission: Arc<crate::storage_location::DataWriteGuard>,
 ) -> Result<(), String> {
     let state = app_handle.state::<AppState>();
     let session = load_session(app_handle, method).await?;
 
     let progress_handle = app_handle.clone();
     let loaded_path = loaded_image.path.clone();
+    #[cfg(not(target_os = "android"))]
+    let blocking_admission = Arc::clone(&admission);
     tokio::task::spawn_blocking(move || {
+        // Blocking inference outlives an aborted async coordinator.
+        #[cfg(not(target_os = "android"))]
+        let _write = blocking_admission;
         denoise_into_cache(
             &loaded_image.image,
             session.as_ref(),
@@ -527,6 +576,8 @@ async fn generate(
         let thumbnail_handle = app_handle.clone();
         crate::file_management::add_to_thumbnail_queue(&state, 1, app_handle);
         tauri::async_runtime::spawn_blocking(move || {
+            #[cfg(not(target_os = "android"))]
+            let _write = admission;
             let settings =
                 crate::app_settings::load_settings(thumbnail_handle.clone()).unwrap_or_default();
             crate::file_management::regenerate_thumbnails(
@@ -550,6 +601,18 @@ pub fn ensure_generated(
         return;
     }
 
+    #[cfg(not(target_os = "android"))]
+    let admission = match crate::storage_location::data_write_guard() {
+        Ok(write) => Arc::new(write),
+        Err(error) => {
+            let _ = app_handle.emit(
+                "ai-denoise-error",
+                serde_json::json!({ "path": loaded_image.path, "error": error }),
+            );
+            return;
+        }
+    };
+
     let source = source_string(&loaded_image.path);
     let method = DenoiseMethod::from_adjustments(adjustments);
     let key = entry_key(&source, method);
@@ -570,6 +633,8 @@ pub fn ensure_generated(
     );
 
     tauri::async_runtime::spawn(async move {
+        #[cfg(not(target_os = "android"))]
+        let _write = admission;
         let result = generate(
             &app_handle,
             loaded_image,
@@ -577,6 +642,8 @@ pub fn ensure_generated(
             key.clone(),
             source,
             fingerprint,
+            #[cfg(not(target_os = "android"))]
+            Arc::clone(&_write),
         )
         .await;
         cache().pending.remove(&key);
@@ -616,6 +683,8 @@ pub fn generate_for_base(
     base: &DynamicImage,
     method: DenoiseMethod,
 ) -> Result<bool, String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let source = source_string(path);
     let key = entry_key(&source, method);
     if !cache().pending.insert(key.clone()) {
@@ -681,6 +750,8 @@ fn cache_files() -> Vec<(PathBuf, u64)> {
 
 #[tauri::command]
 pub fn clear_ai_denoise_cache() -> Result<(), String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     for (path, _) in cache_files() {
         fs::remove_file(&path)
             .map_err(|e| format!("Failed to remove {}: {}", path.display(), e))?;

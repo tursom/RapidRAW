@@ -79,6 +79,8 @@ pub fn load_api_key(app_handle: &AppHandle) -> ApiKeyInfo {
 }
 
 pub fn save_api_key(app_handle: &AppHandle, api_key: &str) -> Result<ApiKeyInfo, String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let api_key = api_key.trim();
     let path = key_file(app_handle)?;
     let in_credential_store = secrets::save(api_key) && !api_key.is_empty();
@@ -88,6 +90,9 @@ pub fn save_api_key(app_handle: &AppHandle, api_key: &str) -> Result<ApiKeyInfo,
         }
     } else {
         if let Some(parent) = path.parent() {
+            #[cfg(not(target_os = "android"))]
+            crate::storage_location::ensure_data_root(parent)?;
+            #[cfg(target_os = "android")]
             fs::create_dir_all(parent).map_err(|e| e.to_string())?;
         }
         fs::write(&path, api_key).map_err(|e| e.to_string())?;

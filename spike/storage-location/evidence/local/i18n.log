@@ -1,0 +1,3 @@
+npm notice run i18n:runtime-check
+npm notice run node src/i18n/check-runtime.mjs
+Validated 1890 plural resolutions and 31411 placeholder sets across 17 locales.

@@ -23,6 +23,7 @@ import ExportPanel from './components/panel/right/ExportPanel';
 import GlobalTooltip from './components/ui/GlobalTooltip';
 import AppModals from './components/modals/AppModals';
 import AppPanelModal from './components/modals/AppPanelModal';
+import StorageLocationModal from './components/modals/StorageLocationModal';
 
 import SidePanelArea from './components/panel/SidePanelArea';
 import { PANEL_ICONS } from './components/panel/PanelSwitcher';
@@ -1106,6 +1107,7 @@ function App() {
           handleCreateAlbumItem={handleCreateAlbumItem}
           handleRenameAlbumItem={handleRenameAlbumItem}
         />
+        <StorageLocationModal />
         <ToastContainer
           position="bottom-right"
           autoClose={5000}

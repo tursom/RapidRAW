@@ -1,0 +1,139 @@
+import { mockIPC, mockWindows } from '@tauri-apps/api/mocks';
+import { emit } from '@tauri-apps/api/event';
+import React, { useEffect, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import '../../src/i18n';
+import '../../src/styles.css';
+import i18n from 'i18next';
+import StorageLocationModal from '../../src/components/modals/StorageLocationModal';
+import StorageLocationSettings from '../../src/components/panel/settings/StorageLocationSettings';
+import SpeedEditOverlay from '../../src/components/panel/editor/overlays/SpeedEditOverlay';
+import Slider from '../../src/components/ui/Slider';
+import { ToastContainer } from 'react-toastify';
+import { THEMES, DEFAULT_THEME_ID } from '../../src/utils/themes';
+import { Panel } from '../../src/components/ui/AppProperties';
+import { useStorageLocationStore as store, isStorageLocationBusy } from '../../src/store/useStorageLocationStore';
+import { useSettingsStore } from '../../src/store/useSettingsStore';
+import { useEditorStore } from '../../src/store/useEditorStore';
+import { useUIStore } from '../../src/store/useUIStore';
+import { useProcessStore, JobKind, JobStatus } from '../../src/store/useProcessStore';
+import { Status } from '../../src/components/ui/ExportImportProperties';
+import { registerDataFlusher, trackDataWrite } from '../../src/utils/pendingDataWrites';
+
+Object.entries(THEMES.find(t => t.id === DEFAULT_THEME_ID)!.cssVariables).forEach(([key, value]) => document.documentElement.style.setProperty(key, value));
+const query = new URLSearchParams(location.search);
+const first = query.has('first');
+const platform = query.get('platform') ?? 'windows';
+let info: any = {
+  currentPath: 'C:\\AppData\\RapidRAW', custom: false, bytes: 4000, busy: false,
+  ...(first ? { firstRunParent: 'D:\\', firstRunTarget: 'D:\\RapidRAW Data' } : {}),
+  ...(query.has('cleanup') ? { pendingCleanup: { paths: ['C:\\old-data'], bytes: 1000, ask: true, automatic: query.has('automatic') } } : {}),
+};
+const calls: any[] = [];
+let folder: string | null = 'E:\\测试 [data]';
+let existing = false;
+let removable = false;
+let failure: Record<string, string> = {};
+let resolveStart: () => void;
+let rejectStart: (error: string) => void;
+let releaseSave: (() => void) | null = null;
+let heldFlush = false;
+let targetValue = 0;
+let keyboardLeaks: string[] = [];
+mockWindows('main');
+mockIPC(async (cmd, args: any) => {
+  calls.push({ cmd, args });
+  if (failure[cmd]) throw failure[cmd];
+  switch (cmd) {
+    case 'storage_location_info': return structuredClone(info);
+    case 'plugin:dialog|open': return folder;
+    case 'storage_location_prepare': return {
+      id: 'plan-1', from: info.currentPath, to: args.restoreDefault ? 'C:\\default' : args.folder.replace(/[\\/]$/, '') + '\\RapidRAW Data',
+      existing, removable, bytes: 2048, firstRun: first,
+    };
+    case 'storage_location_stay_default': info.firstRunParent = null; info.firstRunTarget = null; return;
+    case 'storage_location_start': return new Promise<void>((resolve, reject) => { resolveStart = resolve; rejectStart = reject; });
+    case 'storage_location_cancel': return;
+    case 'storage_location_cleanup':
+      if (args.delete) info.pendingCleanup = null;
+      else info.pendingCleanup.ask = false;
+      return structuredClone(info);
+    case 'storage_location_open': return;
+    default: throw new Error('Unconfigured IPC ' + cmd);
+  }
+}, { shouldMockEvents: true });
+useSettingsStore.setState({ osPlatform: platform, appSettings: {} as any });
+useUIStore.setState({ activeView: 'editor', activePanel: Panel.Adjustments, isSettingsOpen: false });
+registerDataFlusher(async () => {
+  calls.push({ cmd: 'flush:start', dialog: store.getState().dialog });
+  if (heldFlush) await new Promise<void>((resolve) => { releaseSave = resolve; });
+  calls.push({ cmd: 'flush:done' });
+});
+function Probe() {
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => { keyboardLeaks.push(e.code); };
+    window.addEventListener('keydown', handler, true);
+    return () => window.removeEventListener('keydown', handler, true);
+  }, []);
+  return null;
+}
+function Fixture() {
+  const [settings, setSettings] = useState(true);
+  const adjustments = useEditorStore((s) => s.adjustments);
+  return <>
+    <button id="toggle-settings" onClick={() => setSettings(!settings)}>Settings</button>
+    {settings && <StorageLocationSettings />}
+    <div data-panel={Panel.Adjustments} style={{ height: 200, position: 'relative' }}>
+      <Slider label="Exposure" value={adjustments.exposure} min={-5} max={5} step={0.1} defaultValue={0}
+        onChange={(value) => { targetValue = value; useEditorStore.getState().setEditor({ adjustments: { ...useEditorStore.getState().adjustments, exposure: value } }); }} />
+      <SpeedEditOverlay />
+    </div>
+    <StorageLocationModal />
+    <Probe />
+    <ToastContainer />
+  </>;
+}
+createRoot(document.getElementById('root')!).render(<Fixture />);
+(window as any).fixture = {
+  calls,
+  snapshot: () => ({ ...store.getState(), keyboardLeaks: [...keyboardLeaks], targetValue, speed: useEditorStore.getState().isSpeedEditActive, inert: document.getElementById('root')!.inert }),
+  resetLeaks: () => { keyboardLeaks = []; },
+  setInfo: (next: any) => { info = { ...info, ...next }; },
+  refresh: () => store.getState().refresh(),
+  config: (next: any) => { existing = next.existing ?? existing; removable = next.removable ?? removable; folder = 'folder' in next ? next.folder : folder; failure = next.failure ?? failure; heldFlush = next.heldFlush ?? heldFlush; },
+  open: () => store.getState().openChange(),
+  close: () => store.getState().close(),
+  start: () => { void store.getState().start(); },
+  cancel: () => store.getState().cancel(),
+  cleanup: (value: boolean) => store.getState().cleanup(value),
+  releaseSave: () => { releaseSave?.(); },
+  failSave: () => { const operation = Promise.reject(new Error('disk [测试] disconnected')); void trackDataWrite('test-write', operation).catch(() => {}); },
+  endStart: async (success = false) => {
+    if (success) resolveStart();
+    else { await emit('storage-location-progress', { phase: 'cancelled', copiedBytes: 0, totalBytes: 0 }); rejectStart('Migration cancelled'); }
+  },
+  rejectStart: (error: string) => rejectStart(error),
+  progress: (phase: string, copiedBytes = 1024, totalBytes = 2048) => emit('storage-location-progress', { phase, copiedBytes, totalBytes }),
+  busy: (field: string, value = true) => {
+    useProcessStore.setState({ activeAiTasks: {}, aiJobs: { current: null, queued: 0, completed: 0, paused: false, failed: [] }, aiPendingPaths: {}, jobs: {}, exportState: { status: Status.Idle, progress: { current: 0, total: 0 }, errorMessage: '' }, importState: { status: Status.Idle, progress: { current: 0, total: 0 }, errorMessage: '', path: '' } });
+    useEditorStore.setState({ isGeneratingAi: false, isGeneratingAiMask: false, isAutoStraightening: false, adjustments: { ...useEditorStore.getState().adjustments, aiPatches: [] } });
+    if (!value) return isStorageLocationBusy();
+    const p: any = {};
+    if (field === 'activeAiTasks') p.activeAiTasks = { test: { id: 'test', type: 'depth' } };
+    if (field === 'aiCurrent') p.aiJobs = { ...useProcessStore.getState().aiJobs, current: { path: 'a', kind: 'denoise', maskName: null } };
+    if (field === 'aiQueued') p.aiJobs = { ...useProcessStore.getState().aiJobs, queued: 1 };
+    if (field === 'pendingAi') p.aiPendingPaths = { a: true };
+    if (field === 'export') p.exportState = { ...useProcessStore.getState().exportState, status: Status.Exporting };
+    if (field === 'import') p.importState = { ...useProcessStore.getState().importState, status: Status.Importing };
+    if (field === 'model') p.jobs = { a: { kind: JobKind.ModelDownload, status: JobStatus.Running } };
+    if (field === 'cancelling') p.jobs = { a: { kind: JobKind.ModelDownload, status: JobStatus.Cancelling } };
+    useProcessStore.setState(p);
+    if (['isGeneratingAi', 'isGeneratingAiMask', 'isAutoStraightening'].includes(field)) useEditorStore.setState({ [field]: true });
+    if (field === 'container') useEditorStore.setState({ adjustments: { ...useEditorStore.getState().adjustments, aiPatches: [{ isLoading: true } as any] } });
+    return isStorageLocationBusy();
+  },
+  language: async (language: string) => { await i18n.changeLanguage(language); return { title: i18n.t('storageLocation.title'), error: i18n.t('storageLocation.error', { error: 'test' }) }; },
+  androidActions: async () => {
+    const s = store.getState(); await s.refresh(); await s.openChange(); await s.chooseFolder(); await s.prepare('a'); await s.restoreDefault(); await s.stayDefault(); await s.openFolder(); await s.start(); await s.cancel(); await s.cleanup(true); s.requestCleanup();
+  },
+};

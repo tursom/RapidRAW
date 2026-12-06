@@ -1,0 +1,93 @@
+import { mockIPC, mockWindows } from '@tauri-apps/api/mocks';
+import { emit } from '@tauri-apps/api/event';
+import React, { useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import '/root/dev/work/tbt/RapidRAW/src/i18n';
+import { Invokes } from '/root/dev/work/tbt/RapidRAW/src/components/ui/AppProperties';
+import { useImageProcessing } from '/root/dev/work/tbt/RapidRAW/src/hooks/useImageProcessing';
+import { useEditorActions } from '/root/dev/work/tbt/RapidRAW/src/hooks/useEditorActions';
+import { usePresets } from '/root/dev/work/tbt/RapidRAW/src/hooks/usePresets';
+import StorageLocationModal from '/root/dev/work/tbt/RapidRAW/src/components/modals/StorageLocationModal';
+import { useStorageLocationStore as storage } from '/root/dev/work/tbt/RapidRAW/src/store/useStorageLocationStore';
+import { useSettingsStore } from '/root/dev/work/tbt/RapidRAW/src/store/useSettingsStore';
+import { useEditorStore as editor } from '/root/dev/work/tbt/RapidRAW/src/store/useEditorStore';
+import { useLibraryStore } from '/root/dev/work/tbt/RapidRAW/src/store/useLibraryStore';
+import { useUIStore } from '/root/dev/work/tbt/RapidRAW/src/store/useUIStore';
+import { flushPendingDataWrites, trackDataWrite } from '/root/dev/work/tbt/RapidRAW/src/utils/pendingDataWrites';
+
+const query = new URLSearchParams(location.search);
+const calls: any[] = [];
+const failures: Record<string, string> = {};
+const holds = new Set<string>();
+const waiters = new Map<string, Array<() => void>>();
+let info: any = { currentPath: 'C:\\data', custom: false, bytes: 100, busy: query.has('attached') };
+let finishStart: (error?: string) => void;
+const commands = { edit: Invokes.SaveMetadataAndUpdateThumbnail, sync: Invokes.ApplyAdjustmentsToPaths, presets: Invokes.SavePresets };
+mockWindows('main');
+mockIPC(async (cmd, args: any) => {
+  calls.push({ cmd, args: structuredClone(args), at: performance.now(), phase: storage.getState().progress.phase });
+  if (holds.has(cmd)) await new Promise<void>(resolve => waiters.set(cmd, [...(waiters.get(cmd) ?? []), resolve]));
+  if (failures[cmd]) throw failures[cmd];
+  switch (cmd) {
+    case 'storage_location_info': return structuredClone(info);
+    case 'storage_location_start':
+      info.busy = true;
+      return new Promise<void>((resolve, reject) => { finishStart = error => { info.busy = false; error ? reject(error) : resolve(); }; });
+    case 'storage_location_cancel': return;
+    case 'storage_location_prepare': return { id: 'plan', from: info.currentPath, to: 'D:\\data', bytes: 100, existing: query.has('existing'), removable: false, firstRun: false };
+    case Invokes.SaveMetadataAndUpdateThumbnail: case Invokes.ApplyAdjustmentsToPaths: case Invokes.SavePresets: return;
+    case Invokes.LoadPresets: return [];
+    case Invokes.ApplyAdjustments: case Invokes.GenerateUncroppedPreview: return new ArrayBuffer(0);
+    case Invokes.ReleaseOriginalPreview: return;
+    default: throw new Error(`Unexpected command ${cmd}`);
+  }
+}, { shouldMockEvents: true });
+useSettingsStore.setState({ osPlatform: query.has('android') ? 'android' : 'windows', appSettings: { copyPasteSettings: { autoSync: true, includedAdjustments: ['exposure', 'contrast'] }, enableLivePreviews: false } as any });
+useUIStore.setState({ activeView: 'editor' });
+editor.setState({ selectedImage: { path: 'photo.raw', isReady: true, width: 800, height: 600 } as any });
+useLibraryStore.setState({ multiSelectedPaths: query.has('android') ? ['photo.raw', 'other.raw', 'third.raw'] : ['photo.raw', 'other.raw'] });
+let actions: ReturnType<typeof useEditorActions>;
+let presets: ReturnType<typeof usePresets>;
+let unmountPresets: () => void;
+function Processing() {
+  const prev = useRef({ path: 'photo.raw', adjustments: editor.getState().adjustments });
+  useImageProcessing(useRef(null), prev, { previewJobIdRef: useRef(0), latestRenderedJobIdRef: useRef(0), currentResRef: useRef(0) });
+  actions = useEditorActions();
+  return null;
+}
+function Presets() { presets = usePresets(); return null; }
+function Fixture() {
+  const [mounted, setMounted] = useState(true);
+  unmountPresets = () => setMounted(false);
+  return <><Processing />{mounted && <Presets />}<StorageLocationModal /></>;
+}
+createRoot(document.getElementById('root')!).render(<Fixture />);
+(window as any).fixture = {
+  calls, commands,
+  snapshot: () => ({ ...storage.getState(), inert: document.getElementById('root')!.inert, presetsLoading: presets?.isLoading, presets: presets?.presets }),
+  hold: (kind: string) => holds.add((commands as any)[kind]),
+  release: (kind: string) => { const cmd = (commands as any)[kind]; holds.delete(cmd); waiters.get(cmd)?.forEach(resolve => resolve()); waiters.delete(cmd); },
+  fail: (kind: string, error?: string) => { const cmd = (commands as any)[kind]; if (error) failures[cmd] = error; else delete failures[cmd]; },
+  prepare: () => storage.getState().prepare('D:\\'),
+  start: () => { void storage.getState().start(); },
+  edit: (patch: any) => actions.setAdjustments(patch),
+  editAndStart: (patch: any, dragging = false) => { editor.setState({ isSliderDragging: dragging }); actions.setAdjustments(patch); void storage.getState().start(); },
+  preview: (exposure: number) => editor.setState({ previewOverride: { ...editor.getState().adjustments, exposure } }),
+  addPreset: (name: string) => presets.addPreset(name),
+  renamePreset: (id: string, name: string) => presets.renameItem(id, name),
+  unmountPresets: () => unmountPresets(),
+  flush: async () => { try { await flushPendingDataWrites(); return { ok: true }; } catch (error) { return { ok: false, error: String(error) }; } },
+  cancel: () => storage.getState().cancel(),
+  finish: (error = 'Migration cancelled') => finishStart(error),
+  progress: (phase: string) => emit('storage-location-progress', { phase, copiedBytes: 0, totalBytes: 100 }),
+  setBusy: (busy: boolean) => { info.busy = busy; },
+  refresh: () => storage.getState().refresh(),
+  revisionRace: async () => {
+    let rejectOld: (error: string) => void;
+    const old = new Promise<void>((_resolve, reject) => { rejectOld = reject; });
+    void trackDataWrite('race', old, async () => { throw new Error('stale retry ran'); }).catch(() => {});
+    await trackDataWrite('race', Promise.resolve());
+    rejectOld!('old failure');
+    await Promise.resolve();
+  },
+};

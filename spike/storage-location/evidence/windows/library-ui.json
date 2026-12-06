@@ -1,0 +1,25 @@
+{
+  "title": "RapidRAW",
+  "body": "RapidRAW TBT\n\nCurves\nNo image selected.\nPresets\nNo image selected.\nLibrary\n\n\\\\?\\E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\运行 [storage-scope-fix-05]\\fixtures\n\n(0/0)\n\n0\n\ngenerated-01.png\n\n-\n\n-\n\n-\n\n-\n\n0\n\ngenerated-02.png\n\n-\n\n-\n\n-\n\n-\n\n≥\n0 of 2 images selected\nAdjustments\nNo image selected.",
+  "images": [
+    {
+      "src": "http://asset.localhost/%2F%2F%3F%2FE%3A%2Fprojects%2Ftbt%2Frapidraw-task75-cb6d75eb6f%2F%E8%BF%90%E8%A1%8C%20%5Bstorage-scope-fix-05%5D%2Fdata%2Fcaches%2Fthumbnails%2F43107146cee628d28f302705901495f8eb1c12664da44a2896e92e131062806c_small.jpg",
+      "alt": "generated-01.png",
+      "complete": true,
+      "width": 480,
+      "height": 360,
+      "visible": true
+    },
+    {
+      "src": "http://asset.localhost/%2F%2F%3F%2FE%3A%2Fprojects%2Ftbt%2Frapidraw-task75-cb6d75eb6f%2F%E8%BF%90%E8%A1%8C%20%5Bstorage-scope-fix-05%5D%2Fdata%2Fcaches%2Fthumbnails%2F03b02ddbfd153fbdc30efa83f51db9c5926855c25d6907411e6dd611ae30d639_small.jpg",
+      "alt": "generated-02.png",
+      "complete": true,
+      "width": 480,
+      "height": 360,
+      "visible": true
+    }
+  ],
+  "canvases": [],
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "dpr": 1
+}

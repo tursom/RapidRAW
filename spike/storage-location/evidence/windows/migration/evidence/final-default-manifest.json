@@ -1,0 +1,38 @@
+{
+  ".task75-synthetic-owner.json": {
+    "bytes": 264,
+    "sha256": "ec44111afe61f51d1a3e886878e97ed29ad89b4b4dd4f1c4f3b713a5c031b9ae"
+  },
+  "clerk-store": {
+    "bytes": 11076,
+    "sha256": "a6ec0ae66278429c2233da95733c96195029e72baea8841ea04a78d9d3137fd1"
+  },
+  "data-location.json": {
+    "bytes": 131,
+    "sha256": "bcd7efdf29a4a640452302d9acc470ce3bf7093d3e9788a3d3b56cd6b272a535"
+  },
+  "settings.json": {
+    "bytes": 577,
+    "sha256": "905e4a3344d8eba1c8681c079c3a21fe582f06f8145da5d390af6682fe6c1186"
+  },
+  "window_state.json": {
+    "bytes": 80,
+    "sha256": "caa9dd9cbde452c5e810e8e485915b7424df9c9cf54a2612e89bcc56356aef61"
+  },
+  "luts/task75-owned.synthetic-fixture": {
+    "bytes": 54,
+    "sha256": "60fd0b60a8b86db53435676f05e3b1f590ac1e8f0702b17de5ea4d6becf49a26"
+  },
+  "models/task75-owned.synthetic-fixture": {
+    "bytes": 47,
+    "sha256": "f0cc302de157d76dbdae70599d27c668dcabc395d4f5a83b1fcd3e5a2b761834"
+  },
+  "presets/task75-owned.synthetic-fixture": {
+    "bytes": 60,
+    "sha256": "c3220956b5b8479b84a9c51b4e15200f9c056a6cc6b16ff8596cbcdb915d5674"
+  },
+  "task75-sentinels/settings-sentinel.json": {
+    "bytes": 287,
+    "sha256": "6cdeabc3f5b668e3103a1bd41d0005546dddba7d290be3aa310e63a56393e80e"
+  }
+}

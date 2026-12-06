@@ -1,0 +1,25 @@
+﻿{
+    "OwnedAppsRemaining":  0,
+    "RemovedScheduledTasks":  [
+                                  "RapidRAW-TBT-Storage-Build-cb6d75eb6f",
+                                  "RapidRAW-TBT-Storage-CoreTests-cb6d75eb6f",
+                                  "RapidRAW-TBT-Storage-CoreVendorTests-cb6d75eb6f",
+                                  "RapidRAW-TBT-Storage-FeatureBuild01-cb6d75eb6f",
+                                  "RapidRAW-TBT-Storage-FeatureBuild02-cb6d75eb6f",
+                                  "RapidRAW-TBT-Storage-FeatureBuild03-cb6d75eb6f",
+                                  "RapidRAW-TBT-Storage-FeatureBuild04-cb6d75eb6f",
+                                  "RapidRAW-TBT-Storage-Migrate01-cb6d75eb6f",
+                                  "RapidRAW-TBT-Storage-Migrate02-cb6d75eb6f",
+                                  "RapidRAW-TBT-Storage-MigrateFinal-cb6d75eb6f",
+                                  "RapidRAW-TBT-Storage-MigrateLast-cb6d75eb6f",
+                                  "RapidRAW-TBT-Storage-Run-cb6d75eb6f",
+                                  "RapidRAW-TBT-Storage-ScopeBuild-cb6d75eb6f",
+                                  "RapidRAW-TBT-Storage-ScopeRun04-cb6d75eb6f",
+                                  "RapidRAW-TBT-Storage-ScopeRun05-cb6d75eb6f",
+                                  "RapidRAW-TBT-Storage-ScopeRun-cb6d75eb6f"
+                              ],
+    "IsolatedRoamingExists":  false,
+    "IsolatedLocalExists":  false,
+    "IsolatedLockExists":  false,
+    "TestDataPreservedAt":  "E:/projects/tbt/rapidraw-task75-cb6d75eb6f/task75-synthetic-fixture-final2"
+}

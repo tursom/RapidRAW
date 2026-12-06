@@ -1,0 +1,20 @@
+8:08:31 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+PASS real image hook drains same-turn pre-idle edit and holds start for both metadata and auto-sync
+PASS real image hook drains a live dragging edit before the idle callback can exist
+PASS save barrier persists actual adjustments while an unsaved preview override is active
+PASS failed metadata blocks migration, retries once per later flush, and recovers without another edit
+PASS failed auto-sync blocks migration and retries the unchanged delta after reconnect
+PASS newer auto-sync merges dirty fields and cannot erase a previously failed delta
+PASS real presets hook retains a failed snapshot, blocks migration, and retries without a new preset change
+PASS newer preset snapshot supersedes stale retry, including a retry retained across hook unmount
+PASS late rejection of superseded tracked write cannot resurrect its failure or stale retry
+PASS attached failed remains blocked until backend info busy=false, then becomes usable
+PASS attached cancelled remains blocked until backend info busy=false, then becomes usable
+PASS attached operation also recovers if terminal event was missed
+PASS owned terminal event and backend cancel acknowledgement do not unblock before start promise settles
+PASS existing-target cancel during starting is delivered exactly once on ready acknowledgement
+PASS copying acknowledges and delivers deferred cancellation
+PASS verifying acknowledges and delivers deferred cancellation
+PASS checkingsource acknowledges and delivers deferred cancellation
+PASS Android keeps legacy debounce timing, batch auto-sync paths and zero migration API calls
+18/18 passed

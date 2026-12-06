@@ -1,0 +1,723 @@
+{
+  "status": "passed",
+  "owner": {
+    "kind": "task75-generated-only",
+    "identifier": "io.github.tursom.RapidRAW.storage-test75",
+    "runId": "23f0cfe1-ee62-4986-b39d-52490c28c0e3",
+    "root": "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f",
+    "createdAt": "2026-12-06T12:42:34.846582+00:00"
+  },
+  "steps": [
+    {
+      "stage": "preflight",
+      "at": "2026-12-06T12:42:36.340839+00:00"
+    },
+    {
+      "stage": "seed-generated-fixture",
+      "at": "2026-12-06T12:42:36.377861+00:00"
+    },
+    {
+      "stage": "attached-new-native-process",
+      "at": "2026-12-06T12:42:45.937663+00:00",
+      "pid": 8220
+    },
+    {
+      "stage": "default-to-custom-copy-prepared",
+      "at": "2026-12-06T12:42:45.996665+00:00",
+      "plan": {
+        "id": "09f757d2-a029-4753-b6da-9f0a0ab54c70",
+        "from": "C:\\Users\\tursom\\AppData\\Roaming\\io.github.tursom.RapidRAW.storage-test75",
+        "to": "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\custom-destination\\RapidRAW Data",
+        "bytes": 1369,
+        "existing": false,
+        "removable": false,
+        "firstRun": false
+      },
+      "sourceManifest": {
+        ".task75-synthetic-owner.json": {
+          "bytes": 264,
+          "sha256": "ec44111afe61f51d1a3e886878e97ed29ad89b4b4dd4f1c4f3b713a5c031b9ae"
+        },
+        "settings.json": {
+          "bytes": 577,
+          "sha256": "905e4a3344d8eba1c8681c079c3a21fe582f06f8145da5d390af6682fe6c1186"
+        },
+        "window_state.json": {
+          "bytes": 80,
+          "sha256": "caa9dd9cbde452c5e810e8e485915b7424df9c9cf54a2612e89bcc56356aef61"
+        },
+        "luts/task75-owned.synthetic-fixture": {
+          "bytes": 54,
+          "sha256": "60fd0b60a8b86db53435676f05e3b1f590ac1e8f0702b17de5ea4d6becf49a26"
+        },
+        "models/task75-owned.synthetic-fixture": {
+          "bytes": 47,
+          "sha256": "f0cc302de157d76dbdae70599d27c668dcabc395d4f5a83b1fcd3e5a2b761834"
+        },
+        "presets/task75-owned.synthetic-fixture": {
+          "bytes": 60,
+          "sha256": "c3220956b5b8479b84a9c51b4e15200f9c056a6cc6b16ff8596cbcdb915d5674"
+        },
+        "task75-sentinels/settings-sentinel.json": {
+          "bytes": 287,
+          "sha256": "6cdeabc3f5b668e3103a1bd41d0005546dddba7d290be3aa310e63a56393e80e"
+        }
+      }
+    },
+    {
+      "stage": "attached-new-native-process",
+      "at": "2026-12-06T12:42:51.172695+00:00",
+      "pid": 16724
+    },
+    {
+      "stage": "default-to-custom-copy-restarted",
+      "at": "2026-12-06T12:42:51.496701+00:00",
+      "info": {
+        "currentPath": "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\custom-destination\\RapidRAW Data",
+        "custom": true,
+        "bytes": 10522039,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "C:\\Users\\tursom\\AppData\\Roaming\\io.github.tursom.RapidRAW.storage-test75",
+            "C:\\Users\\tursom\\AppData\\Local\\io.github.tursom.RapidRAW.storage-test75"
+          ],
+          "bytes": 10631551,
+          "ask": true
+        },
+        "busy": false
+      },
+      "targetManifest": {
+        ".rapidraw-data": {
+          "bytes": 83,
+          "sha256": "92dd419cffa810a1efcc5c4abf70eaf37e934c0f7dacf65cca58b6713857fd0f"
+        },
+        ".rapidraw-incoming": {
+          "bytes": 351,
+          "sha256": "74513c98c3b27a2be792f701bfc9b719c0f7f07600b1acc6b5dcd7db7764ef22"
+        },
+        ".task75-synthetic-owner.json": {
+          "bytes": 264,
+          "sha256": "ec44111afe61f51d1a3e886878e97ed29ad89b4b4dd4f1c4f3b713a5c031b9ae"
+        },
+        "settings.json": {
+          "bytes": 577,
+          "sha256": "905e4a3344d8eba1c8681c079c3a21fe582f06f8145da5d390af6682fe6c1186"
+        },
+        "window_state.json": {
+          "bytes": 80,
+          "sha256": "caa9dd9cbde452c5e810e8e485915b7424df9c9cf54a2612e89bcc56356aef61"
+        },
+        "luts/task75-owned.synthetic-fixture": {
+          "bytes": 54,
+          "sha256": "60fd0b60a8b86db53435676f05e3b1f590ac1e8f0702b17de5ea4d6becf49a26"
+        },
+        "models/task75-owned.synthetic-fixture": {
+          "bytes": 47,
+          "sha256": "f0cc302de157d76dbdae70599d27c668dcabc395d4f5a83b1fcd3e5a2b761834"
+        },
+        "presets/task75-owned.synthetic-fixture": {
+          "bytes": 60,
+          "sha256": "c3220956b5b8479b84a9c51b4e15200f9c056a6cc6b16ff8596cbcdb915d5674"
+        },
+        "task75-sentinels/settings-sentinel.json": {
+          "bytes": 287,
+          "sha256": "6cdeabc3f5b668e3103a1bd41d0005546dddba7d290be3aa310e63a56393e80e"
+        }
+      }
+    },
+    {
+      "stage": "retain-old-defaults",
+      "at": "2026-12-06T12:42:51.994710+00:00",
+      "delete": false,
+      "before": {
+        "currentPath": "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\custom-destination\\RapidRAW Data",
+        "custom": true,
+        "bytes": 10630835,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "C:\\Users\\tursom\\AppData\\Roaming\\io.github.tursom.RapidRAW.storage-test75",
+            "C:\\Users\\tursom\\AppData\\Local\\io.github.tursom.RapidRAW.storage-test75"
+          ],
+          "bytes": 10631551,
+          "ask": true
+        },
+        "busy": false
+      },
+      "after": {
+        "currentPath": "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\custom-destination\\RapidRAW Data",
+        "custom": true,
+        "bytes": 10630835,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "C:\\Users\\tursom\\AppData\\Roaming\\io.github.tursom.RapidRAW.storage-test75",
+            "C:\\Users\\tursom\\AppData\\Local\\io.github.tursom.RapidRAW.storage-test75"
+          ],
+          "bytes": 10631551,
+          "ask": false
+        },
+        "busy": false
+      },
+      "oldManifests": {
+        "C:\\Users\\tursom\\AppData\\Roaming\\io.github.tursom.RapidRAW.storage-test75": {
+          ".task75-synthetic-owner.json": {
+            "bytes": 264,
+            "sha256": "ec44111afe61f51d1a3e886878e97ed29ad89b4b4dd4f1c4f3b713a5c031b9ae"
+          },
+          "clerk-store": {
+            "bytes": 2,
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          },
+          "data-location.json": {
+            "bytes": 425,
+            "sha256": "65e85da78d87426836f9e0e1026fdde5c6172232c864737293778e41668ddba3"
+          },
+          "settings.json": {
+            "bytes": 577,
+            "sha256": "905e4a3344d8eba1c8681c079c3a21fe582f06f8145da5d390af6682fe6c1186"
+          },
+          "window_state.json": {
+            "bytes": 80,
+            "sha256": "caa9dd9cbde452c5e810e8e485915b7424df9c9cf54a2612e89bcc56356aef61"
+          },
+          "luts/task75-owned.synthetic-fixture": {
+            "bytes": 54,
+            "sha256": "60fd0b60a8b86db53435676f05e3b1f590ac1e8f0702b17de5ea4d6becf49a26"
+          },
+          "models/task75-owned.synthetic-fixture": {
+            "bytes": 47,
+            "sha256": "f0cc302de157d76dbdae70599d27c668dcabc395d4f5a83b1fcd3e5a2b761834"
+          },
+          "presets/task75-owned.synthetic-fixture": {
+            "bytes": 60,
+            "sha256": "c3220956b5b8479b84a9c51b4e15200f9c056a6cc6b16ff8596cbcdb915d5674"
+          },
+          "task75-sentinels/settings-sentinel.json": {
+            "bytes": 287,
+            "sha256": "6cdeabc3f5b668e3103a1bd41d0005546dddba7d290be3aa310e63a56393e80e"
+          }
+        },
+        "C:\\Users\\tursom\\AppData\\Local\\io.github.tursom.RapidRAW.storage-test75": {
+          ".cookies": {
+            "bytes": 2,
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          ".task75-synthetic-owner.json": {
+            "bytes": 264,
+            "sha256": "ec44111afe61f51d1a3e886878e97ed29ad89b4b4dd4f1c4f3b713a5c031b9ae"
+          }
+        }
+      }
+    },
+    {
+      "stage": "delete-owned-old-defaults",
+      "at": "2026-12-06T12:42:52.714523+00:00",
+      "delete": true,
+      "before": {
+        "currentPath": "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\custom-destination\\RapidRAW Data",
+        "custom": true,
+        "bytes": 10631347,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "C:\\Users\\tursom\\AppData\\Roaming\\io.github.tursom.RapidRAW.storage-test75",
+            "C:\\Users\\tursom\\AppData\\Local\\io.github.tursom.RapidRAW.storage-test75"
+          ],
+          "bytes": 10631551,
+          "ask": false
+        },
+        "busy": false
+      },
+      "after": {
+        "currentPath": "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\custom-destination\\RapidRAW Data",
+        "custom": true,
+        "bytes": 10749907,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": null,
+        "busy": false
+      },
+      "oldManifests": {
+        "C:\\Users\\tursom\\AppData\\Roaming\\io.github.tursom.RapidRAW.storage-test75": {
+          ".task75-synthetic-owner.json": {
+            "bytes": 264,
+            "sha256": "ec44111afe61f51d1a3e886878e97ed29ad89b4b4dd4f1c4f3b713a5c031b9ae"
+          },
+          "clerk-store": {
+            "bytes": 2,
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          },
+          "data-location.json": {
+            "bytes": 426,
+            "sha256": "7f77d8cc13382c119078dd85a4a3327710692cff9397f4d168e1feaaffc4bc93"
+          },
+          "settings.json": {
+            "bytes": 577,
+            "sha256": "905e4a3344d8eba1c8681c079c3a21fe582f06f8145da5d390af6682fe6c1186"
+          },
+          "window_state.json": {
+            "bytes": 80,
+            "sha256": "caa9dd9cbde452c5e810e8e485915b7424df9c9cf54a2612e89bcc56356aef61"
+          },
+          "luts/task75-owned.synthetic-fixture": {
+            "bytes": 54,
+            "sha256": "60fd0b60a8b86db53435676f05e3b1f590ac1e8f0702b17de5ea4d6becf49a26"
+          },
+          "models/task75-owned.synthetic-fixture": {
+            "bytes": 47,
+            "sha256": "f0cc302de157d76dbdae70599d27c668dcabc395d4f5a83b1fcd3e5a2b761834"
+          },
+          "presets/task75-owned.synthetic-fixture": {
+            "bytes": 60,
+            "sha256": "c3220956b5b8479b84a9c51b4e15200f9c056a6cc6b16ff8596cbcdb915d5674"
+          },
+          "task75-sentinels/settings-sentinel.json": {
+            "bytes": 287,
+            "sha256": "6cdeabc3f5b668e3103a1bd41d0005546dddba7d290be3aa310e63a56393e80e"
+          }
+        },
+        "C:\\Users\\tursom\\AppData\\Local\\io.github.tursom.RapidRAW.storage-test75": {
+          ".cookies": {
+            "bytes": 2,
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          ".task75-synthetic-owner.json": {
+            "bytes": 264,
+            "sha256": "ec44111afe61f51d1a3e886878e97ed29ad89b4b4dd4f1c4f3b713a5c031b9ae"
+          }
+        }
+      }
+    },
+    {
+      "stage": "custom-to-default-copy-prepared",
+      "at": "2026-12-06T12:42:53.150190+00:00",
+      "plan": {
+        "id": "04ba06fe-082b-4de9-8eb7-67b78c0948b1",
+        "from": "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\custom-destination\\RapidRAW Data",
+        "to": "C:\\Users\\tursom\\AppData\\Roaming\\io.github.tursom.RapidRAW.storage-test75",
+        "bytes": 12445,
+        "existing": false,
+        "removable": false,
+        "firstRun": false
+      },
+      "sourceManifest": {
+        ".rapidraw-data": {
+          "bytes": 83,
+          "sha256": "92dd419cffa810a1efcc5c4abf70eaf37e934c0f7dacf65cca58b6713857fd0f"
+        },
+        ".rapidraw-incoming": {
+          "bytes": 351,
+          "sha256": "74513c98c3b27a2be792f701bfc9b719c0f7f07600b1acc6b5dcd7db7764ef22"
+        },
+        ".task75-synthetic-owner.json": {
+          "bytes": 264,
+          "sha256": "ec44111afe61f51d1a3e886878e97ed29ad89b4b4dd4f1c4f3b713a5c031b9ae"
+        },
+        "clerk-store": {
+          "bytes": 11076,
+          "sha256": "fb3c48b2c2bcbb9491628f3d99d677d7fb32f006a4cacbf5a8dbb0a568e19464"
+        },
+        "settings.json": {
+          "bytes": 577,
+          "sha256": "905e4a3344d8eba1c8681c079c3a21fe582f06f8145da5d390af6682fe6c1186"
+        },
+        "window_state.json": {
+          "bytes": 80,
+          "sha256": "caa9dd9cbde452c5e810e8e485915b7424df9c9cf54a2612e89bcc56356aef61"
+        },
+        "luts/task75-owned.synthetic-fixture": {
+          "bytes": 54,
+          "sha256": "60fd0b60a8b86db53435676f05e3b1f590ac1e8f0702b17de5ea4d6becf49a26"
+        },
+        "models/task75-owned.synthetic-fixture": {
+          "bytes": 47,
+          "sha256": "f0cc302de157d76dbdae70599d27c668dcabc395d4f5a83b1fcd3e5a2b761834"
+        },
+        "presets/task75-owned.synthetic-fixture": {
+          "bytes": 60,
+          "sha256": "c3220956b5b8479b84a9c51b4e15200f9c056a6cc6b16ff8596cbcdb915d5674"
+        },
+        "task75-sentinels/settings-sentinel.json": {
+          "bytes": 287,
+          "sha256": "6cdeabc3f5b668e3103a1bd41d0005546dddba7d290be3aa310e63a56393e80e"
+        }
+      }
+    },
+    {
+      "stage": "attached-new-native-process",
+      "at": "2026-12-06T12:42:57.189539+00:00",
+      "pid": 42672
+    },
+    {
+      "stage": "custom-to-default-copy-restarted",
+      "at": "2026-12-06T12:42:57.207540+00:00",
+      "info": {
+        "currentPath": "C:\\Users\\tursom\\AppData\\Roaming\\io.github.tursom.RapidRAW.storage-test75",
+        "custom": false,
+        "bytes": 12978,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\custom-destination\\RapidRAW Data"
+          ],
+          "customMarkers": {
+            "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\custom-destination\\RapidRAW Data": "a7e46acc-0c8f-49e3-b881-a690b10c293e"
+          },
+          "bytes": 12908238,
+          "ask": true
+        },
+        "busy": false
+      },
+      "targetManifest": {
+        ".task75-synthetic-owner.json": {
+          "bytes": 264,
+          "sha256": "ec44111afe61f51d1a3e886878e97ed29ad89b4b4dd4f1c4f3b713a5c031b9ae"
+        },
+        "clerk-store": {
+          "bytes": 11076,
+          "sha256": "fb3c48b2c2bcbb9491628f3d99d677d7fb32f006a4cacbf5a8dbb0a568e19464"
+        },
+        "data-location.json": {
+          "bytes": 533,
+          "sha256": "876d439ed1b8a88d660a08aefe2cd136d5bbb850bf27b785b0501e415d231f3a"
+        },
+        "settings.json": {
+          "bytes": 577,
+          "sha256": "905e4a3344d8eba1c8681c079c3a21fe582f06f8145da5d390af6682fe6c1186"
+        },
+        "window_state.json": {
+          "bytes": 80,
+          "sha256": "caa9dd9cbde452c5e810e8e485915b7424df9c9cf54a2612e89bcc56356aef61"
+        },
+        "luts/task75-owned.synthetic-fixture": {
+          "bytes": 54,
+          "sha256": "60fd0b60a8b86db53435676f05e3b1f590ac1e8f0702b17de5ea4d6becf49a26"
+        },
+        "models/task75-owned.synthetic-fixture": {
+          "bytes": 47,
+          "sha256": "f0cc302de157d76dbdae70599d27c668dcabc395d4f5a83b1fcd3e5a2b761834"
+        },
+        "presets/task75-owned.synthetic-fixture": {
+          "bytes": 60,
+          "sha256": "c3220956b5b8479b84a9c51b4e15200f9c056a6cc6b16ff8596cbcdb915d5674"
+        },
+        "task75-sentinels/settings-sentinel.json": {
+          "bytes": 287,
+          "sha256": "6cdeabc3f5b668e3103a1bd41d0005546dddba7d290be3aa310e63a56393e80e"
+        }
+      }
+    },
+    {
+      "stage": "retain-old-custom",
+      "at": "2026-12-06T12:42:57.999516+00:00",
+      "delete": false,
+      "before": {
+        "currentPath": "C:\\Users\\tursom\\AppData\\Roaming\\io.github.tursom.RapidRAW.storage-test75",
+        "custom": false,
+        "bytes": 12978,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\custom-destination\\RapidRAW Data"
+          ],
+          "customMarkers": {
+            "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\custom-destination\\RapidRAW Data": "a7e46acc-0c8f-49e3-b881-a690b10c293e"
+          },
+          "bytes": 12908238,
+          "ask": true
+        },
+        "busy": false
+      },
+      "after": {
+        "currentPath": "C:\\Users\\tursom\\AppData\\Roaming\\io.github.tursom.RapidRAW.storage-test75",
+        "custom": false,
+        "bytes": 12979,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\custom-destination\\RapidRAW Data"
+          ],
+          "customMarkers": {
+            "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\custom-destination\\RapidRAW Data": "a7e46acc-0c8f-49e3-b881-a690b10c293e"
+          },
+          "bytes": 12908238,
+          "ask": false
+        },
+        "busy": false
+      },
+      "oldManifests": {
+        "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\custom-destination\\RapidRAW Data": {
+          ".rapidraw-data": {
+            "bytes": 83,
+            "sha256": "92dd419cffa810a1efcc5c4abf70eaf37e934c0f7dacf65cca58b6713857fd0f"
+          },
+          ".rapidraw-incoming": {
+            "bytes": 351,
+            "sha256": "74513c98c3b27a2be792f701bfc9b719c0f7f07600b1acc6b5dcd7db7764ef22"
+          },
+          ".task75-synthetic-owner.json": {
+            "bytes": 264,
+            "sha256": "ec44111afe61f51d1a3e886878e97ed29ad89b4b4dd4f1c4f3b713a5c031b9ae"
+          },
+          "clerk-store": {
+            "bytes": 11076,
+            "sha256": "fb3c48b2c2bcbb9491628f3d99d677d7fb32f006a4cacbf5a8dbb0a568e19464"
+          },
+          "settings.json": {
+            "bytes": 577,
+            "sha256": "905e4a3344d8eba1c8681c079c3a21fe582f06f8145da5d390af6682fe6c1186"
+          },
+          "window_state.json": {
+            "bytes": 80,
+            "sha256": "caa9dd9cbde452c5e810e8e485915b7424df9c9cf54a2612e89bcc56356aef61"
+          },
+          "luts/task75-owned.synthetic-fixture": {
+            "bytes": 54,
+            "sha256": "60fd0b60a8b86db53435676f05e3b1f590ac1e8f0702b17de5ea4d6becf49a26"
+          },
+          "models/task75-owned.synthetic-fixture": {
+            "bytes": 47,
+            "sha256": "f0cc302de157d76dbdae70599d27c668dcabc395d4f5a83b1fcd3e5a2b761834"
+          },
+          "presets/task75-owned.synthetic-fixture": {
+            "bytes": 60,
+            "sha256": "c3220956b5b8479b84a9c51b4e15200f9c056a6cc6b16ff8596cbcdb915d5674"
+          },
+          "task75-sentinels/settings-sentinel.json": {
+            "bytes": 287,
+            "sha256": "6cdeabc3f5b668e3103a1bd41d0005546dddba7d290be3aa310e63a56393e80e"
+          }
+        }
+      }
+    },
+    {
+      "stage": "delete-owned-old-custom",
+      "at": "2026-12-06T12:42:59.174249+00:00",
+      "delete": true,
+      "before": {
+        "currentPath": "C:\\Users\\tursom\\AppData\\Roaming\\io.github.tursom.RapidRAW.storage-test75",
+        "custom": false,
+        "bytes": 12979,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\custom-destination\\RapidRAW Data"
+          ],
+          "customMarkers": {
+            "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\custom-destination\\RapidRAW Data": "a7e46acc-0c8f-49e3-b881-a690b10c293e"
+          },
+          "bytes": 12908238,
+          "ask": false
+        },
+        "busy": false
+      },
+      "after": {
+        "currentPath": "C:\\Users\\tursom\\AppData\\Roaming\\io.github.tursom.RapidRAW.storage-test75",
+        "custom": false,
+        "bytes": 12576,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": null,
+        "busy": false
+      },
+      "oldManifests": {
+        "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\custom-destination\\RapidRAW Data": {
+          ".rapidraw-data": {
+            "bytes": 83,
+            "sha256": "92dd419cffa810a1efcc5c4abf70eaf37e934c0f7dacf65cca58b6713857fd0f"
+          },
+          ".rapidraw-incoming": {
+            "bytes": 351,
+            "sha256": "74513c98c3b27a2be792f701bfc9b719c0f7f07600b1acc6b5dcd7db7764ef22"
+          },
+          ".task75-synthetic-owner.json": {
+            "bytes": 264,
+            "sha256": "ec44111afe61f51d1a3e886878e97ed29ad89b4b4dd4f1c4f3b713a5c031b9ae"
+          },
+          "clerk-store": {
+            "bytes": 11076,
+            "sha256": "fb3c48b2c2bcbb9491628f3d99d677d7fb32f006a4cacbf5a8dbb0a568e19464"
+          },
+          "settings.json": {
+            "bytes": 577,
+            "sha256": "905e4a3344d8eba1c8681c079c3a21fe582f06f8145da5d390af6682fe6c1186"
+          },
+          "window_state.json": {
+            "bytes": 80,
+            "sha256": "caa9dd9cbde452c5e810e8e485915b7424df9c9cf54a2612e89bcc56356aef61"
+          },
+          "luts/task75-owned.synthetic-fixture": {
+            "bytes": 54,
+            "sha256": "60fd0b60a8b86db53435676f05e3b1f590ac1e8f0702b17de5ea4d6becf49a26"
+          },
+          "models/task75-owned.synthetic-fixture": {
+            "bytes": 47,
+            "sha256": "f0cc302de157d76dbdae70599d27c668dcabc395d4f5a83b1fcd3e5a2b761834"
+          },
+          "presets/task75-owned.synthetic-fixture": {
+            "bytes": 60,
+            "sha256": "c3220956b5b8479b84a9c51b4e15200f9c056a6cc6b16ff8596cbcdb915d5674"
+          },
+          "task75-sentinels/settings-sentinel.json": {
+            "bytes": 287,
+            "sha256": "6cdeabc3f5b668e3103a1bd41d0005546dddba7d290be3aa310e63a56393e80e"
+          }
+        }
+      }
+    },
+    {
+      "stage": "normal-exit",
+      "at": "2026-12-06T12:43:02.307457+00:00",
+      "pid": 42672,
+      "method": "Tauri process exit"
+    }
+  ],
+  "attachments": [
+    {
+      "pid": 8220,
+      "previousPid": null,
+      "listenerAncestry": [
+        29240,
+        8220,
+        29808,
+        56680,
+        2500,
+        1208,
+        1136,
+        124,
+        22064,
+        5884,
+        6960
+      ],
+      "target": {
+        "description": "",
+        "devtoolsFrontendUrl": "https://aka.ms/docs-landing-page/serve_rev/@933a6f1fcbadb6aa7d2048f66b7228145e38e68d/inspector.html?ws=127.0.0.1:9775/devtools/page/79DFB968C1DE678062E1A73809B14908",
+        "faviconUrl": "http://tauri.localhost/vite.svg",
+        "id": "79DFB968C1DE678062E1A73809B14908",
+        "title": "RapidRAW",
+        "type": "page",
+        "url": "http://tauri.localhost/",
+        "webSocketDebuggerUrl": "ws://127.0.0.1:9775/devtools/page/79DFB968C1DE678062E1A73809B14908"
+      },
+      "frontendReady": {
+        "openWithFile": null,
+        "editSession": null
+      },
+      "info": {
+        "currentPath": "C:\\Users\\tursom\\AppData\\Roaming\\io.github.tursom.RapidRAW.storage-test75",
+        "custom": false,
+        "bytes": 1369,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": null,
+        "busy": false
+      },
+      "at": "2026-12-06T12:42:45.937663+00:00"
+    },
+    {
+      "pid": 16724,
+      "previousPid": 8220,
+      "listenerAncestry": [
+        55680,
+        16724,
+        8220
+      ],
+      "target": {
+        "description": "",
+        "devtoolsFrontendUrl": "https://aka.ms/docs-landing-page/serve_rev/@933a6f1fcbadb6aa7d2048f66b7228145e38e68d/inspector.html?ws=127.0.0.1:9775/devtools/page/4DF8B2C47159AA130629C0EA52BE1E44",
+        "faviconUrl": "http://tauri.localhost/vite.svg",
+        "id": "4DF8B2C47159AA130629C0EA52BE1E44",
+        "title": "RapidRAW",
+        "type": "page",
+        "url": "http://tauri.localhost/",
+        "webSocketDebuggerUrl": "ws://127.0.0.1:9775/devtools/page/4DF8B2C47159AA130629C0EA52BE1E44"
+      },
+      "frontendReady": {
+        "openWithFile": null,
+        "editSession": null
+      },
+      "info": {
+        "currentPath": "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\custom-destination\\RapidRAW Data",
+        "custom": true,
+        "bytes": 10522039,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "C:\\Users\\tursom\\AppData\\Roaming\\io.github.tursom.RapidRAW.storage-test75",
+            "C:\\Users\\tursom\\AppData\\Local\\io.github.tursom.RapidRAW.storage-test75"
+          ],
+          "bytes": 10631551,
+          "ask": true
+        },
+        "busy": false
+      },
+      "at": "2026-12-06T12:42:51.172695+00:00"
+    },
+    {
+      "pid": 42672,
+      "previousPid": 16724,
+      "listenerAncestry": [
+        54920,
+        42672,
+        16724
+      ],
+      "target": {
+        "description": "",
+        "devtoolsFrontendUrl": "https://aka.ms/docs-landing-page/serve_rev/@933a6f1fcbadb6aa7d2048f66b7228145e38e68d/inspector.html?ws=127.0.0.1:9775/devtools/page/17B7F7B94DA88437159E73766B3BDC3F",
+        "faviconUrl": "http://tauri.localhost/vite.svg",
+        "id": "17B7F7B94DA88437159E73766B3BDC3F",
+        "title": "RapidRAW",
+        "type": "page",
+        "url": "http://tauri.localhost/",
+        "webSocketDebuggerUrl": "ws://127.0.0.1:9775/devtools/page/17B7F7B94DA88437159E73766B3BDC3F"
+      },
+      "frontendReady": {
+        "openWithFile": null,
+        "editSession": null
+      },
+      "info": {
+        "currentPath": "C:\\Users\\tursom\\AppData\\Roaming\\io.github.tursom.RapidRAW.storage-test75",
+        "custom": false,
+        "bytes": 12978,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\custom-destination\\RapidRAW Data"
+          ],
+          "customMarkers": {
+            "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\custom-destination\\RapidRAW Data": "a7e46acc-0c8f-49e3-b881-a690b10c293e"
+          },
+          "bytes": 12908238,
+          "ask": true
+        },
+        "busy": false
+      },
+      "at": "2026-12-06T12:42:57.189539+00:00"
+    }
+  ],
+  "optional": {
+    "cancellation": "not requested",
+    "headlessMissing": "not implemented"
+  },
+  "binary": "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\target\\debug\\RapidRAW.exe",
+  "binarySha256": "cac9c2a47fc69131986b03c6583487ef8832e66abef9de358aa822361d57d0ce",
+  "defaultRoots": [
+    "C:\\Users\\tursom\\AppData\\Roaming\\io.github.tursom.RapidRAW.storage-test75",
+    "C:\\Users\\tursom\\AppData\\Local\\io.github.tursom.RapidRAW.storage-test75"
+  ],
+  "desktopSession": 1,
+  "runtimeExecutable": "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\runtime\\RapidRAW.exe",
+  "finishedAt": "2026-12-06T12:43:03.089500+00:00"
+}

@@ -7,6 +7,7 @@ import { useLibraryStore } from '../store/useLibraryStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { getReopenedPanelWidth, useUIStore } from '../store/useUIStore';
 import { useProcessStore } from '../store/useProcessStore';
+import { useStorageLocationStore } from '../store/useStorageLocationStore';
 import { applyCrop, applyToolSession, cancelCrop, cancelToolSession, useEditorActions } from './useEditorActions';
 import { useLibraryActions } from './useLibraryActions';
 
@@ -759,6 +760,7 @@ export const useKeyboardShortcuts = ({
       const state = getStoreState();
 
       const isModalOpen =
+        (state.settings.osPlatform !== 'android' && useStorageLocationStore.getState().dialog !== null) ||
         state.ui.panelModal != null ||
         state.ui.isCreateFolderModalOpen ||
         state.ui.isRenameFolderModalOpen ||

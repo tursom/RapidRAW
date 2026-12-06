@@ -1,0 +1,15 @@
+{
+  "startedAt": "2026-12-06T12:36:57.799828+00:00",
+  "testIdentifier": "io.github.tursom.RapidRAW.storage-test75",
+  "command": [
+    "C:\\Users\\tursom\\.cargo\\bin\\cargo.exe",
+    "build",
+    "--locked",
+    "--offline",
+    "--features",
+    "tauri/custom-protocol"
+  ],
+  "compiler": "rustc 1.98.1 (48a229cea 2026-09-01)",
+  "exitCode": 0,
+  "finishedAt": "2026-12-06T12:39:50.620807+00:00"
+}

@@ -1,0 +1,82 @@
+{
+  "nativeTransport": "mock",
+  "realHooks": [
+    "useImageProcessing",
+    "useEditorActions",
+    "usePresets"
+  ],
+  "results": [
+    {
+      "name": "real image hook drains same-turn pre-idle edit and holds start for both metadata and auto-sync",
+      "pass": true
+    },
+    {
+      "name": "real image hook drains a live dragging edit before the idle callback can exist",
+      "pass": true
+    },
+    {
+      "name": "save barrier persists actual adjustments while an unsaved preview override is active",
+      "pass": true
+    },
+    {
+      "name": "failed metadata blocks migration, retries once per later flush, and recovers without another edit",
+      "pass": true
+    },
+    {
+      "name": "failed auto-sync blocks migration and retries the unchanged delta after reconnect",
+      "pass": true
+    },
+    {
+      "name": "newer auto-sync merges dirty fields and cannot erase a previously failed delta",
+      "pass": true
+    },
+    {
+      "name": "real presets hook retains a failed snapshot, blocks migration, and retries without a new preset change",
+      "pass": true
+    },
+    {
+      "name": "newer preset snapshot supersedes stale retry, including a retry retained across hook unmount",
+      "pass": true
+    },
+    {
+      "name": "late rejection of superseded tracked write cannot resurrect its failure or stale retry",
+      "pass": true
+    },
+    {
+      "name": "attached failed remains blocked until backend info busy=false, then becomes usable",
+      "pass": true
+    },
+    {
+      "name": "attached cancelled remains blocked until backend info busy=false, then becomes usable",
+      "pass": true
+    },
+    {
+      "name": "attached operation also recovers if terminal event was missed",
+      "pass": true
+    },
+    {
+      "name": "owned terminal event and backend cancel acknowledgement do not unblock before start promise settles",
+      "pass": true
+    },
+    {
+      "name": "existing-target cancel during starting is delivered exactly once on ready acknowledgement",
+      "pass": true
+    },
+    {
+      "name": "copying acknowledges and delivers deferred cancellation",
+      "pass": true
+    },
+    {
+      "name": "verifying acknowledges and delivers deferred cancellation",
+      "pass": true
+    },
+    {
+      "name": "checkingsource acknowledges and delivers deferred cancellation",
+      "pass": true
+    },
+    {
+      "name": "Android keeps legacy debounce timing, batch auto-sync paths and zero migration API calls",
+      "pass": true
+    }
+  ]
+}

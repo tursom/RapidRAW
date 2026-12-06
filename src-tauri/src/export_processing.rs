@@ -1646,6 +1646,8 @@ pub(crate) async fn export_images_impl(
     app_handle: tauri::AppHandle,
     completion_tx: Option<tokio::sync::oneshot::Sender<Result<(), usize>>>,
 ) -> Result<(), String> {
+    #[cfg(not(target_os = "android"))]
+    let write_guard = Arc::new(crate::storage_location::data_write_guard()?);
     let cancellation_token = register_export_task(&state.export_task_token)?;
     *WATERMARK_CACHE.lock().unwrap_or_else(|e| e.into_inner()) = None;
     let task_guard = ExportTaskGuard::with_app_handle(
@@ -1768,8 +1770,13 @@ pub(crate) async fn export_images_impl(
             let adjustments_mode = adjustments_mode.clone();
             let used_paths_clone = Arc::clone(&used_paths);
             let memory_budget = Arc::clone(&memory_budget);
+            // Blocking workers may outlive an aborted async coordinator.
+            #[cfg(not(target_os = "android"))]
+            let worker_write_guard = Arc::clone(&write_guard);
 
             let handle = tokio::task::spawn_blocking(move || {
+                #[cfg(not(target_os = "android"))]
+                let _write_guard = worker_write_guard;
                 ensure_export_not_cancelled(&cancellation_token_clone)?;
 
                 let state = app_handle_clone.state::<AppState>();
@@ -2231,6 +2238,8 @@ pub async fn run_headless_export(
     session: crate::launch_request::HeadlessExportSession,
     app_handle: tauri::AppHandle,
 ) -> Result<(), String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     cli_println!("Starting headless export...");
     let state = app_handle.state::<crate::AppState>();
 

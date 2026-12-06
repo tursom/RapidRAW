@@ -6,10 +6,14 @@ use crate::android_integration::{
 use anyhow::anyhow;
 use image::{DynamicImage, GenericImageView, Rgb, Rgb32FImage};
 use serde::{Deserialize, Serialize};
-use std::fs::{File, copy, create_dir_all, read_dir};
+#[cfg(target_os = "android")]
+use std::fs::create_dir_all;
+use std::fs::{File, copy, read_dir};
 use std::io::{BufRead, BufReader, Cursor};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+#[cfg(not(target_os = "android"))]
+use std::sync::OnceLock;
 
 use base64::{Engine as _, engine::general_purpose};
 use mozjpeg_rs::{Encoder, Preset};
@@ -20,6 +24,64 @@ use crate::image_processing::{
     RenderRequest, get_all_adjustments_from_json, mark_baseline_exposure,
     process_and_get_dynamic_image, resolve_render_options_from_handle,
 };
+
+#[cfg(not(target_os = "android"))]
+static LUT_DATA_DIRECTORY: OnceLock<PathBuf> = OnceLock::new();
+
+#[cfg(not(target_os = "android"))]
+pub fn initialize_data_directory(data_directory: PathBuf) {
+    let _ = LUT_DATA_DIRECTORY.set(data_directory);
+}
+
+#[cfg(not(target_os = "android"))]
+fn relocated_lut_path(path: &str) -> PathBuf {
+    relocated_lut_path_in(path, LUT_DATA_DIRECTORY.get().map(PathBuf::as_path))
+}
+
+#[cfg(not(target_os = "android"))]
+fn relocated_lut_path_in(path: &str, data_directory: Option<&Path>) -> PathBuf {
+    let original = Path::new(path);
+    if !original.exists()
+        && let (Some(directory), Some(name)) = (data_directory, original.file_name())
+    {
+        let candidate = directory.join("luts").join(name);
+        if candidate.is_file() {
+            return candidate;
+        }
+    }
+    original.to_path_buf()
+}
+
+#[cfg(all(test, not(target_os = "android")))]
+mod relocation_tests {
+    use super::relocated_lut_path_in;
+
+    #[test]
+    fn missing_lut_uses_current_data_basename_without_rewriting_metadata() {
+        let temp = tempfile::tempdir().unwrap();
+        let current = temp.path().join("new data [中文]");
+        std::fs::create_dir_all(current.join("luts")).unwrap();
+        let old = temp.path().join("old/luts/film.cube");
+        let migrated = current.join("luts/film.cube");
+        std::fs::write(&migrated, "migrated LUT").unwrap();
+        assert_eq!(
+            relocated_lut_path_in(old.to_str().unwrap(), Some(&current)),
+            migrated
+        );
+
+        std::fs::create_dir_all(old.parent().unwrap()).unwrap();
+        std::fs::write(&old, "original LUT").unwrap();
+        assert_eq!(
+            relocated_lut_path_in(old.to_str().unwrap(), Some(&current)),
+            old
+        );
+        let missing = temp.path().join("old/luts/missing.cube");
+        assert_eq!(
+            relocated_lut_path_in(missing.to_str().unwrap(), Some(&current)),
+            missing
+        );
+    }
+}
 
 #[derive(Debug, Clone)]
 pub struct Lut {
@@ -67,11 +129,19 @@ fn film_luts_dir(app_handle: &AppHandle) -> Option<PathBuf> {
 }
 
 pub fn get_luts_dir(app_data_dir: &Path) -> anyhow::Result<PathBuf> {
-    let luts_dir = app_data_dir.join("luts");
-    if !luts_dir.exists() {
-        create_dir_all(&luts_dir)?;
+    #[cfg(not(target_os = "android"))]
+    {
+        crate::storage_location::ensure_data_subdirectory(app_data_dir, "luts")
+            .map_err(anyhow::Error::msg)
     }
-    Ok(luts_dir)
+    #[cfg(target_os = "android")]
+    {
+        let luts_dir = app_data_dir.join("luts");
+        if !luts_dir.exists() {
+            create_dir_all(&luts_dir)?;
+        }
+        Ok(luts_dir)
+    }
 }
 
 pub fn list_luts_in_dir(dir: &Path, is_built_in: bool) -> anyhow::Result<Vec<LutEntry>> {
@@ -121,6 +191,8 @@ pub fn unique_destination(dir: &Path, stem: &str, extension: &str) -> PathBuf {
 }
 
 pub fn import_luts_to_dir(dir: &Path, source_paths: &[String]) -> anyhow::Result<Vec<LutEntry>> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard().map_err(anyhow::Error::msg)?;
     for source in source_paths {
         if let Err(error) = parse_lut_file(source) {
             log::warn!("Skipping invalid LUT '{}': {}", source, error);
@@ -477,6 +549,11 @@ pub fn get_or_load_lut(state: &State<AppState>, path: &str) -> Result<Arc<Lut>, 
         return Ok(lut.clone());
     }
 
+    #[cfg(not(target_os = "android"))]
+    let resolved = relocated_lut_path(path);
+    #[cfg(not(target_os = "android"))]
+    let lut = parse_lut_file(&resolved.to_string_lossy()).map_err(|e| e.to_string())?;
+    #[cfg(target_os = "android")]
     let lut = parse_lut_file(path).map_err(|e| e.to_string())?;
     let arc_lut = Arc::new(lut);
     cache.insert(path.to_string(), arc_lut.clone());
@@ -583,6 +660,8 @@ pub fn import_luts(
 
 #[tauri::command]
 pub fn remove_lut(app_handle: AppHandle, path: String) -> Result<Vec<LutEntry>, String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let data_dir = app_handle
         .path()
         .app_data_dir()

@@ -27,6 +27,7 @@ import { CompareMode, Invokes, Option, Panel, SelectedImage } from '../component
 import { globalImageCache } from '../utils/ImageLRUCache';
 import { isHistoryMode } from '../utils/appMode';
 import { notifyPresetAiSaveCompleted } from '../utils/presetAiNotifications';
+import { registerDataFlusher, trackDataWrite } from '../utils/pendingDataWrites';
 
 export const debouncedSetHistory = debounce((newAdj: Adjustments, label?: string) => {
   useEditorStore.getState().pushHistory(newAdj, label);
@@ -42,20 +43,24 @@ useEditorStore.subscribe((state, prev) => {
 });
 
 export const debouncedSave = debounce((path: string, adjustmentsToSave: Adjustments) => {
-  return invoke(Invokes.SaveMetadataAndUpdateThumbnail, { path, adjustments: adjustmentsToSave }).then(
-    () => {
+  const save = () =>
+    invoke(Invokes.SaveMetadataAndUpdateThumbnail, { path, adjustments: adjustmentsToSave }).then(() => {
       try {
         notifyPresetAiSaveCompleted(path);
       } catch (err) {
         console.error('Preset AI save notification failed:', err);
       }
-    },
-    (err) => {
-      console.error('Auto-save failed:', err);
-      toast.error(`Failed to save changes: ${err}`);
-    },
-  );
+    });
+  const saving = isHistoryMode() ? trackDataWrite(`adjustments:${path}`, save(), save) : save();
+  return saving.catch((err) => {
+    console.error('Auto-save failed:', err);
+    toast.error(`Failed to save changes: ${err}`);
+  });
 }, 300);
+
+registerDataFlusher(() => {
+  if (isHistoryMode()) return debouncedSave.flush();
+});
 
 const AUTO_ADJUST_MODE_ICONS: Record<AutoAdjustMode, any> = {
   [AutoAdjustMode.Subtle]: SignalLow,

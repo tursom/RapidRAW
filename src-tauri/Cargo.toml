@@ -77,6 +77,8 @@ tauri-plugin-http = "2.8.0"
 tauri-plugin-store = "2.5.0"
 
 [target.'cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))'.dependencies]
+dirs = "7.0"
+rfd = { version = "0.16", default-features = false, features = ["gtk3", "common-controls-v6"] }
 trash = "5.2.6"
 keyring-core = "1"
 tauri-plugin-single-instance = "2.4.3"

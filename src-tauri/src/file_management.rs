@@ -49,15 +49,22 @@ use crate::tagging::COLOR_TAG_PREFIX;
 use crate::{AppState, ThumbnailSource};
 
 fn resolve_thumbnail_cache_dir(app_handle: &AppHandle) -> std::result::Result<PathBuf, String> {
-    let cache_dir = app_handle
-        .path()
-        .app_cache_dir()
-        .map_err(|e| e.to_string())?;
-    let thumb_cache_dir = cache_dir.join("thumbnails");
-    if !thumb_cache_dir.exists() {
-        fs::create_dir_all(&thumb_cache_dir).map_err(|e| e.to_string())?;
+    #[cfg(not(target_os = "android"))]
+    {
+        crate::storage::cache_subdirectory(app_handle, "thumbnails")
     }
-    Ok(thumb_cache_dir)
+    #[cfg(target_os = "android")]
+    {
+        let cache_dir = app_handle
+            .path()
+            .app_cache_dir()
+            .map_err(|e| e.to_string())?;
+        let thumb_cache_dir = cache_dir.join("thumbnails");
+        if !thumb_cache_dir.exists() {
+            fs::create_dir_all(&thumb_cache_dir).map_err(|e| e.to_string())?;
+        }
+        Ok(thumb_cache_dir)
+    }
 }
 
 fn emit_thumbnail_cache_setup_error(app_handle: &AppHandle, path: &str, reason: &str) {
@@ -872,11 +879,17 @@ pub enum AlbumItem {
 }
 
 fn get_albums_path(app_handle: &AppHandle) -> Result<PathBuf, String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let data_dir = app_handle
         .path()
         .app_data_dir()
         .map_err(|e| e.to_string())?;
+    #[cfg(not(target_os = "android"))]
+    let albums_dir = crate::storage_location::ensure_data_subdirectory(&data_dir, "albums")?;
+    #[cfg(target_os = "android")]
     let albums_dir = data_dir.join("albums");
+    #[cfg(target_os = "android")]
     if !albums_dir.exists() {
         fs::create_dir_all(&albums_dir).map_err(|e| e.to_string())?;
     }
@@ -917,6 +930,8 @@ pub fn get_albums(app_handle: AppHandle) -> Result<Vec<AlbumItem>, String> {
 
 #[tauri::command]
 pub fn save_albums(mut tree: Vec<AlbumItem>, app_handle: AppHandle) -> Result<(), String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let path = get_albums_path(&app_handle)?;
     sort_album_tree(&mut tree);
     let json_string = serde_json::to_string_pretty(&tree).map_err(|e| e.to_string())?;
@@ -1409,6 +1424,8 @@ pub fn read_file_mapped(path: &Path) -> Result<Mmap, ReadFileError> {
 }
 
 pub fn write_file_atomic(path: &Path, contents: &[u8]) -> std::io::Result<()> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard().map_err(std::io::Error::other)?;
     use std::io::Write;
 
     let dir = path
@@ -1817,6 +1834,9 @@ fn generate_thumbnail_data_with_metadata(
             resolve_render_options(settings, is_raw),
         );
         let lut_path = meta.adjustments["lutPath"].as_str();
+        #[cfg(not(target_os = "android"))]
+        let lut = lut_path.and_then(|p| crate::lut_processing::get_or_load_lut(&state, p).ok());
+        #[cfg(target_os = "android")]
         let lut = lut_path.and_then(|p| {
             let mut cache = state.lut_cache.lock().unwrap();
             if let Some(cached_lut) = cache.get(p) {
@@ -2269,6 +2289,8 @@ pub fn get_supported_file_types() -> Result<serde_json::Value, String> {
 
 #[tauri::command]
 pub fn create_folder(path: String) -> Result<(), String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let path_obj = Path::new(&path);
     if let (Some(parent), Some(new_folder_name_os)) = (path_obj.parent(), path_obj.file_name())
         && let Some(new_folder_name) = new_folder_name_os.to_str()
@@ -2288,6 +2310,8 @@ pub fn create_folder(path: String) -> Result<(), String> {
 
 #[tauri::command]
 pub fn rename_folder(path: String, new_name: String, app_handle: AppHandle) -> Result<(), String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let p = Path::new(&path);
     if !p.is_dir() {
         return Err("Path is not a directory.".to_string());
@@ -2315,6 +2339,8 @@ pub fn rename_folder(path: String, new_name: String, app_handle: AppHandle) -> R
 
 #[tauri::command]
 pub fn delete_folder(path: String, app_handle: AppHandle) -> Result<(), String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
     {
         if let Err(trash_error) = trash::delete(&path) {
@@ -2344,6 +2370,8 @@ pub fn duplicate_file(
     target_album_id: Option<String>,
     app_handle: AppHandle,
 ) -> Result<String, String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let (source_path, source_sidecar_path) = parse_virtual_path(&path);
     if !source_path.is_file() {
         return Err("Source path is not a file.".to_string());
@@ -2453,6 +2481,8 @@ pub async fn copy_files(
     destination_folder: String,
     app_handle: AppHandle,
 ) -> Result<(), String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let dest_path = Path::new(&destination_folder);
     if !dest_path.is_dir() {
         return Err(format!(
@@ -2545,6 +2575,8 @@ pub async fn move_files(
     destination_folder: String,
     app_handle: AppHandle,
 ) -> Result<(), String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let dest_path = Path::new(&destination_folder);
     if !dest_path.is_dir() {
         return Err(format!(
@@ -2636,6 +2668,8 @@ pub fn save_metadata_and_update_thumbnail(
     app_handle: AppHandle,
     state: tauri::State<AppState>,
 ) -> Result<(), String> {
+    #[cfg(not(target_os = "android"))]
+    let write = crate::storage_location::data_write_guard()?;
     let (source_path, sidecar_path) = parse_virtual_path(&path);
     let source_id = crate::ai_jobs::source_id(&source_path);
     let mut stripped_ai_results = false;
@@ -2691,6 +2725,8 @@ pub fn save_metadata_and_update_thumbnail(
     add_to_thumbnail_queue(&state, 1, &app_handle);
 
     thread::spawn(move || {
+        #[cfg(not(target_os = "android"))]
+        let _write = write;
         let state = app_handle_clone.state::<AppState>();
         let settings = load_settings(app_handle_clone.clone()).unwrap_or_default();
 
@@ -3254,12 +3290,18 @@ pub async fn load_metadata(path: String, app_handle: AppHandle) -> Result<ImageM
 }
 
 fn get_presets_path(app_handle: &AppHandle) -> Result<std::path::PathBuf, String> {
-    let presets_dir = app_handle
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
+    let data_dir = app_handle
         .path()
         .app_data_dir()
-        .map_err(|e| e.to_string())?
-        .join("presets");
+        .map_err(|e| e.to_string())?;
 
+    #[cfg(not(target_os = "android"))]
+    let presets_dir = crate::storage_location::ensure_data_subdirectory(&data_dir, "presets")?;
+    #[cfg(target_os = "android")]
+    let presets_dir = data_dir.join("presets");
+    #[cfg(target_os = "android")]
     if !presets_dir.exists() {
         fs::create_dir_all(&presets_dir).map_err(|e| e.to_string())?;
     }
@@ -3279,6 +3321,8 @@ pub fn load_presets(app_handle: AppHandle) -> Result<Vec<PresetItem>, String> {
 
 #[tauri::command]
 pub fn save_presets(presets: Vec<PresetItem>, app_handle: AppHandle) -> Result<(), String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let path = get_presets_path(&app_handle)?;
     let json_string = serde_json::to_string_pretty(&presets).map_err(|e| e.to_string())?;
     fs::write(path, json_string).map_err(|e| e.to_string())
@@ -3287,16 +3331,12 @@ pub fn save_presets(presets: Vec<PresetItem>, app_handle: AppHandle) -> Result<(
 fn get_internal_library_root_path(app_handle: &AppHandle) -> Result<std::path::PathBuf, String> {
     #[cfg(not(target_os = "android"))]
     {
-        let library_dir = app_handle
+        let _write = crate::storage_location::data_write_guard()?;
+        let data_dir = app_handle
             .path()
             .app_data_dir()
-            .map_err(|e| e.to_string())?
-            .join("library");
-
-        if !library_dir.exists() {
-            fs::create_dir_all(&library_dir).map_err(|e| e.to_string())?;
-        }
-        Ok(library_dir)
+            .map_err(|e| e.to_string())?;
+        crate::storage_location::ensure_data_subdirectory(&data_dir, "library")
     }
     #[cfg(target_os = "android")]
     {
@@ -3533,6 +3573,8 @@ pub fn save_community_preset(
 
 #[tauri::command]
 pub fn clear_all_sidecars(root_path: String) -> Result<usize, String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     if !Path::new(&root_path).exists() {
         return Err(format!("Root path does not exist: {}", root_path));
     }
@@ -3559,6 +3601,8 @@ pub fn clear_all_sidecars(root_path: String) -> Result<usize, String> {
 
 #[tauri::command]
 pub fn clear_thumbnail_cache(app_handle: AppHandle) -> Result<(), String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let cache_dir = app_handle
         .path()
         .app_cache_dir()
@@ -3570,6 +3614,9 @@ pub fn clear_thumbnail_cache(app_handle: AppHandle) -> Result<(), String> {
             .map_err(|e| format!("Failed to remove thumbnail cache: {}", e))?;
     }
 
+    #[cfg(not(target_os = "android"))]
+    crate::storage::cache_subdirectory(&app_handle, "thumbnails")?;
+    #[cfg(target_os = "android")]
     fs::create_dir_all(&thumb_cache_dir)
         .map_err(|e| format!("Failed to recreate thumbnail cache directory: {}", e))?;
     crate::storage::reset_thumbnail_estimate();
@@ -3631,6 +3678,8 @@ pub fn show_in_finder(path: String) -> Result<(), String> {
 
 #[tauri::command]
 pub fn delete_files_from_disk(paths: Vec<String>, app_handle: AppHandle) -> Result<(), String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let paths = crate::immich::trash_remote(&app_handle, paths, false)?;
     let mut files_to_trash = HashSet::new();
     let mut deletions = HashSet::new();
@@ -3736,6 +3785,8 @@ pub fn delete_files_with_associated(
     paths: Vec<String>,
     app_handle: AppHandle,
 ) -> Result<(), String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let paths = crate::immich::trash_remote(&app_handle, paths, true)?;
     if paths.is_empty() {
         return Ok(());
@@ -3820,15 +3871,7 @@ pub fn delete_files_with_associated(
 }
 
 pub fn get_thumb_cache_dir(app_handle: &AppHandle) -> Result<PathBuf, String> {
-    let cache_dir = app_handle
-        .path()
-        .app_cache_dir()
-        .map_err(|e| e.to_string())?;
-    let thumb_cache_dir = cache_dir.join("thumbnails");
-    if !thumb_cache_dir.exists() {
-        fs::create_dir_all(&thumb_cache_dir).map_err(|e| e.to_string())?;
-    }
-    Ok(thumb_cache_dir)
+    resolve_thumbnail_cache_dir(app_handle)
 }
 
 pub fn get_cache_key_hash(path_str: &str, settings: &AppSettings) -> Option<String> {
@@ -3900,10 +3943,14 @@ pub async fn import_files(
     settings: ImportSettings,
     app_handle: AppHandle,
 ) -> Result<(), String> {
+    #[cfg(not(target_os = "android"))]
+    let write = crate::storage_location::data_write_guard()?;
     let total_files = source_paths.len();
     let _ = app_handle.emit("import-start", serde_json::json!({ "total": total_files }));
 
     tauri::async_runtime::spawn_blocking(move || {
+        #[cfg(not(target_os = "android"))]
+        let _write = write;
         for (i, source_path_str) in source_paths.iter().enumerate() {
             let _ = app_handle.emit(
                 "import-progress",
@@ -4130,6 +4177,8 @@ pub fn rename_files(
     name_template: String,
     app_handle: AppHandle,
 ) -> Result<Vec<String>, String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     if paths.is_empty() {
         return Ok(Vec::new());
     }
@@ -4270,6 +4319,8 @@ pub fn create_virtual_copy(
     target_album_id: Option<String>,
     app_handle: AppHandle,
 ) -> Result<String, String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let (source_path, source_sidecar_path) = parse_virtual_path(&source_virtual_path);
 
     let new_copy_id = Uuid::new_v4().to_string()[..6].to_string();

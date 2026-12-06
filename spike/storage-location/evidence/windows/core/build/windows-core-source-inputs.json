@@ -1,0 +1,22 @@
+﻿[
+    {
+        "Path":  "source/src-tauri/src/storage_location_core.rs",
+        "Sha256":  "CDF19CAF8199B447055E0FED2916B0E6DF874C78DB8E2802740F91C8D04308B6"
+    },
+    {
+        "Path":  "source/src-tauri/src/storage_process_lock.rs",
+        "Sha256":  "CC91AE6F75533ACFDE0DE848BEBA678FC57F972C810F42F925DB71CE5CC52050"
+    },
+    {
+        "Path":  "source/spike/storage-location/core-tests/Cargo.toml",
+        "Sha256":  "2BC41D98CA4AF81022B343985683B57637BB0BF6692C55E9536D9F39C3DB71A1"
+    },
+    {
+        "Path":  "source/spike/storage-location/core-tests/Cargo.lock",
+        "Sha256":  "57A4DC81B2EF9F7326605F5FB3A25A6A65C9A346A733EB47B7BDE055FADA78A2"
+    },
+    {
+        "Path":  "source/spike/storage-location/core-tests/lib.rs",
+        "Sha256":  "D7B67F394B054D73636B5ADCD187FD159B56F927C6460726ED8C155AAF8A6535"
+    }
+]

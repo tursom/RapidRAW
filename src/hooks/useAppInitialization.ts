@@ -20,6 +20,7 @@ import {
   ThumbnailAspectRatio,
 } from '../components/ui/AppProperties';
 import { useTranslation } from 'react-i18next';
+import { registerDataFlusher } from '../utils/pendingDataWrites';
 
 interface UseAppInitializationProps {
   preloadedDataRef: React.RefObject<any>;
@@ -135,6 +136,28 @@ export const useAppInitialization = ({
   const defaultThumbnailSize = isAndroid ? ThumbnailSize.Small : ThumbnailSize.Medium;
   const defaultLibraryViewMode = isAndroid ? LibraryViewMode.Recursive : LibraryViewMode.Flat;
   const prevImageCountsNeed = useRef<boolean | undefined>(undefined);
+
+  useEffect(
+    () =>
+      registerDataFlusher(async () => {
+        const settings = useSettingsStore.getState();
+        if (settings.osPlatform === 'android' || !settings.appSettings) return;
+        const ui = useUIStore.getState();
+        await settings.handleSettingsChange({
+          ...settings.appSettings,
+          workspace: {
+            leftPanelWidth: ui.leftPanelWidth,
+            rightPanelWidth: ui.rightPanelWidth,
+            leftTopHeight: ui.leftTopHeight,
+            rightTopHeight: ui.rightTopHeight,
+            panelLayout: ui.panelLayout,
+            activePanels: ui.activePanels,
+            panelSwitcherPlacement: ui.panelSwitcherPlacement,
+          },
+        });
+      }),
+    [],
+  );
 
   useEffect(() => {
     initPlatform();

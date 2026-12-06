@@ -1,0 +1,47 @@
+{
+  "source": "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\运行 [storage-scope-fix-05]\\data\\settings.json",
+  "sourceSha256": "b3744c2c96fe07513e6ea0cf8efaa3caf2b154a77c070faa9275843bf5ca6add",
+  "sanitizedSettings": {
+    "editorPreviewResolution": 1920,
+    "smallThumbnailResolution": 480,
+    "mediumThumbnailResolution": 1280,
+    "theme": "dark",
+    "thumbnailSize": "medium",
+    "thumbnailAspectRatio": "contain",
+    "language": "en",
+    "lastRootPath": "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\empty-library",
+    "rootFolders": [
+      "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\empty-library"
+    ],
+    "pinnedFolders": [],
+    "lastFolderState": null,
+    "enableAiTagging": false,
+    "aiConnectorAddress": null
+  },
+  "files": {
+    ".task75-synthetic-owner.json": {
+      "bytes": 264,
+      "sha256": "ec44111afe61f51d1a3e886878e97ed29ad89b4b4dd4f1c4f3b713a5c031b9ae"
+    },
+    "settings.json": {
+      "bytes": 577,
+      "sha256": "905e4a3344d8eba1c8681c079c3a21fe582f06f8145da5d390af6682fe6c1186"
+    },
+    "luts/task75-owned.synthetic-fixture": {
+      "bytes": 54,
+      "sha256": "60fd0b60a8b86db53435676f05e3b1f590ac1e8f0702b17de5ea4d6becf49a26"
+    },
+    "models/task75-owned.synthetic-fixture": {
+      "bytes": 47,
+      "sha256": "f0cc302de157d76dbdae70599d27c668dcabc395d4f5a83b1fcd3e5a2b761834"
+    },
+    "presets/task75-owned.synthetic-fixture": {
+      "bytes": 60,
+      "sha256": "c3220956b5b8479b84a9c51b4e15200f9c056a6cc6b16ff8596cbcdb915d5674"
+    },
+    "task75-sentinels/settings-sentinel.json": {
+      "bytes": 287,
+      "sha256": "6cdeabc3f5b668e3103a1bd41d0005546dddba7d290be3aa310e63a56393e80e"
+    }
+  }
+}

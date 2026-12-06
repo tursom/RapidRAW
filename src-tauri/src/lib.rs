@@ -73,6 +73,12 @@ mod raw_processing;
 mod relight;
 mod render_source;
 mod storage;
+#[cfg(not(target_os = "android"))]
+mod storage_location;
+#[cfg(not(target_os = "android"))]
+mod storage_location_core;
+#[cfg(not(target_os = "android"))]
+mod storage_process_lock;
 mod tagging;
 mod tagging_utils;
 mod tiff_metadata;
@@ -730,6 +736,8 @@ fn process_preview_job(
     active_waveform_channel: Option<&str>,
     target: PreviewTarget,
 ) -> Result<Vec<u8>, String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = storage_location::data_write_guard()?;
     let fn_start = std::time::Instant::now();
     let context = get_or_init_gpu_context(&state, app_handle)?;
 
@@ -1230,6 +1238,8 @@ async fn apply_adjustments(
     active_waveform_channel: Option<String>,
     state: tauri::State<'_, AppState>,
 ) -> Result<Response, String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = storage_location::data_write_guard()?;
     let (tx, rx) = tokio::sync::oneshot::channel();
 
     {
@@ -1786,8 +1796,16 @@ async fn generate_all_community_previews(
 }
 
 #[tauri::command]
-async fn save_temp_file(bytes: Vec<u8>) -> Result<String, String> {
+async fn save_temp_file(bytes: Vec<u8>, app_handle: tauri::AppHandle) -> Result<String, String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = storage_location::data_write_guard()?;
+    #[cfg(target_os = "android")]
+    let _ = app_handle;
+    #[cfg(target_os = "android")]
     let mut temp_file = NamedTempFile::new().map_err(|e| e.to_string())?;
+    #[cfg(not(target_os = "android"))]
+    let mut temp_file = NamedTempFile::new_in(storage::temporary_directory(&app_handle)?)
+        .map_err(|e| e.to_string())?;
     temp_file.write_all(&bytes).map_err(|e| e.to_string())?;
     let (_file, path) = temp_file.keep().map_err(|e| e.to_string())?;
     Ok(path.to_string_lossy().to_string())
@@ -1799,6 +1817,8 @@ async fn merge_hdr(
     app_handle: tauri::AppHandle,
     state: tauri::State<'_, AppState>,
 ) -> Result<(), String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = storage_location::data_write_guard()?;
     if paths.len() < 2 {
         return Err("Please select at least two images to merge.".to_string());
     }
@@ -1851,6 +1871,8 @@ async fn save_hdr(
     first_path_str: String,
     state: tauri::State<'_, AppState>,
 ) -> Result<String, String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = storage_location::data_write_guard()?;
     let hdr_image = state.hdr_result.lock().unwrap().take().ok_or_else(|| {
         "No hdr image found in memory to save. It might have already been saved.".to_string()
     })?;
@@ -1898,6 +1920,8 @@ async fn save_hdr(
 
 #[tauri::command]
 async fn save_collage(base64_data: String, first_path_str: String) -> Result<String, String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = storage_location::data_write_guard()?;
     let data_url_prefix = "data:image/png;base64,";
     if !base64_data.starts_with(data_url_prefix) {
         return Err("Invalid base64 data format".to_string());
@@ -2183,13 +2207,46 @@ fn read_window_state(app_handle: &tauri::AppHandle, file_name: &str) -> Option<W
 }
 
 #[cfg(not(target_os = "android"))]
-fn write_window_state(app_handle: &tauri::AppHandle, file_name: &str, state: &WindowState) {
-    if let Ok(config_dir) = app_handle.path().app_config_dir() {
-        let _ = std::fs::create_dir_all(&config_dir);
-        if let Ok(json) = serde_json::to_string(state) {
-            let _ = std::fs::write(config_dir.join(file_name), json);
+fn write_window_state_checked(
+    app_handle: &tauri::AppHandle,
+    file_name: &str,
+    state: &WindowState,
+) -> Result<(), String> {
+    let _write = storage_location::data_write_guard()?;
+    let config_dir = app_handle
+        .path()
+        .app_config_dir()
+        .map_err(|e| e.to_string())?;
+    if !config_dir.is_dir() {
+        if app_handle.config().app.app_directories_override.is_some() {
+            return Err("Data directory unavailable while saving window state".into());
         }
+        std::fs::create_dir_all(&config_dir).map_err(|e| e.to_string())?;
     }
+    let json = serde_json::to_vec(state).map_err(|e| e.to_string())?;
+    file_management::write_file_atomic(&config_dir.join(file_name), &json)
+        .map_err(|e| e.to_string())
+}
+
+#[cfg(not(target_os = "android"))]
+fn write_window_state(app_handle: &tauri::AppHandle, file_name: &str, state: &WindowState) {
+    if let Err(error) = write_window_state_checked(app_handle, file_name, state) {
+        log::warn!("Could not save window state: {error}");
+        let _ = app_handle.emit("storage-location-error", error);
+    }
+}
+
+#[cfg(not(target_os = "android"))]
+struct LatestMainWindowState(Arc<Mutex<Option<WindowState>>>);
+
+#[cfg(not(target_os = "android"))]
+fn flush_window_states(app_handle: &tauri::AppHandle) -> Result<(), String> {
+    if let Some(latest) = app_handle.try_state::<LatestMainWindowState>()
+        && let Some(state) = latest.0.lock().unwrap_or_else(|e| e.into_inner()).clone()
+    {
+        write_window_state_checked(app_handle, MAIN_WINDOW_STATE_FILE, &state)?;
+    }
+    viewer_window::flush_viewer_state(app_handle)
 }
 
 #[cfg(not(target_os = "android"))]
@@ -2336,6 +2393,8 @@ fn frontend_ready(
             session.source
         );
     }
+    #[cfg(not(target_os = "android"))]
+    storage_location::frontend_ready(&app_handle);
     Ok(LaunchPayload {
         open_with_file,
         edit_session,
@@ -2358,6 +2417,21 @@ pub fn run() {
         std::process::exit(2);
     }
     let is_headless = matches!(launch_req, LaunchRequest::HeadlessExport(_));
+
+    #[allow(unused_mut)]
+    let mut context = tauri::generate_context!();
+    #[cfg(not(target_os = "android"))]
+    if let Err(error) = (|| {
+        let config = dirs::config_dir().ok_or("Cannot resolve the configuration directory")?;
+        std::fs::create_dir_all(&config).map_err(|e| e.to_string())?;
+        let lock = config.join(format!(".{}.data-use.lock", context.config().identifier));
+        storage_location_core::validate_local_path(&lock).map_err(|e| e.to_string())?;
+        storage_process_lock::initialize(&lock)?;
+        storage_location::apply(&mut context, is_headless)
+    })() {
+        eprintln!("Data storage unavailable: {error}");
+        std::process::exit(2);
+    }
 
     #[cfg_attr(any(target_os = "android", target_os = "ios"), allow(unused_mut))]
     let mut builder = tauri::Builder::default();
@@ -2471,6 +2545,15 @@ pub fn run() {
             }
 
             let app_handle = app.handle().clone();
+
+            #[cfg(not(target_os = "android"))]
+            {
+                lut_processing::initialize_data_directory(app_handle.path().app_data_dir()?);
+                storage::authorize_thumbnail_directory(&app_handle)?;
+                if !is_headless {
+                    storage::initialize_temporary_directory(&app_handle)?;
+                }
+            }
 
             if !is_headless {
                 crate::immich::start(&app_handle);
@@ -2726,6 +2809,9 @@ pub fn run() {
                 });
 
                 let pending_window_state = Arc::new(Mutex::new(None::<WindowState>));
+                let latest_window_state = Arc::new(Mutex::new(None::<WindowState>));
+                app.manage(LatestMainWindowState(Arc::clone(&latest_window_state)));
+                storage_location::register_flush_hook(flush_window_states);
                 let pending_state_for_saver = Arc::clone(&pending_window_state);
                 let app_handle_for_saver = app.handle().clone();
 
@@ -2746,6 +2832,7 @@ pub fn run() {
 
                 let window_for_handler = window.clone();
                 let pending_state_for_handler = Arc::clone(&pending_window_state);
+                let latest_state_for_handler = Arc::clone(&latest_window_state);
                 let last_normal_rect = Arc::new(Mutex::new(initial_normal_rect));
                 let last_normal_rect_handler = Arc::clone(&last_normal_rect);
 
@@ -2809,6 +2896,7 @@ pub fn run() {
                             fullscreen,
                         };
 
+                        *latest_state_for_handler.lock().unwrap() = Some(state.clone());
                         *pending_state_for_handler.lock().unwrap() = Some(state);
                     }
                     _ => {}
@@ -2983,6 +3071,20 @@ pub fn run() {
             file_management::clear_all_sidecars,
             file_management::clear_thumbnail_cache,
             storage::get_storage_usage,
+            #[cfg(not(target_os = "android"))]
+            storage_location::storage_location_info,
+            #[cfg(not(target_os = "android"))]
+            storage_location::storage_location_prepare,
+            #[cfg(not(target_os = "android"))]
+            storage_location::storage_location_start,
+            #[cfg(not(target_os = "android"))]
+            storage_location::storage_location_cancel,
+            #[cfg(not(target_os = "android"))]
+            storage_location::storage_location_stay_default,
+            #[cfg(not(target_os = "android"))]
+            storage_location::storage_location_cleanup,
+            #[cfg(not(target_os = "android"))]
+            storage_location::storage_location_open,
             storage::clear_ai_maps_cache,
             storage::clear_metadata_cache,
             storage::clear_immich_cache,
@@ -3025,7 +3127,7 @@ pub fn run() {
             immich::commands::immich_remove_from_album,
             immich::commands::immich_timeline,
         ])
-        .build(tauri::generate_context!())
+        .build(context)
         .expect("error while building tauri application")
         .run(#[allow(unused_variables)] |app_handle, event| {
             match event {
@@ -3065,6 +3167,10 @@ pub fn run() {
 				    }
 				}
                 tauri::RunEvent::ExitRequested { api, code, .. } => {
+                    #[cfg(not(target_os = "android"))]
+                    if storage_location::restarting() {
+                        return;
+                    }
                     api.prevent_exit();
                     let code = resolve_exit_code(code, process_exit_code());
 
@@ -3075,6 +3181,11 @@ pub fn run() {
                     std::process::exit(code);
                 }
                 tauri::RunEvent::Exit => {
+                    #[cfg(not(target_os = "android"))]
+                    if storage_location::restarting() {
+                        storage_process_lock::release_for_restart();
+                        return;
+                    }
                     let code = process_exit_code();
 
                     #[cfg(target_os = "macos")]

@@ -8,6 +8,96 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Manager};
 use walkdir::WalkDir;
 
+#[cfg(not(target_os = "android"))]
+fn reject_link(path: &Path) -> Result<(), String> {
+    if let Ok(metadata) = fs::symlink_metadata(path) {
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::MetadataExt;
+            if metadata.file_attributes() & 0x400 != 0 {
+                return Err(format!(
+                    "Refusing a reparse point in temporary storage: {}",
+                    path.display()
+                ));
+            }
+        }
+        if metadata.file_type().is_symlink() {
+            return Err(format!(
+                "Refusing a link in temporary storage: {}",
+                path.display()
+            ));
+        }
+    }
+    Ok(())
+}
+
+#[cfg(not(target_os = "android"))]
+pub fn temporary_directory(app: &AppHandle) -> Result<PathBuf, String> {
+    cache_subdirectory(app, "tmp")
+}
+
+#[cfg(not(target_os = "android"))]
+pub fn cache_subdirectory(app: &AppHandle, name: &str) -> Result<PathBuf, String> {
+    let _write = crate::storage_location::data_write_guard()?;
+    if Path::new(name).components().count() != 1
+        || !matches!(
+            Path::new(name).components().next(),
+            Some(std::path::Component::Normal(_))
+        )
+    {
+        return Err("Expected one cache subdirectory name".into());
+    }
+    let cache = app.path().app_cache_dir().map_err(|e| e.to_string())?;
+    crate::storage_location_core::validate_local_path(&cache).map_err(|e| e.to_string())?;
+    if app.config().app.app_directories_override.is_some() {
+        crate::storage_location::ensure_data_root(
+            &app.path().app_data_dir().map_err(|e| e.to_string())?,
+        )?;
+        match fs::create_dir(&cache) {
+            Ok(()) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists && cache.is_dir() => {}
+            Err(error) => return Err(error.to_string()),
+        }
+    } else {
+        fs::create_dir_all(&cache).map_err(|e| e.to_string())?;
+    }
+    let directory = cache.join(name);
+    crate::storage_location_core::validate_local_path(&directory).map_err(|e| e.to_string())?;
+    reject_link(&directory)?;
+    match fs::create_dir(&directory) {
+        Ok(()) => {}
+        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists && directory.is_dir() => {}
+        Err(error) => return Err(error.to_string()),
+    }
+    Ok(directory)
+}
+
+#[cfg(not(target_os = "android"))]
+pub fn initialize_temporary_directory(app: &AppHandle) -> Result<(), String> {
+    let _write = crate::storage_location::data_write_guard()?;
+    let directory = temporary_directory(app)?;
+    for entry in WalkDir::new(&directory).follow_links(false) {
+        let entry = entry.map_err(|e| e.to_string())?;
+        reject_link(entry.path())?;
+    }
+    fs::remove_dir_all(&directory).map_err(|e| e.to_string())?;
+    fs::create_dir(directory).map_err(|e| e.to_string())
+}
+
+/// Resolve the configured directory at startup and escape it as a literal filesystem path.
+/// Scope configuration still uses $APPCACHE; glob characters in a user-selected root are data.
+#[cfg(not(target_os = "android"))]
+pub fn authorize_thumbnail_directory(app: &AppHandle) -> Result<(), String> {
+    let directory = app
+        .path()
+        .app_cache_dir()
+        .map_err(|e| e.to_string())?
+        .join("thumbnails");
+    app.asset_protocol_scope()
+        .allow_directory(directory, false)
+        .map_err(|e| e.to_string())
+}
+
 use crate::app_settings::{
     AppSettings, default_ai_cache_limit_gb, default_ai_maps_cache_limit_gb,
     default_thumbnail_cache_limit_gb,
@@ -57,6 +147,10 @@ pub fn apply_cache_limits(settings: &AppSettings) {
 }
 
 pub fn mark_used(path: &Path) {
+    #[cfg(not(target_os = "android"))]
+    let Ok(_write) = crate::storage_location::data_write_guard() else {
+        return;
+    };
     let stale = fs::metadata(path)
         .and_then(|meta| meta.modified())
         .ok()
@@ -114,6 +208,11 @@ fn prune_thumbnails_in_background() {
         return;
     }
     std::thread::spawn(move || {
+        #[cfg(not(target_os = "android"))]
+        let Ok(_write) = crate::storage_location::data_write_guard() else {
+            cache.pruning.store(false, Ordering::Release);
+            return;
+        };
         loop {
             while cache.prune_requested.swap(false, Ordering::AcqRel) {
                 cache.written_since_prune.store(0, Ordering::Relaxed);

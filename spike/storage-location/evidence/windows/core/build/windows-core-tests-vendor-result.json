@@ -1,0 +1,13 @@
+{
+  "startedAt": "2026-12-06T12:27:39.197177+00:00",
+  "command": [
+    "C:/Users/tursom/.cargo/bin/cargo.exe",
+    "test",
+    "--manifest-path",
+    "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\source\\spike\\storage-location\\core-tests\\Cargo.toml",
+    "--locked",
+    "--offline"
+  ],
+  "exitCode": 0,
+  "finishedAt": "2026-12-06T12:27:58.093630+00:00"
+}

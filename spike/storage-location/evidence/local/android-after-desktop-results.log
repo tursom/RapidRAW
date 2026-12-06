@@ -1,0 +1,10 @@
+
+running 6 tests
+test denoise::cache_initialization_and_disk_failure ... ok
+test indexing::indexing_failure_events ... ok
+test jobs::queue_commands_and_missing_finish ... ok
+test tagging::bulk_tag_failure_policy ... ok
+test tagging::recursive_tag_failure_policy ... ok
+test worker::startup_directory_failure_policy ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

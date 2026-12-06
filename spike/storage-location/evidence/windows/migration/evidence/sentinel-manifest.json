@@ -1,0 +1,22 @@
+{
+  "task75-sentinels/settings-sentinel.json": {
+    "bytes": 287,
+    "sha256": "6cdeabc3f5b668e3103a1bd41d0005546dddba7d290be3aa310e63a56393e80e"
+  },
+  "presets/task75-owned.synthetic-fixture": {
+    "bytes": 60,
+    "sha256": "c3220956b5b8479b84a9c51b4e15200f9c056a6cc6b16ff8596cbcdb915d5674"
+  },
+  "luts/task75-owned.synthetic-fixture": {
+    "bytes": 54,
+    "sha256": "60fd0b60a8b86db53435676f05e3b1f590ac1e8f0702b17de5ea4d6becf49a26"
+  },
+  "models/task75-owned.synthetic-fixture": {
+    "bytes": 47,
+    "sha256": "f0cc302de157d76dbdae70599d27c668dcabc395d4f5a83b1fcd3e5a2b761834"
+  },
+  ".task75-synthetic-owner.json": {
+    "bytes": 264,
+    "sha256": "ec44111afe61f51d1a3e886878e97ed29ad89b4b4dd4f1c4f3b713a5c031b9ae"
+  }
+}

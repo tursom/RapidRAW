@@ -1,0 +1,20 @@
+PASS first choice never automatically prepares or migrates; Escape/backdrop blocked; native keyboard Continue and Stay
+PASS existing data requires confirmation, explains no copy/overwrite and warns for removable drive
+PASS copy confirmation paths/bytes/cache/restart; block while flushing; cancel waits for save without starting
+PASS backend cancel acknowledgement keeps overlay until rollback completion; publishes noncancellable; restarts blocked
+PASS cancel during start handshake is deferred to backend progress, then rollback settles
+PASS each actual busy field blocks migration without cancelling jobs
+PASS busy state is checked again after flush
+PASS failed save prevents start and reports localized actual error; failure never claims success
+PASS cleanup Keep persists false and retains settings entry; delete requires confirmation and sends no paths
+PASS automatic first cleanup is not prompted; macOS never shows first-run suggestion
+PASS cleanup failure shows actual error and retains prompt and old paths
+PASS native folder picker cancellation and validation error preserve first choice
+PASS invalid re-selection discards the backend-invalidated plan and leaves an actionable first choice
+PASS restore default uses null parent and explicit restore flag; open actual folder uses backend
+PASS focus trap and capture isolate latched real SpeedEdit and Settings-like capture listeners
+PASS settings unmount keeps global migration state and progress alive
+PASS all 15 remaining languages resolve missing keys through English fallback
+PASS small-window dialog scrolls focused controls into view and has no horizontal overflow
+PASS Android renders no storage UI and no storage API is invoked even through actions
+19/19 passed

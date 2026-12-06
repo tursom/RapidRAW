@@ -1,0 +1,29 @@
+SSH host: tursom@192.168.0.50
+SSH port: 22
+Exit code: 0
+stdout:
+ascii-probe-02/native.json {
+  "architecture": "aarch64",
+  "cache": "/Users/tursom/rapidraw-storage-75.hD0dVQ/ascii-probe-02/data/caches",
+  "config": "/Users/tursom/rapidraw-storage-75.hD0dVQ/ascii-probe-02/data",
+  "data": "/Users/tursom/rapidraw-storage-75.hD0dVQ/ascii-probe-02/data",
+  "directoriesMatch": true,
+  "identifier": "io.github.tursom.RapidRAW",
+  "isolation": "Fresh app root; independent macOS WKWebView store; system credential access disabled for this probe.",
+  "localData": "/Users/tursom/rapidraw-storage-75.hD0dVQ/ascii-probe-02/data",
+  "logs": "/Users/tursom/rapidraw-storage-75.hD0dVQ/ascii-probe-02/data/logs",
+  "note": "Directory resolution and synthetic asset only; inspect default directories and real image workflows separately.",
+  "platform": "macos",
+  "schemaVersion": 1,
+  "thumbnail": "/Users/tursom/rapidraw-storage-75.hD0dVQ/ascii-probe-02/data/caches/thumbnails/storage-probe.jpg",
+  "webKitDataStoreIdentifier": "70f1373b-41da-4b73-8290-3a72bf08ff1d"
+}
+ascii-probe-02/data/logs/app.log 2026-12-06 16:48:46 [INFO] Logger initialized successfully. Log file at: "/Users/tursom/rapidraw-storage-75.hD0dVQ/ascii-probe-02/data/logs/app.log"
+2026-12-06 16:48:46 [INFO] RAPIDRAW_STORAGE_PROBE_NATIVE {"architecture":"aarch64","cache":"/Users/tursom/rapidraw-storage-75.hD0dVQ/ascii-probe-02/data/caches","config":"/Users/tursom/rapidraw-storage-75.hD0dVQ/ascii-probe-02/data","data":"/Users/tursom/rapidraw-storage-75.hD0dVQ/ascii-probe-02/data","directoriesMatch":true,"identifier":"io.github.tursom.RapidRAW","isolation":"Fresh app root; independent macOS WKWebView store; system credential access disabled for this probe.","localData":"/Users/tursom/rapidraw-storage-75.hD0dVQ/ascii-probe-02/data","logs":"/Users/tursom/rapidraw-storage-75.hD0dVQ/ascii-probe-02/data/logs","note":"Directory resolution and synthetic asset only; inspect default directories and real image workflows separately.","platform":"macos","schemaVersion":1,"thumbnail":"/Users/tursom/rapidraw-storage-75.hD0dVQ/ascii-probe-02/data/caches/thumbnails/storage-probe.jpg","webKitDataStoreIdentifier":"70f1373b-41da-4b73-8290-3a72bf08ff1d"}
+2026-12-06 16:48:54 [INFO] Using GPU adapter: Apple M5 (Metal, IntegratedGpu, driver:  )
+2026-12-06 16:48:54 [INFO] WGPU display surface: Bgra8Unorm, Fifo
+2026-12-06 16:48:59 [WARN] Frontend failed to report ready within timeout. Forcing window visibility.
+2026-12-06 16:49:08 [INFO] Frontend is ready, returning initial path: /Users/tursom/rapidraw-storage-75.hD0dVQ/ascii-probe-02/fixtures/generated-01.png
+2026-12-06 16:49:09 [INFO] [frontend] RAPIDRAW_STORAGE_PROBE_ASSET {"loaded":true,"error":null,"width":32,"height":24,"url":"asset://localhost/%2FUsers%2Ftursom%2Frapidraw-storage-75.hD0dVQ%2Fascii-probe-02%2Fdata%2Fcaches%2Fthumbnails%2Fstorage-probe.jpg","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)","platform":"MacIntel"}
+2026-12-06 16:49:10 [INFO] Creating new GPU Processor for dimensions up to 768x512
+2026-12-06 16:49:13 [INFO] [apply_adjustments] 640x480 native WGPU display updated in 3.296346625s (0.30 FPS)

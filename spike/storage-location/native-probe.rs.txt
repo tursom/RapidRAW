@@ -1,0 +1,149 @@
+//! Temporary full-application preflight for task 7.5, debug desktop builds only.
+//! No environment variable means no change to directories or startup behavior.
+
+use std::path::PathBuf;
+use std::sync::OnceLock;
+use tauri::{Manager, utils::config::AppDirectoriesOverride};
+
+static PROBE_ROOT: OnceLock<PathBuf> = OnceLock::new();
+static PROBE_ID: OnceLock<[u8; 16]> = OnceLock::new();
+const MARKER: &str = ".rapidraw-storage-probe";
+
+pub fn apply(context: &mut tauri::Context<tauri::Wry>) -> Result<(), String> {
+    let Some(root) = std::env::var_os("RAPIDRAW_STORAGE_PROBE_ROOT") else {
+        return Ok(());
+    };
+    let root = PathBuf::from(root);
+    if !root.is_absolute() {
+        return Err("RAPIDRAW_STORAGE_PROBE_ROOT must be absolute".into());
+    }
+    let token = std::env::var("RAPIDRAW_STORAGE_PROBE_TOKEN")
+        .map_err(|_| "Use spike/storage-location/probe.py to start the preflight")?;
+    if token.is_empty()
+        || std::fs::read_to_string(root.join(MARKER)).ok().as_deref() != Some(token.as_str())
+    {
+        return Err("Preflight directory marker does not match".into());
+    }
+    let run_id = uuid::Uuid::parse_str(&token).map_err(|e| e.to_string())?;
+    let processes = sysinfo::System::new_all();
+    let own_pid = sysinfo::get_current_pid().map_err(|e| e.to_string())?;
+    if processes.processes().iter().any(|(pid, process)| {
+        *pid != own_pid
+            && process
+                .name()
+                .to_string_lossy()
+                .to_lowercase()
+                .contains("rapidraw")
+    }) {
+        return Err("Close other RapidRAW processes before running the preflight".into());
+    }
+    let root = root.canonicalize().map_err(|e| e.to_string())?;
+    // Never open the regular data directory even if this preflight is interrupted.
+    let data = root.join("data");
+    std::fs::create_dir(&data).map_err(|e| e.to_string())?;
+    if let Some(fixtures) = std::env::var_os("RAPIDRAW_STORAGE_PROBE_FIXTURES") {
+        let fixtures = PathBuf::from(fixtures)
+            .canonicalize()
+            .map_err(|e| e.to_string())?;
+        if fixtures != root.join("fixtures") || !fixtures.is_dir() {
+            return Err("Preflight fixtures must be in the owned test directory".into());
+        }
+        let folder = fixtures.to_string_lossy().into_owned();
+        let settings = crate::app_settings::AppSettings {
+            root_folders: vec![folder.clone()],
+            last_root_path: Some(folder.clone()),
+            last_folder_state: Some(crate::app_settings::LastFolderState {
+                current_folder_path: Some(folder.clone()),
+                expanded_folders: vec![folder],
+                active_album_id: None,
+                expanded_album_groups: vec![],
+            }),
+            enable_ai_tagging: Some(false),
+            ..Default::default()
+        };
+        std::fs::write(
+            data.join("settings.json"),
+            serde_json::to_vec_pretty(&settings).map_err(|e| e.to_string())?,
+        )
+        .map_err(|e| e.to_string())?;
+    }
+    context.config_mut().app.app_directories_override = Some(AppDirectoriesOverride::Root(data));
+    PROBE_ID
+        .set(*run_id.as_bytes())
+        .map_err(|_| "Preflight was initialized twice".to_string())?;
+    PROBE_ROOT
+        .set(root)
+        .map_err(|_| "Preflight was initialized twice".to_string())
+}
+
+pub fn is_active() -> bool {
+    PROBE_ROOT.get().is_some()
+}
+
+pub fn configure_window(
+    #[allow(unused_mut)] mut builder: tauri::WebviewWindowBuilder<'_, tauri::Wry, tauri::AppHandle>,
+) -> tauri::WebviewWindowBuilder<'_, tauri::Wry, tauri::AppHandle> {
+    #[cfg(target_os = "macos")]
+    if let Some(identifier) = PROBE_ID.get() {
+        builder = builder.data_store_identifier(*identifier);
+    }
+    builder
+}
+
+pub fn record(app: &tauri::AppHandle) -> Result<(), Box<dyn std::error::Error>> {
+    let Some(root) = PROBE_ROOT.get() else {
+        return Ok(());
+    };
+    let path = app.path();
+    let config = path.app_config_dir()?;
+    let data = path.app_data_dir()?;
+    let local_data = path.app_local_data_dir()?;
+    let cache = path.app_cache_dir()?;
+    let logs = path.app_log_dir()?;
+    let thumbnail = cache.join("thumbnails/storage-probe.jpg");
+    std::fs::create_dir_all(thumbnail.parent().unwrap())?;
+    // Configuration variables resolve correctly, but Scope::new treats brackets in the
+    // resolved directory as glob syntax. This API escapes the directory literally.
+    app.asset_protocol_scope()
+        .allow_directory(cache.join("thumbnails"), false)?;
+    image::RgbImage::from_pixel(32, 24, image::Rgb([42, 160, 96])).save(&thumbnail)?;
+    let expected_data = root.join("data");
+    let report = serde_json::json!({
+        "schemaVersion": 1,
+        "platform": std::env::consts::OS,
+        "architecture": std::env::consts::ARCH,
+        "identifier": app.config().identifier,
+        "config": config,
+        "data": data,
+        "localData": local_data,
+        "cache": cache,
+        "logs": logs,
+        "thumbnail": thumbnail,
+        "webKitDataStoreIdentifier": PROBE_ID.get().map(|id| uuid::Uuid::from_bytes(*id).to_string()),
+        "isolation": "Fresh app root; independent macOS WKWebView store; system credential access disabled for this probe.",
+        "literalThumbnailScope": true,
+        "directoriesMatch": config == expected_data && data == expected_data
+            && local_data == expected_data && cache == expected_data.join("caches")
+            && logs == expected_data.join("logs"),
+        "note": "Directory resolution and synthetic asset only; inspect default directories and real image workflows separately."
+    });
+    std::fs::write(
+        root.join("native.json"),
+        serde_json::to_vec_pretty(&report)?,
+    )?;
+    log::info!("RAPIDRAW_STORAGE_PROBE_NATIVE {report}");
+    Ok(())
+}
+
+pub fn check_asset(window: &tauri::WebviewWindow) {
+    let Some(root) = PROBE_ROOT.get() else {
+        return;
+    };
+    let thumbnail = root.join("data/caches/thumbnails/storage-probe.jpg");
+    let path = serde_json::to_string(&thumbnail).expect("path serializes");
+    let script = include_str!("../../spike/storage-location/check-asset.js")
+        .replace("__RAPIDRAW_STORAGE_PROBE_PATH__", &path);
+    if let Err(error) = window.eval(script) {
+        log::error!("RAPIDRAW_STORAGE_PROBE_EVAL_FAILED {error}");
+    }
+}

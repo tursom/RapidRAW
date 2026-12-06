@@ -10,6 +10,7 @@ import { useUIStore } from '../../../store/useUIStore';
 import { formatBytes } from '../../../utils/formatBytes';
 import { DEFAULT_IMMICH_SETTINGS } from '../../immich/immichApi';
 import { useImmichStore } from '../../immich/useImmichStore';
+import StorageLocationSettings from './StorageLocationSettings';
 
 interface StorageUsage {
   thumbnails: number;
@@ -415,6 +416,7 @@ export default function DataManagementSettings({
 
   return (
     <div className="space-y-8">
+      <StorageLocationSettings />
       <div>
         <div className="flex items-start justify-between gap-4 mb-3">
           <div>

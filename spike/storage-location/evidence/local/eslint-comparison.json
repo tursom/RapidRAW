@@ -1,0 +1,38 @@
+[
+  {
+    "file": "src/App.tsx",
+    "before": {
+      "errors": 20,
+      "warnings": 0
+    },
+    "after": {
+      "errors": 20,
+      "warnings": 0
+    },
+    "sameDiagnostics": true
+  },
+  {
+    "file": "src/hooks/useKeyboardShortcuts.ts",
+    "before": {
+      "errors": 126,
+      "warnings": 0
+    },
+    "after": {
+      "errors": 126,
+      "warnings": 0
+    },
+    "sameDiagnostics": true
+  },
+  {
+    "file": "src/components/panel/settings/DataManagementSettings.tsx",
+    "before": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "after": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "sameDiagnostics": true
+  }
+]

@@ -3,6 +3,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { platform } from '@tauri-apps/plugin-os';
 import { AppSettings, SupportedTypes, Invokes } from '../components/ui/AppProperties';
 import { DEFAULT_THEME_ID } from '../utils/themes';
+import { trackDataWrite } from '../utils/pendingDataWrites';
 
 interface SettingsState {
   appSettings: AppSettings | null;
@@ -52,7 +53,8 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     set({ appSettings: newSettings });
 
     try {
-      await invoke(Invokes.SaveSettings, { settings: settingsToSave });
+      const saving = invoke(Invokes.SaveSettings, { settings: settingsToSave });
+      await (get().osPlatform === 'android' ? saving : trackDataWrite('settings', saving));
     } catch (err) {
       console.error('Failed to save settings:', err);
     }

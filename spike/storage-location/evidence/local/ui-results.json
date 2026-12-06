@@ -1,0 +1,82 @@
+{
+  "nativeTransport": "mock",
+  "realProductionComponents": true,
+  "results": [
+    {
+      "name": "first choice never automatically prepares or migrates; Escape/backdrop blocked; native keyboard Continue and Stay",
+      "pass": true
+    },
+    {
+      "name": "existing data requires confirmation, explains no copy/overwrite and warns for removable drive",
+      "pass": true
+    },
+    {
+      "name": "copy confirmation paths/bytes/cache/restart; block while flushing; cancel waits for save without starting",
+      "pass": true
+    },
+    {
+      "name": "backend cancel acknowledgement keeps overlay until rollback completion; publishes noncancellable; restarts blocked",
+      "pass": true
+    },
+    {
+      "name": "cancel during start handshake is deferred to backend progress, then rollback settles",
+      "pass": true
+    },
+    {
+      "name": "each actual busy field blocks migration without cancelling jobs",
+      "pass": true
+    },
+    {
+      "name": "busy state is checked again after flush",
+      "pass": true
+    },
+    {
+      "name": "failed save prevents start and reports localized actual error; failure never claims success",
+      "pass": true
+    },
+    {
+      "name": "cleanup Keep persists false and retains settings entry; delete requires confirmation and sends no paths",
+      "pass": true
+    },
+    {
+      "name": "automatic first cleanup is not prompted; macOS never shows first-run suggestion",
+      "pass": true
+    },
+    {
+      "name": "cleanup failure shows actual error and retains prompt and old paths",
+      "pass": true
+    },
+    {
+      "name": "native folder picker cancellation and validation error preserve first choice",
+      "pass": true
+    },
+    {
+      "name": "invalid re-selection discards the backend-invalidated plan and leaves an actionable first choice",
+      "pass": true
+    },
+    {
+      "name": "restore default uses null parent and explicit restore flag; open actual folder uses backend",
+      "pass": true
+    },
+    {
+      "name": "focus trap and capture isolate latched real SpeedEdit and Settings-like capture listeners",
+      "pass": true
+    },
+    {
+      "name": "settings unmount keeps global migration state and progress alive",
+      "pass": true
+    },
+    {
+      "name": "all 15 remaining languages resolve missing keys through English fallback",
+      "pass": true
+    },
+    {
+      "name": "small-window dialog scrolls focused controls into view and has no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "Android renders no storage UI and no storage API is invoked even through actions",
+      "pass": true
+    }
+  ]
+}

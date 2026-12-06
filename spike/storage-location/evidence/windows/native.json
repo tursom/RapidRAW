@@ -1,0 +1,17 @@
+{
+  "architecture": "x86_64",
+  "cache": "\\\\?\\E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\运行 [storage-scope-fix-05]\\data\\caches",
+  "config": "\\\\?\\E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\运行 [storage-scope-fix-05]\\data",
+  "data": "\\\\?\\E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\运行 [storage-scope-fix-05]\\data",
+  "directoriesMatch": true,
+  "identifier": "io.github.tursom.RapidRAW",
+  "isolation": "Fresh app root; independent macOS WKWebView store; system credential access disabled for this probe.",
+  "literalThumbnailScope": true,
+  "localData": "\\\\?\\E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\运行 [storage-scope-fix-05]\\data",
+  "logs": "\\\\?\\E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\运行 [storage-scope-fix-05]\\data\\logs",
+  "note": "Directory resolution and synthetic asset only; inspect default directories and real image workflows separately.",
+  "platform": "windows",
+  "schemaVersion": 1,
+  "thumbnail": "\\\\?\\E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\运行 [storage-scope-fix-05]\\data\\caches\\thumbnails\\storage-probe.jpg",
+  "webKitDataStoreIdentifier": "3219a63c-b971-4501-8a09-3a10bfbc6800"
+}

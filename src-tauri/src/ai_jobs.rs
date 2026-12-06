@@ -445,6 +445,10 @@ struct Journal {
 
 #[derive(Default)]
 struct Queue {
+    // Retain admission across pending, paused, reserved and retried work. Workers
+    // clone it so discarding the queue cannot release an in-flight writer.
+    #[cfg(not(target_os = "android"))]
+    write_guard: Option<Arc<crate::storage_location::DataWriteGuard>>,
     pending: VecDeque<String>,
     reserved: HashSet<String>,
     deferred: HashSet<String>,
@@ -462,6 +466,21 @@ enum Outcome {
 }
 
 impl Queue {
+    fn admit(&mut self) -> Result<(), String> {
+        #[cfg(not(target_os = "android"))]
+        if self.write_guard.is_none() {
+            self.write_guard = Some(Arc::new(crate::storage_location::data_write_guard()?));
+        }
+        Ok(())
+    }
+
+    fn release_admission_if_idle(&mut self) {
+        #[cfg(not(target_os = "android"))]
+        if self.pending.is_empty() && self.reserved.is_empty() && self.processing.is_none() {
+            self.write_guard = None;
+        }
+    }
+
     fn next_path(&self, open_path: Option<String>) -> Option<String> {
         let mut ready = self
             .pending
@@ -473,19 +492,19 @@ impl Queue {
         open_path.filter(|open| ready.any(|path| path == open))
     }
 
-    fn persist(&self) {
-        let Some(path) = &self.journal_path else {
-            return;
-        };
-        let mut pending: Vec<String> = self.pending.iter().cloned().collect();
-        pending.extend(self.reserved.iter().cloned());
-        let journal = Journal {
-            pending,
-            paused: self.status.paused,
-        };
-        if let Ok(json) = serde_json::to_vec(&journal) {
-            let _ = crate::file_management::write_file_atomic(path, &json);
+    fn persist(&mut self) {
+        if let Some(path) = &self.journal_path {
+            let mut pending: Vec<String> = self.pending.iter().cloned().collect();
+            pending.extend(self.reserved.iter().cloned());
+            let journal = Journal {
+                pending,
+                paused: self.status.paused,
+            };
+            if let Ok(json) = serde_json::to_vec(&journal) {
+                let _ = crate::file_management::write_file_atomic(path, &json);
+            }
         }
+        self.release_admission_if_idle();
     }
 }
 
@@ -528,12 +547,20 @@ fn emit_pending_change(
 
 pub fn reserve(paths: &[String]) {
     let mut queue = queue();
+    if let Err(error) = queue.admit() {
+        log::warn!("Cannot reserve AI work: {error}");
+        return;
+    }
     queue.reserved.extend(paths.iter().cloned());
     queue.persist();
 }
 
 pub fn release(paths: &[String]) {
     let mut queue = queue();
+    if let Err(error) = queue.admit() {
+        log::warn!("Cannot release AI reservations: {error}");
+        return;
+    }
     for path in paths {
         queue.reserved.remove(path);
     }
@@ -551,11 +578,18 @@ pub fn has_pending_jobs(adjustments: &Value, path: &str, source_id: &str) -> boo
 }
 
 pub fn enqueue(app_handle: &AppHandle, paths: &[String], front: bool) {
+    if let Err(error) = try_enqueue(app_handle, paths, front) {
+        log::warn!("Cannot enqueue AI work: {error}");
+    }
+}
+
+fn try_enqueue(app_handle: &AppHandle, paths: &[String], front: bool) -> Result<(), String> {
     if paths.is_empty() {
-        return;
+        return Ok(());
     }
 
     let mut queue = queue();
+    queue.admit()?;
     for path in paths {
         queue.reserved.remove(path);
     }
@@ -596,6 +630,7 @@ pub fn enqueue(app_handle: &AppHandle, paths: &[String], front: bool) {
     emit_status(app_handle, &mut queue);
     emit_pending_change(app_handle, &added, &[], false);
     JOBS.wake.notify_one();
+    Ok(())
 }
 
 pub fn prioritize(app_handle: &AppHandle, path: &str) {
@@ -609,6 +644,37 @@ pub fn prioritize(app_handle: &AppHandle, path: &str) {
 }
 
 pub fn start_worker(app_handle: AppHandle) {
+    #[cfg(not(target_os = "android"))]
+    {
+        let initialize = || -> Result<(), String> {
+            #[cfg(not(target_os = "android"))]
+            let _write = crate::storage_location::data_write_guard()?;
+            let dir = app_handle
+                .path()
+                .app_data_dir()
+                .map_err(|e| e.to_string())?;
+            #[cfg(not(target_os = "android"))]
+            crate::storage_location::ensure_data_root(&dir)?;
+            let journal_path = dir.join(JOURNAL_FILE);
+            let journal: Journal = fs::read(&journal_path)
+                .ok()
+                .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+                .unwrap_or_default();
+
+            let mut queue = queue();
+            queue.admit()?;
+            queue.journal_path = Some(journal_path);
+            queue.pending.extend(journal.pending);
+            queue.status.paused = journal.paused && !queue.pending.is_empty();
+            queue.release_admission_if_idle();
+            Ok(())
+        };
+        if let Err(error) = initialize() {
+            log::error!("Cannot start AI worker: {error}");
+            return;
+        }
+    }
+    #[cfg(target_os = "android")]
     if let Ok(dir) = app_handle.path().app_data_dir() {
         let _ = fs::create_dir_all(&dir);
         let journal_path = dir.join(JOURNAL_FILE);
@@ -625,7 +691,7 @@ pub fn start_worker(app_handle: AppHandle) {
 
     std::thread::spawn(move || {
         loop {
-            let path = {
+            let (path, _write_guard) = {
                 let mut queue = queue();
                 let path = loop {
                     if let Some(path) = queue.next_path(open_image_path(&app_handle)) {
@@ -634,7 +700,11 @@ pub fn start_worker(app_handle: AppHandle) {
                     queue = JOBS.wake.wait(queue).unwrap_or_else(|e| e.into_inner());
                 };
                 queue.processing = Some(path.clone());
-                path
+                #[cfg(not(target_os = "android"))]
+                let write_guard = queue.write_guard.clone();
+                #[cfg(target_os = "android")]
+                let write_guard = ();
+                (path, write_guard)
             };
 
             let generation = JOBS.interrupt_generation.load(Ordering::SeqCst);
@@ -663,6 +733,8 @@ fn finish_path(app_handle: &AppHandle, path: &str, result: Result<Outcome, Strin
         queue.status.current = None;
     }
     let Some(pos) = queue.pending.iter().position(|p| p == path) else {
+        #[cfg(not(target_os = "android"))]
+        queue.persist();
         emit_status(app_handle, &mut queue);
         return;
     };
@@ -720,6 +792,10 @@ pub fn resolve(app_handle: &AppHandle, paths: &[String]) {
 
     let resolved: HashSet<&String> = paths.iter().collect();
     let mut queue = queue();
+    if let Err(error) = queue.admit() {
+        log::warn!("Cannot resolve AI work: {error}");
+        return;
+    }
     let processing = queue.processing.clone();
     queue
         .pending
@@ -758,6 +834,8 @@ pub fn release_deferred(path: &str) {
 }
 
 pub fn ensure_ready(app_handle: &AppHandle, path: &str) -> Result<(), String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let result = {
         let _lane = JOBS.lane.lock().unwrap_or_else(|e| e.into_inner());
         loop {
@@ -1157,6 +1235,100 @@ pub fn get_pending_ai_paths() -> Vec<String> {
     queue().pending.iter().cloned().collect()
 }
 
+#[cfg(not(target_os = "android"))]
+#[tauri::command]
+pub async fn pause_ai_jobs(app_handle: AppHandle) -> Result<(), String> {
+    let mut queue = queue();
+    if queue.pending.is_empty() {
+        return Ok(());
+    }
+    queue.admit()?;
+    JOBS.interrupt_generation.fetch_add(1, Ordering::SeqCst);
+    queue.status.paused = true;
+    queue.persist();
+    emit_status(&app_handle, &mut queue);
+    Ok(())
+}
+
+#[cfg(not(target_os = "android"))]
+#[tauri::command]
+pub async fn resume_ai_jobs(app_handle: AppHandle) -> Result<(), String> {
+    let mut queue = queue();
+    queue.admit()?;
+    queue.status.paused = false;
+    queue.persist();
+    emit_status(&app_handle, &mut queue);
+    JOBS.wake.notify_one();
+    Ok(())
+}
+
+#[cfg(not(target_os = "android"))]
+#[tauri::command]
+pub async fn discard_ai_jobs(app_handle: AppHandle) -> Result<(), String> {
+    let mut queue = queue();
+    queue.admit()?;
+    JOBS.interrupt_generation.fetch_add(1, Ordering::SeqCst);
+    let removed: Vec<String> = queue.pending.drain(..).collect();
+    queue.deferred.clear();
+    queue.attempts.clear();
+    queue.status.completed = 0;
+    queue.status.paused = false;
+    queue.persist();
+    emit_pending_change(&app_handle, &[], &removed, false);
+    emit_status(&app_handle, &mut queue);
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn queue_ai_jobs(paths: Vec<String>, app_handle: AppHandle) -> Result<(), String> {
+    #[cfg(not(target_os = "android"))]
+    let write_guard = crate::storage_location::data_write_guard()?;
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        #[cfg(not(target_os = "android"))]
+        let _write_guard = write_guard;
+        let (with_work, resolved): (Vec<String>, Vec<String>) =
+            paths.into_iter().partition(|path| {
+                let metadata = crate::exif_processing::load_sidecar(&parse_virtual_path(path).1);
+                source_id_for(path)
+                    .is_some_and(|id| has_pending_jobs(&metadata.adjustments, path, &id))
+            });
+        emit_pending_change(&app_handle, &[], &resolved, true);
+        #[cfg(not(target_os = "android"))]
+        {
+            try_enqueue(&app_handle, &with_work, false)
+        }
+        #[cfg(target_os = "android")]
+        {
+            enqueue(&app_handle, &with_work, false);
+        }
+    })
+    .await
+    .map_err(|e| e.to_string());
+    #[cfg(not(target_os = "android"))]
+    {
+        result?
+    }
+    #[cfg(target_os = "android")]
+    {
+        result
+    }
+}
+
+#[cfg(not(target_os = "android"))]
+#[tauri::command]
+pub async fn retry_failed_ai_jobs(app_handle: AppHandle) -> Result<(), String> {
+    let mut queue = queue();
+    queue.admit()?;
+    let failed: Vec<String> = queue.status.failed.drain(..).map(|job| job.path).collect();
+    // Keep admission across draining failures and publishing the new queue entries.
+    #[cfg(not(target_os = "android"))]
+    let _write_guard = queue.write_guard.clone();
+    queue.release_admission_if_idle();
+    drop(queue);
+    try_enqueue(&app_handle, &failed, false)
+}
+
+#[cfg(target_os = "android")]
 #[tauri::command]
 pub async fn pause_ai_jobs(app_handle: AppHandle) {
     let mut queue = queue();
@@ -1169,6 +1341,7 @@ pub async fn pause_ai_jobs(app_handle: AppHandle) {
     emit_status(&app_handle, &mut queue);
 }
 
+#[cfg(target_os = "android")]
 #[tauri::command]
 pub async fn resume_ai_jobs(app_handle: AppHandle) {
     let mut queue = queue();
@@ -1178,6 +1351,7 @@ pub async fn resume_ai_jobs(app_handle: AppHandle) {
     JOBS.wake.notify_one();
 }
 
+#[cfg(target_os = "android")]
 #[tauri::command]
 pub async fn discard_ai_jobs(app_handle: AppHandle) {
     JOBS.interrupt_generation.fetch_add(1, Ordering::SeqCst);
@@ -1192,22 +1366,7 @@ pub async fn discard_ai_jobs(app_handle: AppHandle) {
     emit_status(&app_handle, &mut queue);
 }
 
-#[tauri::command]
-pub async fn queue_ai_jobs(paths: Vec<String>, app_handle: AppHandle) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let (with_work, resolved): (Vec<String>, Vec<String>) =
-            paths.into_iter().partition(|path| {
-                let metadata = crate::exif_processing::load_sidecar(&parse_virtual_path(path).1);
-                source_id_for(path)
-                    .is_some_and(|id| has_pending_jobs(&metadata.adjustments, path, &id))
-            });
-        emit_pending_change(&app_handle, &[], &resolved, true);
-        enqueue(&app_handle, &with_work, false);
-    })
-    .await
-    .map_err(|e| e.to_string())
-}
-
+#[cfg(target_os = "android")]
 #[tauri::command]
 pub async fn retry_failed_ai_jobs(app_handle: AppHandle) {
     let failed: Vec<String> = queue()

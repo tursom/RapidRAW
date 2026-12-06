@@ -4,6 +4,8 @@ import debounce from 'lodash.debounce';
 import { Adjustments, COPYABLE_ADJUSTMENT_KEYS, ADJUSTMENT_GROUPS, INITIAL_ADJUSTMENTS } from '../utils/adjustments';
 import { Folder, Invokes, Preset } from '../components/ui/AppProperties';
 import { useEditorStore } from '../store/useEditorStore';
+import { isHistoryMode } from '../utils/appMode';
+import { registerDataFlusher, trackDataWrite } from '../utils/pendingDataWrites';
 
 export enum PresetListType {
   Folder = 'folder',
@@ -53,12 +55,23 @@ export function usePresets(currentAdjustments?: Adjustments) {
 
   const savePresetsToBackend = useCallback(
     debounce((presetsToSave: Array<UserPreset>) => {
-      invoke(Invokes.SavePresets, { presets: presetsToSave }).catch((err) =>
-        console.error('Failed to save presets:', err),
-      );
+      const save = () => invoke(Invokes.SavePresets, { presets: presetsToSave });
+      const saving = isHistoryMode() ? trackDataWrite('presets', save(), save) : save();
+      const result = saving.catch((err) => console.error('Failed to save presets:', err));
+      if (isHistoryMode()) return result;
     }, 500),
     [],
   );
+
+  useEffect(() => {
+    const unregister = registerDataFlusher(() => {
+      if (isHistoryMode()) return savePresetsToBackend.flush();
+    });
+    return () => {
+      if (isHistoryMode()) savePresetsToBackend.flush();
+      unregister();
+    };
+  }, [savePresetsToBackend]);
 
   useEffect(() => {
     loadPresets();

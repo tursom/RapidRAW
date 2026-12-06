@@ -1055,11 +1055,20 @@ pub fn fast_color_guided_filter(
 }
 
 fn get_models_dir(app_handle: &tauri::AppHandle) -> Result<PathBuf> {
-    let models_dir = app_handle.path().app_data_dir()?.join("models");
-    if !models_dir.exists() {
-        fs::create_dir_all(&models_dir)?;
+    let data_dir = app_handle.path().app_data_dir()?;
+    #[cfg(not(target_os = "android"))]
+    {
+        crate::storage_location::ensure_data_subdirectory(&data_dir, "models")
+            .map_err(anyhow::Error::msg)
     }
-    Ok(models_dir)
+    #[cfg(target_os = "android")]
+    {
+        let models_dir = data_dir.join("models");
+        if !models_dir.exists() {
+            fs::create_dir_all(&models_dir)?;
+        }
+        Ok(models_dir)
+    }
 }
 
 fn persist_downloaded_asset(dest: &Path, bytes: &[u8]) -> Result<()> {
@@ -1076,6 +1085,13 @@ fn persist_downloaded_asset(dest: &Path, bytes: &[u8]) -> Result<()> {
             dest.display()
         )
     })?;
+    // The models directory was admitted and created before downloading. If its drive
+    // disappeared while awaiting the network, fail rather than recreate the data root.
+    #[cfg(not(target_os = "android"))]
+    if !fs::metadata(parent)?.is_dir() {
+        return Err(anyhow::anyhow!("Model directory is unavailable"));
+    }
+    #[cfg(target_os = "android")]
     fs::create_dir_all(parent)?;
 
     let file_name = dest
@@ -1191,6 +1207,8 @@ pub async fn get_or_init_ai_models(
     ai_init_lock: &TokioMutex<()>,
     model: AiMaskModel,
 ) -> Result<Arc<AiModels>> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard().map_err(anyhow::Error::msg)?;
     let is_downloaded = |models: &AiModels| models.downloaded.lock().unwrap().contains(&model);
 
     if let Some(models) = cached_ai_state(ai_state_mutex, |state| state.models.clone())
@@ -1248,6 +1266,8 @@ pub async fn get_or_init_denoise_model(
     ai_state_mutex: &Mutex<Option<AiState>>,
     ai_init_lock: &TokioMutex<()>,
 ) -> Result<Arc<Mutex<Session>>> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard().map_err(anyhow::Error::msg)?;
     if let Some(denoise_model) =
         cached_ai_state(ai_state_mutex, |state| state.denoise_model.clone())
     {
@@ -1291,6 +1311,8 @@ pub async fn get_or_init_clip_models(
     ai_state_mutex: &Mutex<Option<AiState>>,
     ai_init_lock: &TokioMutex<()>,
 ) -> Result<Arc<ClipModels>> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard().map_err(anyhow::Error::msg)?;
     if let Some(clip_models) = cached_ai_state(ai_state_mutex, |state| state.clip_models.clone()) {
         return Ok(clip_models);
     }
@@ -1336,6 +1358,8 @@ pub async fn get_or_init_lama_model(
     ai_state_mutex: &Mutex<Option<AiState>>,
     ai_init_lock: &TokioMutex<()>,
 ) -> Result<Arc<Mutex<Session>>> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard().map_err(anyhow::Error::msg)?;
     if let Some(lama_model) = cached_ai_state(ai_state_mutex, |state| state.lama_model.clone()) {
         return Ok(lama_model);
     }
@@ -1370,6 +1394,8 @@ pub async fn get_or_init_normal_model(
     ai_state_mutex: &Mutex<Option<AiState>>,
     ai_init_lock: &TokioMutex<()>,
 ) -> Result<Arc<Mutex<Session>>> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard().map_err(anyhow::Error::msg)?;
     if let Some(normal_model) = cached_ai_state(ai_state_mutex, |state| state.normal_model.clone())
     {
         return Ok(normal_model);

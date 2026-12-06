@@ -1,0 +1,10 @@
+{
+  "pid": 36884,
+  "windows": [
+    171772032,
+    22479148,
+    9835432,
+    1708462
+  ],
+  "method": "normal Tauri process plugin exit through the owned WebView"
+}

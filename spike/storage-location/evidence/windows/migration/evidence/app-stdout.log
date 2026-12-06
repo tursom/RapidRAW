@@ -1,0 +1,20 @@
+Set ORT_DYLIB_PATH to: \\?\E:\projects\tbt\rapidraw-task75-cb6d75eb6f\task75-synthetic-fixture-final2\runtime\resources\onnxruntime.dll
+2026-12-06 20:42:38 [INFO] Logger initialized successfully. Log file at: "C:\\Users\\tursom\\AppData\\Local\\io.github.tursom.RapidRAW.storage-test75\\logs\\app.log"
+2026-12-06 20:42:40 [INFO] Found 3 cooperative matrix configurations supported by wgpu
+2026-12-06 20:42:40 [INFO] Using GPU adapter: AMD Radeon RX 9060 XT (Vulkan, DiscreteGpu, driver: AMD proprietary driver 26.5.2 (LLPC))
+2026-12-06 20:42:41 [INFO] WGPU display surface: Rgba8Unorm, Fifo
+[1206/204246.254:ERROR:ui\gfx\win\window_impl.cc:172] Failed to unregister class Chrome_WidgetWin_0. Error = 1412
+Set ORT_DYLIB_PATH to: \\?\E:\projects\tbt\rapidraw-task75-cb6d75eb6f\task75-synthetic-fixture-final2\runtime\resources\onnxruntime.dll
+2026-12-06 20:42:47 [INFO] Logger initialized successfully. Log file at: "E:\\projects\\tbt\\rapidraw-task75-cb6d75eb6f\\task75-synthetic-fixture-final2\\custom-destination\\RapidRAW Data\\logs\\app.log"
+2026-12-06 20:42:48 [INFO] Found 3 cooperative matrix configurations supported by wgpu
+2026-12-06 20:42:48 [INFO] Using GPU adapter: AMD Radeon RX 9060 XT (Vulkan, DiscreteGpu, driver: AMD proprietary driver 26.5.2 (LLPC))
+2026-12-06 20:42:49 [INFO] WGPU display surface: Rgba8Unorm, Fifo
+2026-12-06 20:42:52 [INFO] Confirmed old-data cleanup: 2 directories, estimated 10631551 bytes, ask=false
+[1206/204253.428:ERROR:ui\gfx\win\window_impl.cc:172] Failed to unregister class Chrome_WidgetWin_0. Error = 1412
+Set ORT_DYLIB_PATH to: \\?\E:\projects\tbt\rapidraw-task75-cb6d75eb6f\task75-synthetic-fixture-final2\runtime\resources\onnxruntime.dll
+2026-12-06 20:42:54 [INFO] Logger initialized successfully. Log file at: "C:\\Users\\tursom\\AppData\\Local\\io.github.tursom.RapidRAW.storage-test75\\logs\\app.log"
+2026-12-06 20:42:55 [INFO] Found 3 cooperative matrix configurations supported by wgpu
+2026-12-06 20:42:55 [INFO] Using GPU adapter: AMD Radeon RX 9060 XT (Vulkan, DiscreteGpu, driver: AMD proprietary driver 26.5.2 (LLPC))
+2026-12-06 20:42:56 [INFO] WGPU display surface: Rgba8Unorm, Fifo
+2026-12-06 20:42:58 [INFO] Confirmed old-data cleanup: 1 directories, estimated 12908238 bytes, ask=false
+[1206/204301.512:ERROR:ui\gfx\win\window_impl.cc:172] Failed to unregister class Chrome_WidgetWin_0. Error = 1412

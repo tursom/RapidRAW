@@ -879,12 +879,17 @@ impl Default for AppSettings {
 }
 
 pub fn get_settings_path(app_handle: &AppHandle) -> Result<PathBuf, String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let settings_dir = app_handle
         .path()
         .app_data_dir()
         .map_err(|e| e.to_string())?;
 
     if !settings_dir.exists() {
+        #[cfg(not(target_os = "android"))]
+        crate::storage_location::ensure_data_root(&settings_dir)?;
+        #[cfg(target_os = "android")]
         fs::create_dir_all(&settings_dir).map_err(|e| e.to_string())?;
     }
 
@@ -925,6 +930,8 @@ pub fn load_settings(app_handle: AppHandle) -> Result<AppSettings, String> {
 }
 
 fn read_settings_from_disk(app_handle: &AppHandle) -> Result<AppSettings, String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let path = get_settings_path(app_handle)?;
 
     let mut settings: AppSettings = if path.exists() {
@@ -990,6 +997,12 @@ fn read_settings_from_disk(app_handle: &AppHandle) -> Result<AppSettings, String
         }
     }
 
+    #[cfg(not(target_os = "android"))]
+    if settings_modified {
+        let json_string = serde_json::to_string_pretty(&settings).map_err(|e| e.to_string())?;
+        fs::write(&path, json_string).map_err(|e| e.to_string())?;
+    }
+    #[cfg(target_os = "android")]
     if settings_modified && let Ok(json_string) = serde_json::to_string_pretty(&settings) {
         let _ = fs::write(&path, json_string);
     }
@@ -999,6 +1012,8 @@ fn read_settings_from_disk(app_handle: &AppHandle) -> Result<AppSettings, String
 
 #[tauri::command]
 pub fn save_settings(mut settings: AppSettings, app_handle: AppHandle) -> Result<(), String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let previous_gpu_acceleration = load_settings(app_handle.clone())
         .map(|previous| previous.ai_gpu_acceleration)
         .ok();

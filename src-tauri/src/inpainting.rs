@@ -348,6 +348,8 @@ pub async fn generate_manual_cleanup_patch(
     source_variant: Option<u32>,
     state: tauri::State<'_, AppState>,
 ) -> Result<String, String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let (source_image, is_raw, path) =
         cached_source_image(&patch_definition.id, &current_adjustments, &state)?;
     let (img_w, img_h) = source_image.dimensions();
@@ -471,6 +473,9 @@ pub async fn invoke_generative_replace_with_mask_def(
     app_handle: tauri::AppHandle,
     state: tauri::State<'_, AppState>,
 ) -> Result<String, String> {
+    // Admit every backend before task registration, retaining admission through result encoding.
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let _guard = task_id
         .as_ref()
         .map(|id| crate::app_state::AiTaskGuard::new(&state.active_ai_tasks, id.clone()));
@@ -801,6 +806,8 @@ pub async fn generate_liquify_patch(
     _task_id: Option<String>,
     state: tauri::State<'_, AppState>,
 ) -> Result<String, String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let (source_image, is_raw, path) =
         cached_source_image(&patch_definition.id, &current_adjustments, &state)?;
     let (img_w, img_h) = source_image.dimensions();
@@ -893,6 +900,8 @@ pub async fn generate_retouch_patch(
     _task_id: Option<String>,
     state: tauri::State<'_, AppState>,
 ) -> Result<String, String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let (source_image, is_raw, path) =
         cached_source_image(&patch_definition.id, &current_adjustments, &state)?;
     let (img_w, img_h) = source_image.dimensions();

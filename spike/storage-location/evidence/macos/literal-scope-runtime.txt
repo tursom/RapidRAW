@@ -1,0 +1,10 @@
+SSH host: tursom@192.168.0.50
+SSH port: 22
+Exit code: 0
+stdout:
+2026-12-06 17:19:58 [INFO] Logger initialized successfully. Log file at: "/Users/tursom/rapidraw-storage-75.hD0dVQ/运行 [storage-fix-03]/data/logs/app.log"
+2026-12-06 17:19:58 [INFO] RAPIDRAW_STORAGE_PROBE_NATIVE {"architecture":"aarch64","cache":"/Users/tursom/rapidraw-storage-75.hD0dVQ/运行 [storage-fix-03]/data/caches","config":"/Users/tursom/rapidraw-storage-75.hD0dVQ/运行 [storage-fix-03]/data","data":"/Users/tursom/rapidraw-storage-75.hD0dVQ/运行 [storage-fix-03]/data","directoriesMatch":true,"identifier":"io.github.tursom.RapidRAW","isolation":"Fresh app root; independent macOS WKWebView store; system credential access disabled for this probe.","literalThumbnailScope":true,"localData":"/Users/tursom/rapidraw-storage-75.hD0dVQ/运行 [storage-fix-03]/data","logs":"/Users/tursom/rapidraw-storage-75.hD0dVQ/运行 [storage-fix-03]/data/logs","note":"Directory resolution and synthetic asset only; inspect default directories and real image workflows separately.","platform":"macos","schemaVersion":1,"thumbnail":"/Users/tursom/rapidraw-storage-75.hD0dVQ/运行 [storage-fix-03]/data/caches/thumbnails/storage-probe.jpg","webKitDataStoreIdentifier":"d63b02de-400b-4ad3-aae6-ab1e2456af60"}
+2026-12-06 17:19:58 [INFO] Using GPU adapter: Apple M5 (Metal, IntegratedGpu, driver:  )
+2026-12-06 17:19:58 [INFO] WGPU display surface: Bgra8Unorm, Fifo
+2026-12-06 17:19:59 [INFO] [frontend] RAPIDRAW_STORAGE_PROBE_ASSET {"loaded":true,"error":null,"width":32,"height":24,"url":"asset://localhost/%2FUsers%2Ftursom%2Frapidraw-storage-75.hD0dVQ%2F%E8%BF%90%E8%A1%8C%20%5Bstorage-fix-03%5D%2Fdata%2Fcaches%2Fthumbnails%2Fstorage-probe.jpg","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)","platform":"MacIntel"}
+2026-12-06 17:21:29 [WARN] [frontend] RAPIDRAW_STORAGE_PROBE_LIBRARY {"timeout":true,"thumbnails":[],"body":"RapidRAW TBT\n\nRapidRAW\nWelcome back!\nContinue where you left off or start a new session.\nContinue Session\nAdd Folder\n\nImages by Timon Käch\n\nVersion 1.6.7\n\n-\n\nDonate on Ko-FiorContribute on GitHub"}

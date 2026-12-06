@@ -93,7 +93,7 @@ impl<'a> Drop for AiTaskGuard<'a> {
     }
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct WindowState {
     pub width: u32,
     pub height: u32,
