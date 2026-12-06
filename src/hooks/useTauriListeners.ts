@@ -9,6 +9,8 @@ import { AiJobsStatus, JobKind, JobStatus, useProcessStore } from '../store/useP
 import { useEditorStore } from '../store/useEditorStore';
 import { useUIStore } from '../store/useUIStore';
 import { useLibraryStore } from '../store/useLibraryStore';
+import { filterPresetAiResults } from '../utils/presetAiNotifications';
+import { isHistoryMode } from '../utils/appMode';
 
 const parseAnalyticsPacket = async (buffer: ArrayBuffer) => {
   const view = new DataView(buffer);
@@ -383,12 +385,23 @@ export function useTauriListeners({
       listen<{ path: string; subMasks: Record<string, any>; maps: Record<string, string>; noResults: string[] }>(
         'ai-job-result',
         (event) => {
-          const { path, subMasks, maps, noResults } = event.payload;
+          const { path, maps, noResults } = event.payload;
           const { selectedImage, patchesSentToBackend, setEditor } = useEditorStore.getState();
           if (!isEffectActive || selectedImage?.path !== path) return;
 
-          noResults.forEach((noResult) => toast.error(`AI Mask: ${noResult}`));
+          const { subMasks, intercepted, notify } = filterPresetAiResults(path, event.payload.subMasks);
+          // noResults has no submask IDs, so mixed/owned errors cannot safely be attributed.
+          if (!intercepted) noResults.forEach((noResult) => toast.error(`AI Mask: ${noResult}`));
           Object.keys(subMasks).forEach((id) => patchesSentToBackend.delete(id));
+          if (isHistoryMode()) {
+            const hasMaskUpdates = useEditorStore
+              .getState()
+              .adjustments.masks?.some((container) => container.subMasks.some((subMask) => subMasks[subMask.id]));
+            if (!hasMaskUpdates && Object.keys(maps).length === 0) {
+              notify();
+              return;
+            }
+          }
           setEditor((state) => ({
             adjustments: {
               ...state.adjustments,
@@ -403,6 +416,8 @@ export function useTauriListeners({
               })),
             },
           }));
+          // Any ordinary mask/map write above invalidates the preset before a possible wakeup.
+          notify();
         },
       ),
       listen('viewer-closed', () => {

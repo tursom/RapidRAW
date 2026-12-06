@@ -26,6 +26,7 @@ import { calculateAutoCropForRotation, calculateCenteredCrop } from '../utils/cr
 import { CompareMode, Invokes, Option, Panel, SelectedImage } from '../components/ui/AppProperties';
 import { globalImageCache } from '../utils/ImageLRUCache';
 import { isHistoryMode } from '../utils/appMode';
+import { notifyPresetAiSaveCompleted } from '../utils/presetAiNotifications';
 
 export const debouncedSetHistory = debounce((newAdj: Adjustments, label?: string) => {
   useEditorStore.getState().pushHistory(newAdj, label);
@@ -41,10 +42,19 @@ useEditorStore.subscribe((state, prev) => {
 });
 
 export const debouncedSave = debounce((path: string, adjustmentsToSave: Adjustments) => {
-  invoke(Invokes.SaveMetadataAndUpdateThumbnail, { path, adjustments: adjustmentsToSave }).catch((err) => {
-    console.error('Auto-save failed:', err);
-    toast.error(`Failed to save changes: ${err}`);
-  });
+  return invoke(Invokes.SaveMetadataAndUpdateThumbnail, { path, adjustments: adjustmentsToSave }).then(
+    () => {
+      try {
+        notifyPresetAiSaveCompleted(path);
+      } catch (err) {
+        console.error('Preset AI save notification failed:', err);
+      }
+    },
+    (err) => {
+      console.error('Auto-save failed:', err);
+      toast.error(`Failed to save changes: ${err}`);
+    },
+  );
 }, 300);
 
 const AUTO_ADJUST_MODE_ICONS: Record<AutoAdjustMode, any> = {

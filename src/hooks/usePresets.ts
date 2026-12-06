@@ -3,6 +3,7 @@ import { invoke } from '@tauri-apps/api/core';
 import debounce from 'lodash.debounce';
 import { Adjustments, COPYABLE_ADJUSTMENT_KEYS, ADJUSTMENT_GROUPS, INITIAL_ADJUSTMENTS } from '../utils/adjustments';
 import { Folder, Invokes, Preset } from '../components/ui/AppProperties';
+import { useEditorStore } from '../store/useEditorStore';
 
 export enum PresetListType {
   Folder = 'folder',
@@ -33,7 +34,7 @@ function arrayMove(array: any, from: any, to: any) {
   return newArray;
 }
 
-export function usePresets(currentAdjustments: Adjustments) {
+export function usePresets(currentAdjustments?: Adjustments) {
   const [presets, setPresets] = useState<Array<UserPreset>>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -70,6 +71,7 @@ export function usePresets(currentAdjustments: Adjustments) {
     includeCropTransform: boolean = false,
     presetType: 'tool' | 'style' = 'style',
   ) => {
+    const adjustments = currentAdjustments === undefined ? useEditorStore.getState().adjustments : currentAdjustments;
     const GEOMETRY_KEYS = ADJUSTMENT_GROUPS.geometry.flatMap((group) => group.keys);
     const MASK_KEYS = ADJUSTMENT_GROUPS.masks.flatMap((group) => group.keys);
 
@@ -79,8 +81,8 @@ export function usePresets(currentAdjustments: Adjustments) {
       if (!includeMasks && MASK_KEYS.includes(key)) continue;
       if (!includeCropTransform && GEOMETRY_KEYS.includes(key)) continue;
 
-      if (Object.prototype.hasOwnProperty.call(currentAdjustments, key)) {
-        const currentValue = currentAdjustments[key as keyof Adjustments];
+      if (Object.prototype.hasOwnProperty.call(adjustments, key)) {
+        const currentValue = adjustments[key as keyof Adjustments];
         const defaultValue = INITIAL_ADJUSTMENTS[key as keyof Adjustments];
 
         if (presetType === 'tool') {
@@ -286,6 +288,7 @@ export function usePresets(currentAdjustments: Adjustments) {
   };
 
   const overwritePreset = (id: string | null) => {
+    const adjustments = currentAdjustments === undefined ? useEditorStore.getState().adjustments : currentAdjustments;
     let existingPreset: Preset | null = null;
 
     for (const item of presets) {
@@ -323,8 +326,8 @@ export function usePresets(currentAdjustments: Adjustments) {
       if (!includeMasks && MASK_KEYS.includes(key)) continue;
       if (!includeCropTransform && GEOMETRY_KEYS.includes(key)) continue;
 
-      if (Object.prototype.hasOwnProperty.call(currentAdjustments, key)) {
-        const currentValue = currentAdjustments[key as keyof Adjustments];
+      if (Object.prototype.hasOwnProperty.call(adjustments, key)) {
+        const currentValue = adjustments[key as keyof Adjustments];
 
         if (presetType === 'tool') {
           const defaultValue = INITIAL_ADJUSTMENTS[key as keyof Adjustments];
