@@ -6,6 +6,8 @@
 
 用户已选择 **macOS 留待人工补测**。人工验证步骤和待填表见 [macOS 补测交接](spike/intake/evidence/macos/README.md)；当前 macOS 结果仍为未测，不再等待远程主机信息。
 
+**任务 7 本轮补齐：**新增 Mac 原始 PNG/changeCount 时序探针和报告完整性诊断，纳入客户端打包与协议测试；具体改动和本轮检查见文末“任务 7 验证工具补齐”。这些工具改动不改变上述真机验收结论。
+
 范围对应 `rapidraw-handoff/PLAN.md` 第 7 节阶段 1、`TASKS.md` 任务 7。基于 `92a70324`，最初在 `spike/phase-1-image-intake` 分支实施。用户后续明确要求将提交 rebase 到 `main` 并推送，此交付决定取代最初“验证代码不合入主线”的安排。改动仅包括本报告和 `spike/intake/`，验证工具保持独立；正式编辑器、Android、图片导入及编辑记录均没有改动。
 
 ## 实验工具
@@ -18,6 +20,7 @@
 - `src-tauri/src/lib.rs`：系统剪贴板格式枚举、文件/图片/文本读取及分段计时。
 - `src-tauri/src/additional_objects.rs`：Windows WebView2 的可选原生路径接收探针；勾选复选框后通过异步命令注册，COM 对象只在 UI 线程使用。
 - `src-tauri/examples/clipboard.rs`：无需 WebView 的剪贴板命令行探针。
+- `src-tauri/examples/clipboard_macos_timing.rs`：Mac 专用原始 PNG 直读/changeCount 时序探针；在首次内容读取前不枚举格式、不读取文件或文本，解码和摘要延后到观察结束，独立操作见 [MACOS-TIMING.md](spike/intake/MACOS-TIMING.md)。
 - 其余配置及锁文件仅用于独立构建；正式应用的配置、依赖和标识符未修改。
 
 原生拖放记录 `enter / over / leave / drop`，包括 Tauri 提供的路径。HTML5 记录 `DataTransfer.types / items / files`、目录标记、非标准 `File.path` 是否存在，以及 URI/HTML/文本摘要。可用的图片 File 会解码并显示尺寸与耗时；仅有 URL 时不会下载。字符串摘要最多保留 4096 个字符。
@@ -331,4 +334,32 @@ Windows 本项已在同一真实桌面补测并经用户审计通过：**114 条
 - 独立窗口未挂载编辑器的 @dnd-kit 面板/快捷条，正式输入接入时仍须实测拖放冲突。本次不修改正式功能。
 - 任务 7 的构建/Clippy 通过范围是独立实验应用。后续任务 1 已另做 Windows 正式应用 release 构建、交付特性的 Clippy 及基线，见 BASELINE.md；Windows all-features、已有前端检查错误及其他平台限制在那里单列，没有据此声称全库 CI 通过。
 - 第 5 项已完成 Windows 占用和直读补测；macOS 同项、真实截图后备，以及在途复制尚未发布时的参数应用边界仍待验收或方案明确。`busy/failed` 不回退参数的产品规则没有在正式应用中实施；任务 10 仍禁止开始。
+
+## 任务 7 验证工具补齐（2026-12-06）
+
+本轮只修改独立验证工具、客户端构建工作流及相关文档。正式应用的 `src/`、`src-tauri/`、依赖与 Android 流程没有改动；没有开始任务 7.5、8 或 10。
+
+- 新增 `src-tauri/examples/clipboard_macos_timing.rs`。进程预建剪贴板上下文，通过有界 NDJSON 命令输出 started、ready、result，支持首次 changeCount 变化、ready 输出完成、外部 go 接收三种锚点，以及独立 direct/observe 对照。direct 的首个内容操作是 `get_buffer("public.png")`；不枚举格式、不读文件/文本、不回退位图，完整 PNG 解码和字节/像素摘要在观察线程停止后执行。记录单调纳秒与 UTC 关联、计数查询区间、采样最大间隙和读前读后计数。外部 go 不冒充真实菜单时间，changeCount 不用于认定完成或访问者身份。
+- `web/probe.js` 为 HTML 事件增加 `isTrusted`、内部拖动状态，为原生事件标注来源；剪贴板读取防重入。导出时冻结完整数据快照，`snapshot.complete`、`pendingCount` 和 pending 列表明确尚未完成的图片解码、系统读取、注册或路径回传，页面也显示提示；不会因悬挂的解码永久阻止导出。AdditionalObjects 注册失败后可重试，路径回传按请求 id 关联，Rust 端在磁盘路径转换失败时也保留上下文，避免把失败误当成仍在等待。
+- Mac 客户端打包加入 `clipboard-macos-timing` 及独立的 [操作说明](spike/intake/MACOS-TIMING.md)。CI 增加前端记录逻辑测试、Rust 格式、核心/示例单元测试和各目标平台 Clippy；仍保持 Windows、Mac ARM64、Mac Intel 三份客户端。
+- 核对任务清单指定的 10 个旧 JSON 及 `contention/prior-attempts.zip` 均已在此前提交删除，三份 Windows README 已保留失败教训和 Git 历史来源，本轮无需重复删除。没有修改任何已有有效原始测量 JSON。
+
+本轮实际执行环境为 Linux x86_64、Rust 1.100.1。以下检查通过：
+
+| 命令/检查 | 结果与边界 |
+| --- | --- |
+| `spike/intake/`: `npm run check`、`npm test` | JS 语法通过；9 项 Node VM/最小 DOM 测试通过，覆盖可信度/内部拖动记录、读取互斥、注册失败重试、异步诊断与快照隔离；测试中的 Tauri/DOM 是模拟对象，不能代替真实 WebView 输入 |
+| 实际 Chromium 页面冒烟（本机已有 Playwright Core） | 合成 DOM 拖放被标为 `isTrusted=false` 和内部拖动，浏览器实际解码 2×1 PNG，点击导出得到完整 JSON 快照、无页面异常；不涉及真实系统拖放或 Tauri。旧基线记录中的临时 Playwright 模块路径已失效，改用现有本地模块后成功，未增加项目依赖 |
+| `src-tauri/`: `cargo test --locked --offline --no-default-features --lib --examples` | 3 项已有 PNG 测试及 8 项新协议/时序记录/PNG 验证测试通过；Mac 原生模块不在 Linux 编译范围内 |
+| 同目录 `cargo check --locked --offline` | Linux 完整 desktop 探针检查通过 |
+| 同目录 `cargo clippy --locked --offline --all-targets -- -D warnings`、`cargo fmt -- --check` | 通过；包含 Linux desktop、库和示例，不覆盖 Mac/Windows 特有模块 |
+| 同目录运行 `cargo run --locked --offline --no-default-features --example clipboard_macos_timing` | 在 Linux 输出明确 unsupported JSON，退出码 1；不是 macOS 读取成功 |
+| Python 编译检查与打包配置检查 | `package-clients.py` 语法通过，Windows/Mac × native/HTML5 四种配置的拖放开关、标识和 bundle 设置符合预期；未在 Linux 伪装生成目标平台安装包 |
+| 文档链接、证据 JSON、`git diff --check` | 7 份文档本地链接有效，32 个已有证据 JSON 均可解析，无空白错误 |
+
+另通过 GitHub API 核对旧提交 `ab016af8` 的 [客户端构建 42467292857](https://github.com/tursom/RapidRAW/actions/runs/42467292857)：Windows x64、Mac ARM64、Mac Intel 均成功。它不包含本轮改动，只证明旧版客户端可构建，不能作为新增时序探针的编译或输入证据。本轮没有推送或触发远程构建。
+
+独立只读技术复核未发现可确认的 P1/P2 问题，并复跑上述 9 项前端、11 项 Rust 测试、完整 Linux Clippy、格式及打包配置检查。复核结论同样不覆盖 Mac 原生模块和 Windows COM 的目标平台编译或真机输入。
+
+**未测及阻塞：**本轮 `pc.lan` 和 `pc` 都因 DNS 无法解析而未连接成功，未补跑 Windows 真实桌面。Mac 保持此前人工补测决定；本机没有 macOS SDK/目标标准库，新增 Mac 原生模块仍待目标平台构建和 Safari/Chrome 真机操作。Windows 资源管理器、真实 RAW、纯多图、系统截图、图片地址及真实网站拖放的既有缺口继续有效。3 秒等待预算、500ms 焦点保护和 200ms 重读间隔没有在 Mac 实测，不能宣布方案已验收；任务 7/阶段 1 保持待验收，任务 10 继续禁止开始。
 - 完成目标平台矩阵、填入原始 JSON 和耗时并确定方案后，才能把阶段 1 标为完成。

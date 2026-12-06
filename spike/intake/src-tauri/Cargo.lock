@@ -2522,6 +2522,8 @@ version = "0.1.0"
 dependencies = [
  "clipboard-rs",
  "clipboard-win",
+ "objc2",
+ "objc2-app-kit",
  "serde_json",
  "sha2",
  "tauri",

@@ -1,10 +1,10 @@
 # macOS 人工补测交接
 
-**状态：用户已选择由人工补测，当前未执行 macOS 构建或测试。下表中的待测项不代表通过。** 完整设计、已有 Windows 结论和原始记录索引见仓库根目录 [SPIKE.md](../../../../SPIKE.md)。阶段 1 的跨平台验收状态保持待补测。
+**状态：用户已选择由人工补测，当前没有 macOS 真机输入结果。下表中的待测项不代表通过。** 旧提交 `ab016af8` 的两种架构客户端已通过 CI 构建，但不包含本次新增的时序探针；本次改动的目标平台构建结果需另行核对。完整设计、已有 Windows 结论和原始记录索引见仓库根目录 [SPIKE.md](../../../../SPIKE.md)。阶段 1 的跨平台验收状态保持待补测。
 
 ## 准备和启动
 
-可优先从 GitHub Actions 下载已打包的 Apple Silicon / Intel 客户端，按 [客户端下载说明](../../CLIENTS.md) 打开 Native、HTML5 两个 app。运行下载包不需要本机安装 Rust、Node 或 Xcode；下方环境安装及 `npm` 命令用于从源码构建。CI 构建成功不代表本表中的人工用例已经通过，Mac 第 5 项专用直读时序探针也仍待补齐。
+可优先从 GitHub Actions 下载已打包的 Apple Silicon / Intel 客户端，按 [客户端下载说明](../../CLIENTS.md) 打开 Native、HTML5 两个 app。运行下载包不需要本机安装 Rust、Node 或 Xcode；下方环境安装及 `npm` 命令用于从源码构建。CI 构建成功不代表本表中的人工用例已经通过。Mac 第 5 项已补专用直读时序探针，操作见 [MACOS-TIMING.md](../../MACOS-TIMING.md)，需使用包含该文件和 `clipboard-macos-timing` 的新下载包。
 
 从 `main` 取得包含 `spike/intake/` 验证包的 RapidRAW 仓库并复制到 Mac，保留目录结构及 `src-tauri/icons/`。记录来源提交；保留两个锁文件。安装兼容锁文件的 Rust（已有验证环境为 1.99.1）、Node.js（建议 22 或更新版本）、Xcode Command Line Tools，以及 Safari、Chrome。需在已登录的图形桌面中测试。
 
@@ -54,7 +54,7 @@ npm run html5
 
 ## 待填记录
 
-新增阶段 1 第 5 项仍须在 Mac 单独补测：复制大图后跳过格式、文件和文本探测，直接 `get_buffer("public.png")`，分别记录从复制触发与首次 `NSPasteboard.changeCount` 变化开始的等待间隔、错误、内容何时稳定，以及完整解码结果。当前窗口按钮的格式/文件前置探测会掩盖等待，不能代替这一项；Windows 的 `clipboard_contention` 探针使用 Win32，不能用于 Mac。3 秒总时限、焦点后 500ms 保护均为暂定，200ms 只是完整重读前的间隔，不是完成信号；它们不代表已在 Mac 验证。真实截图和 Safari TIFF 来源仍需优先补测。
+新增阶段 1 第 5 项仍须在 Mac 单独补测：使用 `clipboard-macos-timing`，复制大图后跳过格式、文件和文本探测，直接 `get_buffer("public.png")`，分别记录从复制触发与首次 `NSPasteboard.changeCount` 变化开始的等待间隔、错误、内容何时稳定，以及完整解码结果。`trigger=external` 只证明收到 go 的时间，需另行记录并关联真实复制触发；人工输入 go 不能当作菜单释放计时。当前窗口按钮的格式/文件前置探测会掩盖等待，不能代替这一项；Windows 的 `clipboard_contention` 探针使用 Win32，不能用于 Mac。3 秒总时限、焦点后 500ms 保护均为暂定，200ms 只是完整重读前的间隔，不是完成信号；它们不代表已在 Mac 验证。真实截图和 Safari TIFF 来源仍需优先补测。
 
 Windows 已发现系统剪贴板服务和其他常驻程序在序列号稳定时仍打开剪贴板。Mac 补测须保存复制来源、测试应用及已启用剪贴板工具的**进程名、PID、启动时间**，同时记录每个操作的 UTC 时间和用例名。测试前后分别执行 `date -u` 和 `ps -axo pid=,ppid=,lstart=,comm=` 保存快照（不采集含参数的命令行）；在来源应用退出前立即补存快照，避免事后 PID 复用导致误认。此命令记录运行程序，不证明它们访问了 NSPasteboard；若用平台诊断观察到具体访问，再关联当时进程身份。Windows 的打开窗口 API 没有在 Mac 实现对应观测，不能将进程列表或 `changeCount` 当作访问者身份；无法归属的占用和来源明确记为未知，不猜测浏览器或常驻工具。
 

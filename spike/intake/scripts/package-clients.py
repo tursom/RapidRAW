@@ -124,7 +124,7 @@ def main():
                 "identifier": config["identifier"],
                 "nativeDragDrop": config["app"]["windows"][0]["dragDropEnabled"],
             })
-    examples = ["clipboard"] if macos else ["clipboard", "clipboard_contention"]
+    examples = ["clipboard", "clipboard_macos_timing"] if macos else ["clipboard", "clipboard_contention"]
     command = ["cargo", "build", "--locked", "--release", "--no-default-features", "--target", args.target]
     for example in examples:
         command += ["--example", example]
@@ -132,7 +132,9 @@ def main():
     for example in examples:
         extension = "" if macos else ".exe"
         shutil.copy2(release / "examples" / (example + extension), stage / (example.replace("_", "-") + extension))
-    if not macos:
+    if macos:
+        shutil.copy2(PROJECT / "MACOS-TIMING.md", stage)
+    else:
         shutil.copy2(PROJECT / "scripts/windows-clipboard-processes.ps1", stage)
     shutil.copy2(PROJECT / "CLIENTS.md", stage / "README.txt")
     if any(sha(p) != before[p.name] for p in locks):

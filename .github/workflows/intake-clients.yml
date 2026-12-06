@@ -69,7 +69,16 @@ jobs:
 
       - name: Check probe JavaScript
         working-directory: spike/intake
-        run: npm run check
+        run: |
+          npm run check
+          npm test
+
+      - name: Check probe Rust and test diagnostic protocols
+        working-directory: spike/intake/src-tauri
+        run: |
+          cargo fmt -- --check
+          cargo test --locked --no-default-features --lib --examples --target ${{ matrix.target }}
+          cargo clippy --locked --all-targets --target ${{ matrix.target }} -- -D warnings
 
       - name: Build and package both release clients
         run: >-

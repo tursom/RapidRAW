@@ -31,6 +31,7 @@
       <button id="clear">清空记录</button>
       <label><input type="checkbox" id="additional" /> Windows：发送 AdditionalObjects 探针</label>
     </div>
+    <p id="export-status" role="status">导出保存点击时的快照；未完成任务会在页面和 JSON 中标明，不等待图片解码或原生回传。</p>
     <p>Windows 勾选后安装原生接收器，单独记录 AdditionalObjects 返回的路径或错误；发送成功不代表路径可用。</p>
     <p>
       对照模式会依次执行两条路径，总耗时不代表原始 PNG 优先的耗时；请分别运行各模式比较。原始 PNG
@@ -41,6 +42,7 @@
     </div>
     <img id="preview" alt="最近一次 HTML5 拖入的图片预览" hidden />
     <p>HTML5 模式会记录 files / items / URI / HTML / text，图片 File 会尝试解码以确认数据可用。不会请求 URL。</p>
+    <p>HTML 事件记录 isTrusted，以及从本页 dragstart 到 dragend 的 internalDrag 状态；未观察到内部拖动不等于已证明来自外部。原生事件标记 native，没有 HTML isTrusted。</p>
     <pre id="log" aria-live="polite"></pre>
   </body>
 </html>

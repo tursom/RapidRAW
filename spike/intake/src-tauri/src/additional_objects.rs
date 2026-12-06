@@ -42,20 +42,29 @@ fn receive(
     if message.get("type").and_then(Value::as_str) != Some("intake-spike") {
         return Ok(None);
     }
-    let args = args.cast::<ICoreWebView2WebMessageReceivedEventArgs2>()?;
-    let objects = unsafe { args.AdditionalObjects()? };
-    let mut count = 0;
-    unsafe { objects.Count(&mut count)? };
-    let mut paths = Vec::new();
-    for index in 0..count {
-        let object = unsafe { objects.GetValueAtIndex(index)? };
-        let file = object.cast::<ICoreWebView2File>()?;
-        paths.push(string_property(|out| unsafe { file.Path(out) })?);
-    }
-    Ok(Some(json!({
-        "ok": true, "phase": "receive", "source": source,
-        "context": message.get("context"), "count": count, "paths": paths,
-    })))
+    // Keep the request context even when a browser File is not a disk file.
+    // The page needs the correlation id to finish this diagnostic request.
+    let result = (|| -> windows::core::Result<Value> {
+        let args = args.cast::<ICoreWebView2WebMessageReceivedEventArgs2>()?;
+        let objects = unsafe { args.AdditionalObjects()? };
+        let mut count = 0;
+        unsafe { objects.Count(&mut count)? };
+        let mut paths = Vec::new();
+        for index in 0..count {
+            let object = unsafe { objects.GetValueAtIndex(index)? };
+            let file = object.cast::<ICoreWebView2File>()?;
+            paths.push(string_property(|out| unsafe { file.Path(out) })?);
+        }
+        Ok(json!({ "ok": true, "count": count, "paths": paths }))
+    })();
+    let mut payload = match result {
+        Ok(payload) => payload,
+        Err(error) => json!({ "ok": false, "error": error.to_string() }),
+    };
+    payload["phase"] = json!("receive");
+    payload["source"] = json!(source);
+    payload["context"] = message.get("context").cloned().unwrap_or(Value::Null);
+    Ok(Some(payload))
 }
 
 pub fn install(window: tauri::WebviewWindow) -> Result<(), String> {
