@@ -1,0 +1,13 @@
+{
+  "sourceCommit": "e162d6bb",
+  "kind": "test-only HTTP control bridge in inline dist HTML",
+  "rustProductionFilesModified": false,
+  "productionFrontendAssetJSModified": false,
+  "originalIndexSha256": "261d30a288d2a4e5e81189f63fd742c16a62b40a8e10a315804bb2a8dd5e032e",
+  "instrumentedIndexSha256": "537ea306f2c37bd205a24354a68b76eab681d18af64e3e3478d2b8cc42bb3f9a",
+  "bridgeSourceSha256": "4ac5d00774f0e032cf4204ef657780806551b5881ad1985147b1a8d9e66f378c",
+  "explicitTestOnlyBundleATS": {
+    "NSAllowsLocalNetworking": true,
+    "NSAllowsArbitraryLoadsInWebContent": true
+  }
+}

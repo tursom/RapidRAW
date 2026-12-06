@@ -1,0 +1,14 @@
+{
+  "kind": "observed safe rollback during cold-start cache update",
+  "sourceCommit": "e162d6bb",
+  "nativeError": "source changed: /Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+  "changedSincePrepare": [
+    "clerk-store"
+  ],
+  "sourceSentinelHashesIntact": true,
+  "pointerWritten": false,
+  "publishedTargetExists": false,
+  "ownedIncomingExists": false,
+  "normalExitVerified": true,
+  "testAdjustment": "Wait for five seconds of stable source metadata before preparing migration; production checks unchanged."
+}

@@ -1,0 +1,14 @@
+{
+  "remoteRun": "/Users/tursom/rapidraw-storage-75.hD0dVQ/运行 [storage-fix-03]",
+  "files": [
+    {
+      "file": "report.json",
+      "originalSha256": "bdcb67dfcc3c2e1bac4011e9e3445a4ea383b7010701932802815a22c7bd22d7"
+    },
+    {
+      "file": "app-stdout.log",
+      "originalSha256": "279cc761fd26d6accaa24f0f7fdd205a9da7fdf365a9dc99fea4e977b6481003"
+    }
+  ],
+  "claim": "Recovered final preflight records after host reconnection; this probe predates final feature build."
+}

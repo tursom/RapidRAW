@@ -36,16 +36,35 @@
   },
   "mac": {
     "preflightNativeDirectoriesLogsAssetAndRender": "observed",
-    "finalFeatureBuildMigrationFilmstripAndCleanup": "pending",
+    "finalFeatureBuildMigrationFilmstripAndCleanup": "passed",
     "host": "192.168.0.50",
-    "connectionFailure": "No route to host"
+    "compiler": "Rust 1.99.0, Apple M5 ARM64",
+    "buildExitCode": 0,
+    "pureExecutableSha256": "9d8753d6954e843f685a1d0b2f54482a21ab7a8ddc7f68f56d03c69c53e43954",
+    "guiTestExecutableSha256": "29f78a7ba29235aaffa3494ac81c89ea5ef6975f15897c1786f958cd9d7145ad",
+    "sourceFilesVerified": 115,
+    "guiInstrumentation": "test-only inline bridge and loopback ATS; unchanged Rust and production JS/CSS",
+    "migrationRoundTrip": "passed",
+    "keepDeleteBothDirections": "passed",
+    "existingDatasetSwitchWithoutMerge": "passed",
+    "cancellationSparseSourceBytes": 4294967296,
+    "cancellationAfterOwnedIncoming": "passed; pointer/PID/source hashes unchanged; target/incoming removed",
+    "missingCustomHeadlessExitCode": 2,
+    "filesystemAndProcessLockTests": 55,
+    "strictCoreClippy": "passed",
+    "ownedAppsRemaining": 0,
+    "generatedData": "preserved under dedicated task75 root",
+    "normalProductionRootsUnchanged": 6,
+    "systemManagedTestWebKitProfile": "preserved",
+    "thirdPartyCacheWriteBoundary": "Clerk persistence can trigger safe source-change rollback; retry after writes settle",
+    "nativePickerOrHumanAcceptance": false
   },
   "manualCasesPending": [
     "real disk unplug/replug",
     "space exhaustion",
     "antivirus/file locks",
     "native recovery/folder chooser clicks",
-    "native existing-data selection",
-    "large native-copy cancellation"
+    "physical confirmation and human interaction",
+    "macOS native viewer image display (open/close verified)"
   ]
 }

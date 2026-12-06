@@ -1,0 +1,19 @@
+{
+  "sourceCommit": "e162d6bb",
+  "executableSha256": "9d8753d6954e843f685a1d0b2f54482a21ab7a8ddc7f68f56d03c69c53e43954",
+  "frontend": "unmodified production build; no UI/bridge loaded",
+  "beforeIsolatedRootExisted": false,
+  "exitCode": 2,
+  "stderr": "Data storage unavailable: Data folder unavailable: No such file or directory (os error 2)\n",
+  "stdout": "",
+  "missingRootCreated": false,
+  "outputCreated": false,
+  "pointerUnchanged": true,
+  "unexpectedFiles": [],
+  "otherDefaultRootsCreated": [],
+  "passed": true,
+  "cleanup": {
+    "isolatedDataExists": false,
+    "isolatedLockExists": false
+  }
+}

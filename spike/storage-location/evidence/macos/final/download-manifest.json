@@ -1,0 +1,178 @@
+{
+  "path": "/Users/tursom/rapidraw-storage-75.hD0dVQ/build/final-feature-evidence.tar.gz",
+  "sha256": "a18f6c8a729823530b9581cca90db01087e45a83bf77412ce79441d3c69a5c38",
+  "bytes": 64475,
+  "files": [
+    {
+      "path": "build/feature-build.log",
+      "sha256": "897bd3957f38e19815b848d3ec5578f778358da24946146cf012402a95ac016b",
+      "bytes": 541
+    },
+    {
+      "path": "build/feature-build-result.json",
+      "sha256": "99c48b633c1729fc25f2c1f541fa98869cd351c5a6c38d69c195842490c872f5",
+      "bytes": 386
+    },
+    {
+      "path": "build/feature-build-driver.py",
+      "sha256": "b18da25be324e70baae692b5f3a03795462c989e82788a8a7ea1f8a629dc8d55",
+      "bytes": 1317
+    },
+    {
+      "path": "build/feature-instrumented-build.log",
+      "sha256": "3f6109e206e716443a891ec6456e95102efdc56573e24dd537e068891c6d0c71",
+      "bytes": 541
+    },
+    {
+      "path": "build/feature-instrumented-build-result.json",
+      "sha256": "7acd4a35fcd91d6d972f10a829d706395d644d7cc7f1d8abecfac728cf40895c",
+      "bytes": 529
+    },
+    {
+      "path": "build/feature-instrumented-build-driver.py",
+      "sha256": "179380c521e4bb1a244b98760466add03946eca890290790fd753fb82ac82566",
+      "bytes": 1694
+    },
+    {
+      "path": "build/feature-core-tests.log",
+      "sha256": "5140723ecc4d8df713ab22be94ba9a4538bede62325ded0d1c5edd8c0f76ef8b",
+      "bytes": 7180
+    },
+    {
+      "path": "build/feature-core-clippy.log",
+      "sha256": "8b00bda3e820eed78dcdb0eca3b22ae6685136c3a50a0cf0629f96c16aa245ba",
+      "bytes": 842
+    },
+    {
+      "path": "build/feature-core-result.json",
+      "sha256": "6f9fadc4fdf3ca122911dcc2aacaf79e70ec97207b092e29a0ba2c80c35e54db",
+      "bytes": 299
+    },
+    {
+      "path": "build/feature-core-driver.py",
+      "sha256": "e13f8704d80252d1d0295f355b6045ce46ba540d6e8af08db6b0fdb10483cfa3",
+      "bytes": 1222
+    },
+    {
+      "path": "build/feature-headless-missing.json",
+      "sha256": "1ace3da5c51ad85ad16963ff4c2b058a388f9b07f68df0f90cb670f46803fd54",
+      "bytes": 613
+    },
+    {
+      "path": "build/feature-instrumentation.json",
+      "sha256": "7e987188730d97ab828e71c47300bce29cdcf80fd44fd19ce3628bed29f6a449",
+      "bytes": 585
+    },
+    {
+      "path": "build/feature-normal-roots-before.json",
+      "sha256": "18796b12e793c1677f14b5c13515b19f351bccf7cd6ed8bfcfc66d291a68def2",
+      "bytes": 1752
+    },
+    {
+      "path": "build/feature-rollback-observation.json",
+      "sha256": "6c34727a55eccb77e3de14e907dd316ace65f830918f9c3673d438f443d76ed9",
+      "bytes": 557
+    },
+    {
+      "path": "build/feature-native-source-verification.json",
+      "sha256": "c707e563b563dd3b3057c0508553365f7bd8cb167e1ed5d36e3843baae43b446",
+      "bytes": 12614
+    },
+    {
+      "path": "build/pure-feature/build.json",
+      "sha256": "faf0c3a6c8752e841ab26518de44ba741e66cdcba32b920df2ae735e4abe7627",
+      "bytes": 294
+    },
+    {
+      "path": "feature-harness/macos_harness.py",
+      "sha256": "45c93ac20567cef67e4edba28e7cf76e2f284c41889c5f0e64193603c2f82108",
+      "bytes": 44229
+    },
+    {
+      "path": "feature-harness/bridge.js",
+      "sha256": "4ac5d00774f0e032cf4204ef657780806551b5881ad1985147b1a8d9e66f378c",
+      "bytes": 6648
+    },
+    {
+      "path": "feature-harness/additional_harness.py",
+      "sha256": "ac3db296a21032f2aba72930e215b20c0b8e71ae29e509101a16deff7c0203e6",
+      "bytes": 27777
+    },
+    {
+      "path": "feature-harness/finalize_macos.py",
+      "sha256": "9582395ca37334d8c94dcd545aad6a4423d7a92e0072f968cd494029f72728c4",
+      "bytes": 4871
+    },
+    {
+      "path": "feature-harness/collect_macos.py",
+      "sha256": "0570be494b3fe122d0c24250ee21970fe854e6618a616b77071f31b816ed7a35",
+      "bytes": 3741
+    },
+    {
+      "path": "feature-source/spike/storage-location/core-tests/Cargo.lock",
+      "sha256": "57a4dc81b2ef9f7326605f5fb3a25a6a65c9a346a733eb47b7bde055fada78a2",
+      "bytes": 11314
+    },
+    {
+      "path": "task75-mac-fixture/evidence/control.jsonl",
+      "sha256": "d74d80ea6b220000d7cf511ac56d4b490a243228b9052dd499a0eb077e42c0d9",
+      "bytes": 86175
+    },
+    {
+      "path": "task75-mac-fixture/evidence/native-gpu-log-extract.json",
+      "sha256": "9f11deff875a5d6135cc02ded9c50a1c87c2c2e7e717fa6abc423bc99322b62e",
+      "bytes": 1173
+    },
+    {
+      "path": "task75-mac-fixture/evidence/result.json",
+      "sha256": "e470080b91671562e65ed2fe2e991938ea5d515d9301abbd8e8331dbf214438c",
+      "bytes": 118530
+    },
+    {
+      "path": "task75-mac-fixture/evidence/environment-cleanup.json",
+      "sha256": "31a9bee3cf4e8e320d5d84d6e68a3cac7dcdb9374e87ad343559d84d044e5bf7",
+      "bytes": 3125
+    },
+    {
+      "path": "task75-mac-fixture/evidence/final-default-manifest.json",
+      "sha256": "ba2f5b00f51bc6f47edf0eb132392a0f8f8946d4b7d8f13f740b67b2c0e548ed",
+      "bytes": 1539
+    },
+    {
+      "path": "task75-mac-fixture/evidence/owner.json",
+      "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2",
+      "bytes": 254
+    },
+    {
+      "path": "task75-mac-fixture/evidence/sentinel-manifest.json",
+      "sha256": "b6f3aac084b70290e2f9a375ddb187ee43476d4c377dd2950a5e620cbc89781a",
+      "bytes": 1629
+    },
+    {
+      "path": "task75-mac-fixture/evidence/seed-settings.json",
+      "sha256": "488a77f41dbf1d1e53d11e2cc4a2b47707b700a076043f790edff30597d00434",
+      "bytes": 573
+    },
+    {
+      "path": "task75-mac-fixture/evidence/app-stdout.log",
+      "sha256": "4871c51d06657a4c68f1c5f3e8907a3844c9a52d0e51f656d55288fcfd26de7a",
+      "bytes": 2921
+    },
+    {
+      "path": "task75-mac-fixture/additional-evidence/control.jsonl",
+      "sha256": "3fa03202fd42c3fa8a848165e821528a31fbc6c31c8308ba4a89b0284879ad60",
+      "bytes": 22562
+    },
+    {
+      "path": "task75-mac-fixture/additional-evidence/owner.json",
+      "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2",
+      "bytes": 254
+    },
+    {
+      "path": "task75-mac-fixture/additional-evidence/additional-result.json",
+      "sha256": "74faaae9d95e20ebe01e88bc72ae2f14e4dfbcb1df837b61734ddca22f555860",
+      "bytes": 46506
+    }
+  ],
+  "optionalMissing": []
+}

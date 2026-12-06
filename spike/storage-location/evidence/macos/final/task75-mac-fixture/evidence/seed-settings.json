@@ -1,0 +1,20 @@
+{
+  "editorPreviewResolution": 1920,
+  "smallThumbnailResolution": 480,
+  "mediumThumbnailResolution": 1280,
+  "theme": "dark",
+  "thumbnailSize": "medium",
+  "thumbnailAspectRatio": "contain",
+  "language": "en",
+  "lastRootPath": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/library [generated]",
+  "rootFolders": [
+    "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/library [generated]"
+  ],
+  "pinnedFolders": [],
+  "lastFolderState": null,
+  "enableAiTagging": false,
+  "aiConnectorAddress": null,
+  "immich": {
+    "serverUrl": ""
+  }
+}

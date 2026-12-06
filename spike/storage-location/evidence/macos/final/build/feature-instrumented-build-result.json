@@ -1,0 +1,18 @@
+{
+  "exitCode": 0,
+  "startedAt": 1796565193.262816,
+  "finishedAt": 1796565206.073462,
+  "command": [
+    "/opt/homebrew/bin/cargo",
+    "build",
+    "--locked",
+    "--offline",
+    "--features",
+    "tauri/custom-protocol",
+    "--config",
+    "profile.dev.package.\"*\".opt-level=0"
+  ],
+  "signExitCode": 0,
+  "signStderr": "/Users/tursom/rapidraw-storage-75.hD0dVQ/RapidRAW Storage Feature Test.app: replacing existing signature\n",
+  "executableSha256": "29f78a7ba29235aaffa3494ac81c89ea5ef6975f15897c1786f958cd9d7145ad"
+}

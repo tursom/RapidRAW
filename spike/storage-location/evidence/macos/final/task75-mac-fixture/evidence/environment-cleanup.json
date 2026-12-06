@@ -1,0 +1,88 @@
+{
+  "status": "passed",
+  "capturedAt": 1796568242.21969,
+  "ownedAppsRemaining": 0,
+  "normalProductionRoots": [
+    {
+      "path": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW",
+      "exists": false,
+      "unchanged": true
+    },
+    {
+      "path": "/Users/tursom/Library/Caches/io.github.tursom.RapidRAW",
+      "exists": false,
+      "unchanged": true
+    },
+    {
+      "path": "/Users/tursom/Library/Logs/io.github.tursom.RapidRAW",
+      "exists": false,
+      "unchanged": true
+    },
+    {
+      "path": "/Users/tursom/Library/WebKit/io.github.tursom.RapidRAW",
+      "exists": false,
+      "unchanged": true
+    },
+    {
+      "path": "/Users/tursom/Library/HTTPStorages/io.github.tursom.RapidRAW",
+      "exists": false,
+      "unchanged": true
+    },
+    {
+      "path": "/Users/tursom/Library/Preferences/io.github.tursom.RapidRAW.plist",
+      "exists": false,
+      "unchanged": true
+    }
+  ],
+  "moves": [
+    {
+      "from": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+      "to": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/completed-default-data",
+      "preserved": true,
+      "authority": "exact generated dataset marker"
+    },
+    {
+      "from": "/Users/tursom/Library/Caches/io.github.tursom.RapidRAW.storage-test75",
+      "to": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/completed-default-cache",
+      "preserved": true,
+      "authority": "isolated identifier; absent before run; recreated by native round trip"
+    },
+    {
+      "from": "/Users/tursom/Library/Logs/io.github.tursom.RapidRAW.storage-test75",
+      "to": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/completed-default-logs",
+      "preserved": true,
+      "authority": "isolated identifier; absent before run; recreated by native round trip"
+    }
+  ],
+  "removed": [
+    {
+      "path": "/Users/tursom/Library/Application Support/.io.github.tursom.RapidRAW.storage-test75.data-use.lock",
+      "kind": "owned zero-length admission lock"
+    }
+  ],
+  "systemManagedResidue": [
+    {
+      "path": "/Users/tursom/Library/WebKit/io.github.tursom.RapidRAW.storage-test75",
+      "exists": true,
+      "action": "preserved; system-managed isolated test profile"
+    },
+    {
+      "path": "/Users/tursom/Library/HTTPStorages/io.github.tursom.RapidRAW.storage-test75",
+      "exists": false,
+      "action": "preserved; system-managed isolated test profile"
+    },
+    {
+      "path": "/Users/tursom/Library/Preferences/io.github.tursom.RapidRAW.storage-test75.plist",
+      "exists": false,
+      "action": "preserved; system-managed isolated test profile"
+    },
+    {
+      "path": "/Users/tursom/Library/Saved Application State/io.github.tursom.RapidRAW.storage-test75.savedState",
+      "exists": false,
+      "action": "preserved; system-managed isolated test profile"
+    }
+  ],
+  "generatedData": "preserved in dedicated task75 root",
+  "normalUserDataMovedOrDeleted": false,
+  "claimLimit": "Snapshots are namespace observations, not process-level write attribution or zero-system-drive-write proof"
+}

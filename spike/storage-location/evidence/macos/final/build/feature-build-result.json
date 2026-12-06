@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/opt/homebrew/bin/cargo",
+    "build",
+    "--locked",
+    "--offline",
+    "--features",
+    "tauri/custom-protocol",
+    "--config",
+    "profile.dev.package.\"*\".opt-level=0"
+  ],
+  "exitCode": 0,
+  "startedAt": 1796563394.931728,
+  "finishedAt": 1796563418.291917,
+  "testIdentifier": "io.github.tursom.RapidRAW.storage-test75",
+  "sourceCommit": "e162d6bb"
+}

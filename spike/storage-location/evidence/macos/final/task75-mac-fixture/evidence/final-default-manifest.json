@@ -1,0 +1,46 @@
+{
+  "clerk-store": {
+    "bytes": 11076,
+    "sha256": "0b32f45e37c4b14f89c56ad70f1dda7919cc02bea2edf77d2e384853e8d4baac"
+  },
+  "data-location.json": {
+    "bytes": 136,
+    "sha256": "e226307848a504b90914293f2372b7d7aa07b78138b6f05e8ccb948c06abbb7e"
+  },
+  ".task75-synthetic-owner.json": {
+    "bytes": 254,
+    "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+  },
+  "settings.json": {
+    "bytes": 11240,
+    "sha256": "8b309b29e75d8b6b1038f15e5a46b2217cd81d280fca7325b79d5d0d38c87088"
+  },
+  "viewer_window_state.json": {
+    "bytes": 81,
+    "sha256": "b64c1021865c7baff39e86ad8595ab2917ba355f16bc9c0e405cff3e0caf3a7a"
+  },
+  "task75-data-sentinel.json": {
+    "bytes": 328,
+    "sha256": "e7de4528af805a7e668f896ba04b09321e9c0eab05d03a426654ea17b3673774"
+  },
+  "task75-sentinels/settings-sentinel.json": {
+    "bytes": 241,
+    "sha256": "58b0fcf64b60b50a5683a33c8c56c4c25bae5354ed0470ce4f96b369ecfe7f36"
+  },
+  "task75-sentinels/asset [copy].png": {
+    "bytes": 355558,
+    "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+  },
+  "models/task75-owned.synthetic-fixture": {
+    "bytes": 31,
+    "sha256": "c64d20b1d144d45b8127d7869e670ca661e83eed185b21f9ec306e49ab5ec58e"
+  },
+  "presets/task75-owned.synthetic-fixture": {
+    "bytes": 35,
+    "sha256": "4778a7cfdf1f3250d85f70cd091f62763e62f1288bcce14e8d0e828c2b431ad1"
+  },
+  "luts/task75-owned.synthetic-fixture": {
+    "bytes": 29,
+    "sha256": "a22df945239c922aa6f08b5a1dbf6d9bcf4ae971d521a8aacfcc000db30fa9c2"
+  }
+}

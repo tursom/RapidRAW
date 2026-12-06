@@ -1,0 +1,3569 @@
+{
+  "status": "passed",
+  "owner": {
+    "kind": "task75-generated-only",
+    "identifier": "io.github.tursom.RapidRAW.storage-test75",
+    "root": "/Users/tursom/rapidraw-storage-75.hD0dVQ",
+    "runId": "64f71e89-b43c-42ca-b4d5-e05274e10c44",
+    "createdAt": "2026-12-06T14:09:09.664938+00:00"
+  },
+  "steps": [
+    {
+      "at": "2026-12-06T14:09:09.896027+00:00",
+      "stage": "preflight"
+    },
+    {
+      "at": "2026-12-06T14:09:10.072499+00:00",
+      "stage": "seed-owned-generated-fixture",
+      "dataManifest": {
+        ".task75-synthetic-owner.json": {
+          "bytes": 254,
+          "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+        },
+        "settings.json": {
+          "bytes": 573,
+          "sha256": "488a77f41dbf1d1e53d11e2cc4a2b47707b700a076043f790edff30597d00434"
+        },
+        "task75-data-sentinel.json": {
+          "bytes": 328,
+          "sha256": "e7de4528af805a7e668f896ba04b09321e9c0eab05d03a426654ea17b3673774"
+        },
+        "task75-sentinels/settings-sentinel.json": {
+          "bytes": 241,
+          "sha256": "58b0fcf64b60b50a5683a33c8c56c4c25bae5354ed0470ce4f96b369ecfe7f36"
+        },
+        "task75-sentinels/asset [copy].png": {
+          "bytes": 355558,
+          "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+        },
+        "models/task75-owned.synthetic-fixture": {
+          "bytes": 31,
+          "sha256": "c64d20b1d144d45b8127d7869e670ca661e83eed185b21f9ec306e49ab5ec58e"
+        },
+        "presets/task75-owned.synthetic-fixture": {
+          "bytes": 35,
+          "sha256": "4778a7cfdf1f3250d85f70cd091f62763e62f1288bcce14e8d0e828c2b431ad1"
+        },
+        "luts/task75-owned.synthetic-fixture": {
+          "bytes": 29,
+          "sha256": "a22df945239c922aa6f08b5a1dbf6d9bcf4ae971d521a8aacfcc000db30fa9c2"
+        }
+      }
+    },
+    {
+      "at": "2026-12-06T14:09:12.649423+00:00",
+      "stage": "attached-native-process",
+      "pid": 59617,
+      "boot": "2e26e4f5-d99a-4aa5-b294-eab4c45a118d"
+    },
+    {
+      "at": "2026-12-06T14:09:14.693387+00:00",
+      "stage": "initial-default-library-preview",
+      "snapshot": {
+        "boot": "2e26e4f5-d99a-4aa5-b294-eab4c45a118d",
+        "url": "tauri://localhost",
+        "title": "RapidRAW",
+        "inputProvenance": "untrusted synthetic DOM input; not native UI/picker proof",
+        "bodyText": "RapidRAW TBT\n\nCurves\nNo image selected.\nPresets\nNo image selected.\nLibrary\n\n/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/library [generated]\n\n\n\ngenerated-00.png\n\n\n\n\n\n\ngenerated-01.png\n\n\n\n\n\n\ngenerated-02.png\n\n\n\n\n\nAdjustments\nNo image selected.",
+        "thumbnails": 3,
+        "visibleThumbnails": 3,
+        "buttons": [
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          }
+        ],
+        "images": [
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2FLibrary%2FCaches%2Fio.github.tursom.RapidRAW.storage-test75%2Fthumbnails%2F98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_small.jpg",
+            "alt": "generated-00.png",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": true,
+            "rect": {
+              "width": 324,
+              "height": 329
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2FLibrary%2FCaches%2Fio.github.tursom.RapidRAW.storage-test75%2Fthumbnails%2Fbcb972362ee1e46204cc7a2aba34d4aba985d1a0566462649f050d73bee15e71_small.jpg",
+            "alt": "generated-01.png",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": true,
+            "rect": {
+              "width": 324,
+              "height": 329
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2FLibrary%2FCaches%2Fio.github.tursom.RapidRAW.storage-test75%2Fthumbnails%2F1a93e94aa6fc9d79564bed522ab07911157abc3d2dc64d6f1b42e44328bc5cca_small.jpg",
+            "alt": "generated-02.png",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": true,
+            "rect": {
+              "width": 329,
+              "height": 329
+            }
+          }
+        ],
+        "canvases": []
+      },
+      "assetProtocol": {
+        "path": "/Users/tursom/Library/Caches/io.github.tursom.RapidRAW.storage-test75/thumbnails/task75 [copied asset].png",
+        "src": "asset://localhost/%2FUsers%2Ftursom%2FLibrary%2FCaches%2Fio.github.tursom.RapidRAW.storage-test75%2Fthumbnails%2Ftask75%20%5Bcopied%20asset%5D.png",
+        "naturalWidth": 640,
+        "naturalHeight": 480,
+        "instrumentation": "explicit generated image via unchanged native asset protocol",
+        "copiedFromMigratedSentinel": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75/task75-sentinels/asset [copy].png"
+      }
+    },
+    {
+      "at": "2026-12-06T14:09:16.220090+00:00",
+      "stage": "initial-default-optional-editor-filmstrip-viewer",
+      "snapshot": {
+        "boot": "2e26e4f5-d99a-4aa5-b294-eab4c45a118d",
+        "url": "tauri://localhost",
+        "title": "RapidRAW",
+        "inputProvenance": "untrusted synthetic DOM input; not native UI/picker proof",
+        "bodyText": "RapidRAW TBT\n\nCurves\n\nL\n\nR\n\nG\n\nB\n\nPresets\n\nNo presets saved yet. Create your own, import from a file, or explore community presets.\n\nGet Community Presets\ngenerated-00.png\n- 640 × 480\n\nZoom\n160%\nAdjustments\nBasic\nTone Mapper\nReset\nBasic\nAgX\nExposure\nReset\n0\nContrast\nReset\n0\nHighlights\nReset\n0\nShadows\nReset\n0\nWhites\nReset\n0\nBlacks\nReset\n0\nBrightness\nReset\n0\nColor\nMidtonesReset\nH:\n0°\nS:\n0\nShadowsReset\nH:\n0°\nS:\n0\nHighlightsReset\nH:\n0°\nS:\n0\nDetails\nEffects",
+        "thumbnails": 0,
+        "visibleThumbnails": 0,
+        "buttons": [
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "L",
+            "title": "Luma Channel",
+            "disabled": false
+          },
+          {
+            "text": "R",
+            "title": "Red Channel",
+            "disabled": false
+          },
+          {
+            "text": "G",
+            "title": "Green Channel",
+            "disabled": false
+          },
+          {
+            "text": "B",
+            "title": "Blue Channel",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "Get Community Presets",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          }
+        ],
+        "images": [
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2FLibrary%2FCaches%2Fio.github.tursom.RapidRAW.storage-test75%2Fthumbnails%2F98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_medium.jpg",
+            "alt": "Crop preview",
+            "complete": true,
+            "naturalWidth": 640,
+            "naturalHeight": 480,
+            "visible": true,
+            "inThumbnail": false,
+            "rect": {
+              "width": 512,
+              "height": 384
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2FLibrary%2FCaches%2Fio.github.tursom.RapidRAW.storage-test75%2Fthumbnails%2F98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_small.jpg",
+            "alt": "",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": false,
+            "rect": {
+              "width": 176,
+              "height": 132
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2FLibrary%2FCaches%2Fio.github.tursom.RapidRAW.storage-test75%2Fthumbnails%2F98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_small.jpg",
+            "alt": "generated-00.png",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": false,
+            "rect": {
+              "width": 160,
+              "height": 120
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2FLibrary%2FCaches%2Fio.github.tursom.RapidRAW.storage-test75%2Fthumbnails%2Fbcb972362ee1e46204cc7a2aba34d4aba985d1a0566462649f050d73bee15e71_small.jpg",
+            "alt": "",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": false,
+            "rect": {
+              "width": 176,
+              "height": 132
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2FLibrary%2FCaches%2Fio.github.tursom.RapidRAW.storage-test75%2Fthumbnails%2Fbcb972362ee1e46204cc7a2aba34d4aba985d1a0566462649f050d73bee15e71_small.jpg",
+            "alt": "generated-01.png",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": false,
+            "rect": {
+              "width": 160,
+              "height": 120
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2FLibrary%2FCaches%2Fio.github.tursom.RapidRAW.storage-test75%2Fthumbnails%2F1a93e94aa6fc9d79564bed522ab07911157abc3d2dc64d6f1b42e44328bc5cca_small.jpg",
+            "alt": "",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": false,
+            "rect": {
+              "width": 176,
+              "height": 132
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2FLibrary%2FCaches%2Fio.github.tursom.RapidRAW.storage-test75%2Fthumbnails%2F1a93e94aa6fc9d79564bed522ab07911157abc3d2dc64d6f1b42e44328bc5cca_small.jpg",
+            "alt": "generated-02.png",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": false,
+            "rect": {
+              "width": 160,
+              "height": 120
+            }
+          }
+        ],
+        "canvases": []
+      },
+      "viewer": {
+        "native": true,
+        "background": [
+          0.13725491,
+          0.13725491,
+          0.13725491,
+          1
+        ],
+        "image": null
+      },
+      "syntheticInput": true,
+      "trustedInput": false
+    },
+    {
+      "at": "2026-12-06T14:09:23.500707+00:00",
+      "stage": "default-to-custom-copy-source-quiescent",
+      "seconds": 5
+    },
+    {
+      "at": "2026-12-06T14:09:23.653590+00:00",
+      "stage": "default-to-custom-copy-prepared",
+      "plan": {
+        "id": "cc368b1a-d4d7-4529-b04f-f8be387d40bf",
+        "from": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+        "to": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data",
+        "bytes": 378873,
+        "existing": false,
+        "removable": false,
+        "firstRun": false
+      },
+      "sourceManifest": {
+        "clerk-store": {
+          "bytes": 11076,
+          "sha256": "8844153ed111db70d53f823cc775a63e3dfeb7a05e48bc0dec523b4bcf9ca56f"
+        },
+        ".task75-synthetic-owner.json": {
+          "bytes": 254,
+          "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+        },
+        "settings.json": {
+          "bytes": 11240,
+          "sha256": "8b309b29e75d8b6b1038f15e5a46b2217cd81d280fca7325b79d5d0d38c87088"
+        },
+        "viewer_window_state.json": {
+          "bytes": 81,
+          "sha256": "b64c1021865c7baff39e86ad8595ab2917ba355f16bc9c0e405cff3e0caf3a7a"
+        },
+        "task75-data-sentinel.json": {
+          "bytes": 328,
+          "sha256": "e7de4528af805a7e668f896ba04b09321e9c0eab05d03a426654ea17b3673774"
+        },
+        "task75-sentinels/settings-sentinel.json": {
+          "bytes": 241,
+          "sha256": "58b0fcf64b60b50a5683a33c8c56c4c25bae5354ed0470ce4f96b369ecfe7f36"
+        },
+        "task75-sentinels/asset [copy].png": {
+          "bytes": 355558,
+          "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+        },
+        "models/task75-owned.synthetic-fixture": {
+          "bytes": 31,
+          "sha256": "c64d20b1d144d45b8127d7869e670ca661e83eed185b21f9ec306e49ab5ec58e"
+        },
+        "presets/task75-owned.synthetic-fixture": {
+          "bytes": 35,
+          "sha256": "4778a7cfdf1f3250d85f70cd091f62763e62f1288bcce14e8d0e828c2b431ad1"
+        },
+        "luts/task75-owned.synthetic-fixture": {
+          "bytes": 29,
+          "sha256": "a22df945239c922aa6f08b5a1dbf6d9bcf4ae971d521a8aacfcc000db30fa9c2"
+        }
+      }
+    },
+    {
+      "at": "2026-12-06T14:09:23.883087+00:00",
+      "stage": "default-to-custom-copy-accepted-before-invoke",
+      "accepted": {
+        "accepted": true,
+        "commandId": "16",
+        "boot": "2e26e4f5-d99a-4aa5-b294-eab4c45a118d"
+      }
+    },
+    {
+      "at": "2026-12-06T14:09:25.918718+00:00",
+      "stage": "attached-native-process",
+      "pid": 59744,
+      "boot": "08c8803d-d27f-452f-acf4-5869f5bf3511"
+    },
+    {
+      "at": "2026-12-06T14:09:25.922801+00:00",
+      "stage": "default-to-custom-copy-restarted-and-hash-verified",
+      "info": {
+        "currentPath": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data",
+        "custom": true,
+        "bytes": 379633,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+            "/Users/tursom/Library/Caches/io.github.tursom.RapidRAW.storage-test75",
+            "/Users/tursom/Library/Logs/io.github.tursom.RapidRAW.storage-test75"
+          ],
+          "bytes": 1809031,
+          "ask": true
+        },
+        "busy": false
+      },
+      "targetManifest": {
+        "clerk-store": {
+          "bytes": 11076,
+          "sha256": "8844153ed111db70d53f823cc775a63e3dfeb7a05e48bc0dec523b4bcf9ca56f"
+        },
+        ".task75-synthetic-owner.json": {
+          "bytes": 254,
+          "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+        },
+        "settings.json": {
+          "bytes": 11240,
+          "sha256": "8b309b29e75d8b6b1038f15e5a46b2217cd81d280fca7325b79d5d0d38c87088"
+        },
+        "viewer_window_state.json": {
+          "bytes": 81,
+          "sha256": "b64c1021865c7baff39e86ad8595ab2917ba355f16bc9c0e405cff3e0caf3a7a"
+        },
+        "task75-data-sentinel.json": {
+          "bytes": 328,
+          "sha256": "e7de4528af805a7e668f896ba04b09321e9c0eab05d03a426654ea17b3673774"
+        },
+        ".rapidraw-data": {
+          "bytes": 83,
+          "sha256": "137bc57f2103ac4e46380065655a8a4f8c929887dcb0f9b10e65f2970f4878f0"
+        },
+        ".rapidraw-incoming": {
+          "bytes": 338,
+          "sha256": "93645aa04ed016fb6035430ff49f85dd5d3b40e1ab46ec0fec38eb20306cc866"
+        },
+        "task75-sentinels/settings-sentinel.json": {
+          "bytes": 241,
+          "sha256": "58b0fcf64b60b50a5683a33c8c56c4c25bae5354ed0470ce4f96b369ecfe7f36"
+        },
+        "task75-sentinels/asset [copy].png": {
+          "bytes": 355558,
+          "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+        },
+        "models/task75-owned.synthetic-fixture": {
+          "bytes": 31,
+          "sha256": "c64d20b1d144d45b8127d7869e670ca661e83eed185b21f9ec306e49ab5ec58e"
+        },
+        "logs/app.log": {
+          "bytes": 339,
+          "sha256": "5596af8be8a9308ab1faf620e3c31b79956a898cf74016530eed531dd4be3aff"
+        },
+        "presets/task75-owned.synthetic-fixture": {
+          "bytes": 35,
+          "sha256": "4778a7cfdf1f3250d85f70cd091f62763e62f1288bcce14e8d0e828c2b431ad1"
+        },
+        "luts/task75-owned.synthetic-fixture": {
+          "bytes": 29,
+          "sha256": "a22df945239c922aa6f08b5a1dbf6d9bcf4ae971d521a8aacfcc000db30fa9c2"
+        },
+        "caches/.cookies": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "at": "2026-12-06T14:09:27.790745+00:00",
+      "stage": "copied-custom-literal-path-library-preview",
+      "snapshot": {
+        "boot": "08c8803d-d27f-452f-acf4-5869f5bf3511",
+        "url": "tauri://localhost",
+        "title": "RapidRAW",
+        "inputProvenance": "untrusted synthetic DOM input; not native UI/picker proof",
+        "bodyText": "RapidRAW TBT\n\nCurves\nNo image selected.\nPresets\nNo image selected.\nLibrary\n\n/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/library [generated]\n\n\n\ngenerated-00.png\n\n\n\n\n\n\ngenerated-01.png\n\n\n\n\n\n\ngenerated-02.png\n\n\n\n\n\nAdjustments\nNo image selected.\nData has been moved\n\nThe app has restarted and is now using:\n\n/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data\n\nDelete 1.7 MB of data from the old location?\n\n/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75\n/Users/tursom/Library/Caches/io.github.tursom.RapidRAW.storage-test75\n/Users/tursom/Library/Logs/io.github.tursom.RapidRAW.storage-test75\nKeep\nDelete",
+        "thumbnails": 3,
+        "visibleThumbnails": 3,
+        "buttons": [
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "Keep",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "Delete",
+            "title": "",
+            "disabled": false
+          }
+        ],
+        "images": [
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2Frapidraw-storage-75.hD0dVQ%2Ftask75-mac-fixture%2F%E4%B8%AD%E6%96%87%20%5Bstorage%20data%5D%2FRapidRAW%20Data%2Fcaches%2Fthumbnails%2F98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_small.jpg",
+            "alt": "generated-00.png",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": true,
+            "rect": {
+              "width": 324,
+              "height": 329
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2Frapidraw-storage-75.hD0dVQ%2Ftask75-mac-fixture%2F%E4%B8%AD%E6%96%87%20%5Bstorage%20data%5D%2FRapidRAW%20Data%2Fcaches%2Fthumbnails%2Fbcb972362ee1e46204cc7a2aba34d4aba985d1a0566462649f050d73bee15e71_small.jpg",
+            "alt": "generated-01.png",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": true,
+            "rect": {
+              "width": 324,
+              "height": 329
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2Frapidraw-storage-75.hD0dVQ%2Ftask75-mac-fixture%2F%E4%B8%AD%E6%96%87%20%5Bstorage%20data%5D%2FRapidRAW%20Data%2Fcaches%2Fthumbnails%2F1a93e94aa6fc9d79564bed522ab07911157abc3d2dc64d6f1b42e44328bc5cca_small.jpg",
+            "alt": "generated-02.png",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": true,
+            "rect": {
+              "width": 329,
+              "height": 329
+            }
+          }
+        ],
+        "canvases": []
+      },
+      "assetProtocol": {
+        "path": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data/caches/thumbnails/task75 [copied asset].png",
+        "src": "asset://localhost/%2FUsers%2Ftursom%2Frapidraw-storage-75.hD0dVQ%2Ftask75-mac-fixture%2F%E4%B8%AD%E6%96%87%20%5Bstorage%20data%5D%2FRapidRAW%20Data%2Fcaches%2Fthumbnails%2Ftask75%20%5Bcopied%20asset%5D.png",
+        "naturalWidth": 640,
+        "naturalHeight": 480,
+        "instrumentation": "explicit generated image via unchanged native asset protocol",
+        "copiedFromMigratedSentinel": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data/task75-sentinels/asset [copy].png"
+      }
+    },
+    {
+      "at": "2026-12-06T14:09:29.369401+00:00",
+      "stage": "copied-custom-literal-path-optional-editor-filmstrip-viewer",
+      "snapshot": {
+        "boot": "08c8803d-d27f-452f-acf4-5869f5bf3511",
+        "url": "tauri://localhost",
+        "title": "RapidRAW",
+        "inputProvenance": "untrusted synthetic DOM input; not native UI/picker proof",
+        "bodyText": "RapidRAW TBT\n\nCurves\n\nL\n\nR\n\nG\n\nB\n\nPresets\n\nNo presets saved yet. Create your own, import from a file, or explore community presets.\n\nGet Community Presets\ngenerated-00.png\n- 640 × 480\n\n\n\n\nZoom\n160%\nAdjustments\nBasic\nTone Mapper\nReset\nBasic\nAgX\nExposure\nReset\n0\nContrast\nReset\n0\nHighlights\nReset\n0\nShadows\nReset\n0\nWhites\nReset\n0\nBlacks\nReset\n0\nBrightness\nReset\n0\nColor\nMidtonesReset\nH:\n0°\nS:\n0\nShadowsReset\nH:\n0°\nS:\n0\nHighlightsReset\nH:\n0°\nS:\n0\nDetails\nEffects\n\n\nData has been moved\n\nThe app has restarted and is now using:\n\n/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data\n\nDelete 1.7 MB of data from the old location?\n\n/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75\n/Users/tursom/Library/Caches/io.github.tursom.RapidRAW.storage-test75\n/Users/tursom/Library/Logs/io.github.tursom.RapidRAW.storage-test75\nKeep\nDelete",
+        "thumbnails": 0,
+        "visibleThumbnails": 0,
+        "buttons": [
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "L",
+            "title": "Luma Channel",
+            "disabled": false
+          },
+          {
+            "text": "R",
+            "title": "Red Channel",
+            "disabled": false
+          },
+          {
+            "text": "G",
+            "title": "Green Channel",
+            "disabled": false
+          },
+          {
+            "text": "B",
+            "title": "Blue Channel",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "Get Community Presets",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          }
+        ],
+        "images": [
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2Frapidraw-storage-75.hD0dVQ%2Ftask75-mac-fixture%2F%E4%B8%AD%E6%96%87%20%5Bstorage%20data%5D%2FRapidRAW%20Data%2Fcaches%2Fthumbnails%2F98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_medium.jpg",
+            "alt": "Crop preview",
+            "complete": true,
+            "naturalWidth": 640,
+            "naturalHeight": 480,
+            "visible": true,
+            "inThumbnail": false,
+            "rect": {
+              "width": 512,
+              "height": 384
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2Frapidraw-storage-75.hD0dVQ%2Ftask75-mac-fixture%2F%E4%B8%AD%E6%96%87%20%5Bstorage%20data%5D%2FRapidRAW%20Data%2Fcaches%2Fthumbnails%2F98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_small.jpg",
+            "alt": "",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": false,
+            "rect": {
+              "width": 176,
+              "height": 132
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2Frapidraw-storage-75.hD0dVQ%2Ftask75-mac-fixture%2F%E4%B8%AD%E6%96%87%20%5Bstorage%20data%5D%2FRapidRAW%20Data%2Fcaches%2Fthumbnails%2F98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_small.jpg",
+            "alt": "generated-00.png",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": false,
+            "rect": {
+              "width": 160,
+              "height": 120
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2Frapidraw-storage-75.hD0dVQ%2Ftask75-mac-fixture%2F%E4%B8%AD%E6%96%87%20%5Bstorage%20data%5D%2FRapidRAW%20Data%2Fcaches%2Fthumbnails%2Fbcb972362ee1e46204cc7a2aba34d4aba985d1a0566462649f050d73bee15e71_small.jpg",
+            "alt": "",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": false,
+            "rect": {
+              "width": 176,
+              "height": 132
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2Frapidraw-storage-75.hD0dVQ%2Ftask75-mac-fixture%2F%E4%B8%AD%E6%96%87%20%5Bstorage%20data%5D%2FRapidRAW%20Data%2Fcaches%2Fthumbnails%2Fbcb972362ee1e46204cc7a2aba34d4aba985d1a0566462649f050d73bee15e71_small.jpg",
+            "alt": "generated-01.png",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": false,
+            "rect": {
+              "width": 160,
+              "height": 120
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2Frapidraw-storage-75.hD0dVQ%2Ftask75-mac-fixture%2F%E4%B8%AD%E6%96%87%20%5Bstorage%20data%5D%2FRapidRAW%20Data%2Fcaches%2Fthumbnails%2F1a93e94aa6fc9d79564bed522ab07911157abc3d2dc64d6f1b42e44328bc5cca_small.jpg",
+            "alt": "",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": false,
+            "rect": {
+              "width": 176,
+              "height": 132
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2Frapidraw-storage-75.hD0dVQ%2Ftask75-mac-fixture%2F%E4%B8%AD%E6%96%87%20%5Bstorage%20data%5D%2FRapidRAW%20Data%2Fcaches%2Fthumbnails%2F1a93e94aa6fc9d79564bed522ab07911157abc3d2dc64d6f1b42e44328bc5cca_small.jpg",
+            "alt": "generated-02.png",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": false,
+            "rect": {
+              "width": 160,
+              "height": 120
+            }
+          }
+        ],
+        "canvases": []
+      },
+      "viewer": {
+        "native": true,
+        "background": [
+          0.13725491,
+          0.13725491,
+          0.13725491,
+          1
+        ],
+        "image": null
+      },
+      "syntheticInput": true,
+      "trustedInput": false
+    },
+    {
+      "at": "2026-12-06T14:09:31.729093+00:00",
+      "stage": "keep-old-defaults-consent",
+      "delete": false,
+      "exactPaths": [
+        "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+        "/Users/tursom/Library/Caches/io.github.tursom.RapidRAW.storage-test75",
+        "/Users/tursom/Library/Logs/io.github.tursom.RapidRAW.storage-test75"
+      ],
+      "oldManifests": {
+        "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75": {
+          "clerk-store": {
+            "bytes": 11076,
+            "sha256": "8844153ed111db70d53f823cc775a63e3dfeb7a05e48bc0dec523b4bcf9ca56f"
+          },
+          "data-location.json": {
+            "bytes": 482,
+            "sha256": "ca467e21bc332c5700a1684d08b38d25169996d7e0492802012016463fa7e75c"
+          },
+          ".task75-synthetic-owner.json": {
+            "bytes": 254,
+            "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+          },
+          "settings.json": {
+            "bytes": 11240,
+            "sha256": "8b309b29e75d8b6b1038f15e5a46b2217cd81d280fca7325b79d5d0d38c87088"
+          },
+          "viewer_window_state.json": {
+            "bytes": 81,
+            "sha256": "b64c1021865c7baff39e86ad8595ab2917ba355f16bc9c0e405cff3e0caf3a7a"
+          },
+          "task75-data-sentinel.json": {
+            "bytes": 328,
+            "sha256": "e7de4528af805a7e668f896ba04b09321e9c0eab05d03a426654ea17b3673774"
+          },
+          "task75-sentinels/settings-sentinel.json": {
+            "bytes": 241,
+            "sha256": "58b0fcf64b60b50a5683a33c8c56c4c25bae5354ed0470ce4f96b369ecfe7f36"
+          },
+          "task75-sentinels/asset [copy].png": {
+            "bytes": 355558,
+            "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+          },
+          "models/task75-owned.synthetic-fixture": {
+            "bytes": 31,
+            "sha256": "c64d20b1d144d45b8127d7869e670ca661e83eed185b21f9ec306e49ab5ec58e"
+          },
+          "presets/task75-owned.synthetic-fixture": {
+            "bytes": 35,
+            "sha256": "4778a7cfdf1f3250d85f70cd091f62763e62f1288bcce14e8d0e828c2b431ad1"
+          },
+          "luts/task75-owned.synthetic-fixture": {
+            "bytes": 29,
+            "sha256": "a22df945239c922aa6f08b5a1dbf6d9bcf4ae971d521a8aacfcc000db30fa9c2"
+          }
+        },
+        "/Users/tursom/Library/Caches/io.github.tursom.RapidRAW.storage-test75": {
+          ".task75-synthetic-owner.json": {
+            "bytes": 254,
+            "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+          },
+          "task75-cache-sentinel.json": {
+            "bytes": 329,
+            "sha256": "76206b85e96d30d4627e723ffcffb0d80950349ff8910c5cc34da808665da389"
+          },
+          ".cookies": {
+            "bytes": 454,
+            "sha256": "c72fffeb0f9bc21bbb07aa3be90eacd1786bc6b6b385b23e40fac428d5a10eb9"
+          },
+          "WebKit/AlternativeServices/AlternativeService.sqlite": {
+            "bytes": 4096,
+            "sha256": "7752827a20be9384dda4d93c5a4eae3c49e773cdff43a679ab219d6309536a45"
+          },
+          "WebKit/AlternativeServices/AlternativeService.sqlite-shm": {
+            "bytes": 32768,
+            "sha256": "19909e3242011f8d25958cde7c6a2297409a2351ae33726173218800c3691474"
+          },
+          "WebKit/AlternativeServices/AlternativeService.sqlite-wal": {
+            "bytes": 37112,
+            "sha256": "9d2603822187a72f3e5936d3809a11c1e830feed999672a1adfa04fef72eb802"
+          },
+          "WebKit/NetworkCache/Version 17/salt": {
+            "bytes": 8,
+            "sha256": "4fda1211b4fadf8917dc737376fec0353ececbbd665df376e1d79611c056412c"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/4533FDF1E87856788C0C1BE7C24E05F53A1FFDFE-blob": {
+            "bytes": 49692,
+            "sha256": "d90341bff0a6d4a84c297c6daf1284b9fbd4016dce8f985ce4d20bbcb507bb32"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/B03354BCF7B1814C9371D44B958228673030B386-blob": {
+            "bytes": 49576,
+            "sha256": "0876b50413f8bafb4c3d1a9f2ec7e30110ce8d7244163745e02620fc46123dd6"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/EA690A8C89CEF59F6F05F8D959883CC71D42C394": {
+            "bytes": 1346,
+            "sha256": "effcb910012f45fb961644de3292556686e8f197c2824d71a92bcc48a4184fbd"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/8E8F995C54040D4E1436A5035F3BE5D9B6281F20-blob": {
+            "bytes": 49132,
+            "sha256": "0bd052e186937ccd64430151d82c84958d856897ca24011f81d19d9f332422fc"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/8E8F995C54040D4E1436A5035F3BE5D9B6281F20": {
+            "bytes": 1346,
+            "sha256": "ce4e302f9d4110626b2cd8e4fcd9d8ceee21105874cdeb547093b6b5ce1ea1f9"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/B03354BCF7B1814C9371D44B958228673030B386": {
+            "bytes": 1346,
+            "sha256": "2a3e7aaa0645d222598dc49a7c4b6ea8fad0d093b7d55617649ac3ccfff96452"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/2BBE2B1E80A5BEE6F8FC36B77E75E5908D84E7D6": {
+            "bytes": 1900,
+            "sha256": "9125c559b39519ce60ad80e595c29a83a1add288ba77bbdfd0a5f6846746c4a9"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/04324CDB6879CE485CB333B209563EB1AA50764C-blob": {
+            "bytes": 64975,
+            "sha256": "18840c50f10d8c4c082234d0a5a4a7c9bbc0ed24ddd8ee5dd850be08e6d4f6af"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/EA690A8C89CEF59F6F05F8D959883CC71D42C394-blob": {
+            "bytes": 49044,
+            "sha256": "7deacc4a2b5492902061d76032b995714c93d4beb1569747cb98efcc8b19fd21"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/4533FDF1E87856788C0C1BE7C24E05F53A1FFDFE": {
+            "bytes": 1338,
+            "sha256": "f975b33e309082f7873dfbb120a00118724de5a9ed8242484ba482e5559c10c7"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/2BBE2B1E80A5BEE6F8FC36B77E75E5908D84E7D6-blob": {
+            "bytes": 150803,
+            "sha256": "60fce4824f1a23262e2c25cef0841ec0d66a7721fa72c32205dd2a374044b8d4"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/9221365970734F4EEA934F7D6CAD287A102A9246": {
+            "bytes": 5165,
+            "sha256": "e0accf492de40390e970083e475d97e471fe36d3d24a27aa5726f4e47b1e67be"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/04324CDB6879CE485CB333B209563EB1AA50764C": {
+            "bytes": 1995,
+            "sha256": "a38ad9ffcdeb9ee6b62eaae98a755259d8564478b2ddfae3241e8b2d72d9df15"
+          },
+          "WebKit/NetworkCache/Version 17/Blobs/D0B10C085C18B3FEA523B575E5F8406F4541D18C": {
+            "bytes": 49132,
+            "sha256": "0bd052e186937ccd64430151d82c84958d856897ca24011f81d19d9f332422fc"
+          },
+          "WebKit/NetworkCache/Version 17/Blobs/C4D9D307ABBF5EF0FB51DE09055D83C02918A41B": {
+            "bytes": 49692,
+            "sha256": "d90341bff0a6d4a84c297c6daf1284b9fbd4016dce8f985ce4d20bbcb507bb32"
+          },
+          "WebKit/NetworkCache/Version 17/Blobs/154C19E1E1829950F7450B7B2A491441CFD5BAF2": {
+            "bytes": 49576,
+            "sha256": "0876b50413f8bafb4c3d1a9f2ec7e30110ce8d7244163745e02620fc46123dd6"
+          },
+          "WebKit/NetworkCache/Version 17/Blobs/74B740971AA71A104780A832A04589CCDBE55FFF": {
+            "bytes": 150803,
+            "sha256": "60fce4824f1a23262e2c25cef0841ec0d66a7721fa72c32205dd2a374044b8d4"
+          },
+          "WebKit/NetworkCache/Version 17/Blobs/1A6DF0DFAFD33CD7501EED05D7ED3ACEAC672865": {
+            "bytes": 64975,
+            "sha256": "18840c50f10d8c4c082234d0a5a4a7c9bbc0ed24ddd8ee5dd850be08e6d4f6af"
+          },
+          "WebKit/NetworkCache/Version 17/Blobs/A1A77206A3346BE8A8C0809563545DFBAED68447": {
+            "bytes": 49044,
+            "sha256": "7deacc4a2b5492902061d76032b995714c93d4beb1569747cb98efcc8b19fd21"
+          },
+          "WebKit/CacheStorage/salt": {
+            "bytes": 8,
+            "sha256": "949d54f81e7f2ab72062db64a4115d7fd3873b2221c48b2df7c5bf41774900ab"
+          },
+          "thumbnails/98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_small.jpg": {
+            "bytes": 18192,
+            "sha256": "d301b9174e8e1f6b706ac212572942609f2f3d417b62c33808bdd03192b5e77d"
+          },
+          "thumbnails/task75 [copied asset].png": {
+            "bytes": 355558,
+            "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+          },
+          "thumbnails/bcb972362ee1e46204cc7a2aba34d4aba985d1a0566462649f050d73bee15e71_medium.jpg": {
+            "bytes": 35729,
+            "sha256": "dfc882d277148a1c9b34c0d51c0bb31730c3095f378e7934990654414804151b"
+          },
+          "thumbnails/1a93e94aa6fc9d79564bed522ab07911157abc3d2dc64d6f1b42e44328bc5cca_medium.jpg": {
+            "bytes": 36018,
+            "sha256": "6ab1d2ae77be78dfb13c209c4c035f5b5f932cf41d0c5ff5ddd6d12a587ef729"
+          },
+          "thumbnails/bcb972362ee1e46204cc7a2aba34d4aba985d1a0566462649f050d73bee15e71_small.jpg": {
+            "bytes": 21342,
+            "sha256": "30157c224ecca06f7bed3bd5b8870338280bf565939484372358326ace29f560"
+          },
+          "thumbnails/1a93e94aa6fc9d79564bed522ab07911157abc3d2dc64d6f1b42e44328bc5cca_small.jpg": {
+            "bytes": 21888,
+            "sha256": "cb4b508bf554c23c8ea85d46f221f4d48bb30a84aad464cef599972155ce3809"
+          },
+          "thumbnails/98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_medium.jpg": {
+            "bytes": 28317,
+            "sha256": "5330e818e53869a084235197e66032606378655b542cb3415edef20e4b7f1c60"
+          }
+        },
+        "/Users/tursom/Library/Logs/io.github.tursom.RapidRAW.storage-test75": {
+          "task75-logs-sentinel.json": {
+            "bytes": 328,
+            "sha256": "f2aec7943090058f77b1b854c1489a9af7036228dd25108dd449c7c7649bc627"
+          },
+          ".task75-synthetic-owner.json": {
+            "bytes": 254,
+            "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+          },
+          "app.log": {
+            "bytes": 745,
+            "sha256": "2168f1c9371bf01e84ecd0cd1c2c0119d0a8ee56ffda7b7c2100c801c5827335"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-06T14:09:31.979877+00:00",
+      "stage": "keep-old-defaults-verified",
+      "before": {
+        "currentPath": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data",
+        "custom": true,
+        "bytes": 897570,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+            "/Users/tursom/Library/Caches/io.github.tursom.RapidRAW.storage-test75",
+            "/Users/tursom/Library/Logs/io.github.tursom.RapidRAW.storage-test75"
+          ],
+          "bytes": 1809031,
+          "ask": true
+        },
+        "busy": false
+      },
+      "after": {
+        "currentPath": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data",
+        "custom": true,
+        "bytes": 897570,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+            "/Users/tursom/Library/Caches/io.github.tursom.RapidRAW.storage-test75",
+            "/Users/tursom/Library/Logs/io.github.tursom.RapidRAW.storage-test75"
+          ],
+          "bytes": 1809031,
+          "ask": false
+        },
+        "busy": false
+      }
+    },
+    {
+      "at": "2026-12-06T14:09:32.240227+00:00",
+      "stage": "delete-old-defaults-consent",
+      "delete": true,
+      "exactPaths": [
+        "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+        "/Users/tursom/Library/Caches/io.github.tursom.RapidRAW.storage-test75",
+        "/Users/tursom/Library/Logs/io.github.tursom.RapidRAW.storage-test75"
+      ],
+      "oldManifests": {
+        "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75": {
+          "clerk-store": {
+            "bytes": 11076,
+            "sha256": "8844153ed111db70d53f823cc775a63e3dfeb7a05e48bc0dec523b4bcf9ca56f"
+          },
+          "data-location.json": {
+            "bytes": 483,
+            "sha256": "2fec00540d943eea4dfff96788ec2857e2d600779d7b91ed052143ddbdb574ba"
+          },
+          ".task75-synthetic-owner.json": {
+            "bytes": 254,
+            "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+          },
+          "settings.json": {
+            "bytes": 11240,
+            "sha256": "8b309b29e75d8b6b1038f15e5a46b2217cd81d280fca7325b79d5d0d38c87088"
+          },
+          "viewer_window_state.json": {
+            "bytes": 81,
+            "sha256": "b64c1021865c7baff39e86ad8595ab2917ba355f16bc9c0e405cff3e0caf3a7a"
+          },
+          "task75-data-sentinel.json": {
+            "bytes": 328,
+            "sha256": "e7de4528af805a7e668f896ba04b09321e9c0eab05d03a426654ea17b3673774"
+          },
+          "task75-sentinels/settings-sentinel.json": {
+            "bytes": 241,
+            "sha256": "58b0fcf64b60b50a5683a33c8c56c4c25bae5354ed0470ce4f96b369ecfe7f36"
+          },
+          "task75-sentinels/asset [copy].png": {
+            "bytes": 355558,
+            "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+          },
+          "models/task75-owned.synthetic-fixture": {
+            "bytes": 31,
+            "sha256": "c64d20b1d144d45b8127d7869e670ca661e83eed185b21f9ec306e49ab5ec58e"
+          },
+          "presets/task75-owned.synthetic-fixture": {
+            "bytes": 35,
+            "sha256": "4778a7cfdf1f3250d85f70cd091f62763e62f1288bcce14e8d0e828c2b431ad1"
+          },
+          "luts/task75-owned.synthetic-fixture": {
+            "bytes": 29,
+            "sha256": "a22df945239c922aa6f08b5a1dbf6d9bcf4ae971d521a8aacfcc000db30fa9c2"
+          }
+        },
+        "/Users/tursom/Library/Caches/io.github.tursom.RapidRAW.storage-test75": {
+          ".task75-synthetic-owner.json": {
+            "bytes": 254,
+            "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+          },
+          "task75-cache-sentinel.json": {
+            "bytes": 329,
+            "sha256": "76206b85e96d30d4627e723ffcffb0d80950349ff8910c5cc34da808665da389"
+          },
+          ".cookies": {
+            "bytes": 454,
+            "sha256": "c72fffeb0f9bc21bbb07aa3be90eacd1786bc6b6b385b23e40fac428d5a10eb9"
+          },
+          "WebKit/AlternativeServices/AlternativeService.sqlite": {
+            "bytes": 4096,
+            "sha256": "7752827a20be9384dda4d93c5a4eae3c49e773cdff43a679ab219d6309536a45"
+          },
+          "WebKit/AlternativeServices/AlternativeService.sqlite-shm": {
+            "bytes": 32768,
+            "sha256": "19909e3242011f8d25958cde7c6a2297409a2351ae33726173218800c3691474"
+          },
+          "WebKit/AlternativeServices/AlternativeService.sqlite-wal": {
+            "bytes": 37112,
+            "sha256": "9d2603822187a72f3e5936d3809a11c1e830feed999672a1adfa04fef72eb802"
+          },
+          "WebKit/NetworkCache/Version 17/salt": {
+            "bytes": 8,
+            "sha256": "4fda1211b4fadf8917dc737376fec0353ececbbd665df376e1d79611c056412c"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/4533FDF1E87856788C0C1BE7C24E05F53A1FFDFE-blob": {
+            "bytes": 49692,
+            "sha256": "d90341bff0a6d4a84c297c6daf1284b9fbd4016dce8f985ce4d20bbcb507bb32"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/B03354BCF7B1814C9371D44B958228673030B386-blob": {
+            "bytes": 49576,
+            "sha256": "0876b50413f8bafb4c3d1a9f2ec7e30110ce8d7244163745e02620fc46123dd6"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/EA690A8C89CEF59F6F05F8D959883CC71D42C394": {
+            "bytes": 1346,
+            "sha256": "effcb910012f45fb961644de3292556686e8f197c2824d71a92bcc48a4184fbd"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/8E8F995C54040D4E1436A5035F3BE5D9B6281F20-blob": {
+            "bytes": 49132,
+            "sha256": "0bd052e186937ccd64430151d82c84958d856897ca24011f81d19d9f332422fc"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/8E8F995C54040D4E1436A5035F3BE5D9B6281F20": {
+            "bytes": 1346,
+            "sha256": "ce4e302f9d4110626b2cd8e4fcd9d8ceee21105874cdeb547093b6b5ce1ea1f9"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/B03354BCF7B1814C9371D44B958228673030B386": {
+            "bytes": 1346,
+            "sha256": "2a3e7aaa0645d222598dc49a7c4b6ea8fad0d093b7d55617649ac3ccfff96452"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/2BBE2B1E80A5BEE6F8FC36B77E75E5908D84E7D6": {
+            "bytes": 1900,
+            "sha256": "9125c559b39519ce60ad80e595c29a83a1add288ba77bbdfd0a5f6846746c4a9"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/04324CDB6879CE485CB333B209563EB1AA50764C-blob": {
+            "bytes": 64975,
+            "sha256": "18840c50f10d8c4c082234d0a5a4a7c9bbc0ed24ddd8ee5dd850be08e6d4f6af"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/EA690A8C89CEF59F6F05F8D959883CC71D42C394-blob": {
+            "bytes": 49044,
+            "sha256": "7deacc4a2b5492902061d76032b995714c93d4beb1569747cb98efcc8b19fd21"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/4533FDF1E87856788C0C1BE7C24E05F53A1FFDFE": {
+            "bytes": 1338,
+            "sha256": "f975b33e309082f7873dfbb120a00118724de5a9ed8242484ba482e5559c10c7"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/2BBE2B1E80A5BEE6F8FC36B77E75E5908D84E7D6-blob": {
+            "bytes": 150803,
+            "sha256": "60fce4824f1a23262e2c25cef0841ec0d66a7721fa72c32205dd2a374044b8d4"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/9221365970734F4EEA934F7D6CAD287A102A9246": {
+            "bytes": 5165,
+            "sha256": "e0accf492de40390e970083e475d97e471fe36d3d24a27aa5726f4e47b1e67be"
+          },
+          "WebKit/NetworkCache/Version 17/Records/234AE9F7956A37B27D0EE824EDD2F3F271613B92/Resource/04324CDB6879CE485CB333B209563EB1AA50764C": {
+            "bytes": 1995,
+            "sha256": "a38ad9ffcdeb9ee6b62eaae98a755259d8564478b2ddfae3241e8b2d72d9df15"
+          },
+          "WebKit/NetworkCache/Version 17/Blobs/D0B10C085C18B3FEA523B575E5F8406F4541D18C": {
+            "bytes": 49132,
+            "sha256": "0bd052e186937ccd64430151d82c84958d856897ca24011f81d19d9f332422fc"
+          },
+          "WebKit/NetworkCache/Version 17/Blobs/C4D9D307ABBF5EF0FB51DE09055D83C02918A41B": {
+            "bytes": 49692,
+            "sha256": "d90341bff0a6d4a84c297c6daf1284b9fbd4016dce8f985ce4d20bbcb507bb32"
+          },
+          "WebKit/NetworkCache/Version 17/Blobs/154C19E1E1829950F7450B7B2A491441CFD5BAF2": {
+            "bytes": 49576,
+            "sha256": "0876b50413f8bafb4c3d1a9f2ec7e30110ce8d7244163745e02620fc46123dd6"
+          },
+          "WebKit/NetworkCache/Version 17/Blobs/74B740971AA71A104780A832A04589CCDBE55FFF": {
+            "bytes": 150803,
+            "sha256": "60fce4824f1a23262e2c25cef0841ec0d66a7721fa72c32205dd2a374044b8d4"
+          },
+          "WebKit/NetworkCache/Version 17/Blobs/1A6DF0DFAFD33CD7501EED05D7ED3ACEAC672865": {
+            "bytes": 64975,
+            "sha256": "18840c50f10d8c4c082234d0a5a4a7c9bbc0ed24ddd8ee5dd850be08e6d4f6af"
+          },
+          "WebKit/NetworkCache/Version 17/Blobs/A1A77206A3346BE8A8C0809563545DFBAED68447": {
+            "bytes": 49044,
+            "sha256": "7deacc4a2b5492902061d76032b995714c93d4beb1569747cb98efcc8b19fd21"
+          },
+          "WebKit/CacheStorage/salt": {
+            "bytes": 8,
+            "sha256": "949d54f81e7f2ab72062db64a4115d7fd3873b2221c48b2df7c5bf41774900ab"
+          },
+          "thumbnails/98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_small.jpg": {
+            "bytes": 18192,
+            "sha256": "d301b9174e8e1f6b706ac212572942609f2f3d417b62c33808bdd03192b5e77d"
+          },
+          "thumbnails/task75 [copied asset].png": {
+            "bytes": 355558,
+            "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+          },
+          "thumbnails/bcb972362ee1e46204cc7a2aba34d4aba985d1a0566462649f050d73bee15e71_medium.jpg": {
+            "bytes": 35729,
+            "sha256": "dfc882d277148a1c9b34c0d51c0bb31730c3095f378e7934990654414804151b"
+          },
+          "thumbnails/1a93e94aa6fc9d79564bed522ab07911157abc3d2dc64d6f1b42e44328bc5cca_medium.jpg": {
+            "bytes": 36018,
+            "sha256": "6ab1d2ae77be78dfb13c209c4c035f5b5f932cf41d0c5ff5ddd6d12a587ef729"
+          },
+          "thumbnails/bcb972362ee1e46204cc7a2aba34d4aba985d1a0566462649f050d73bee15e71_small.jpg": {
+            "bytes": 21342,
+            "sha256": "30157c224ecca06f7bed3bd5b8870338280bf565939484372358326ace29f560"
+          },
+          "thumbnails/1a93e94aa6fc9d79564bed522ab07911157abc3d2dc64d6f1b42e44328bc5cca_small.jpg": {
+            "bytes": 21888,
+            "sha256": "cb4b508bf554c23c8ea85d46f221f4d48bb30a84aad464cef599972155ce3809"
+          },
+          "thumbnails/98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_medium.jpg": {
+            "bytes": 28317,
+            "sha256": "5330e818e53869a084235197e66032606378655b542cb3415edef20e4b7f1c60"
+          }
+        },
+        "/Users/tursom/Library/Logs/io.github.tursom.RapidRAW.storage-test75": {
+          "task75-logs-sentinel.json": {
+            "bytes": 328,
+            "sha256": "f2aec7943090058f77b1b854c1489a9af7036228dd25108dd449c7c7649bc627"
+          },
+          ".task75-synthetic-owner.json": {
+            "bytes": 254,
+            "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+          },
+          "app.log": {
+            "bytes": 745,
+            "sha256": "2168f1c9371bf01e84ecd0cd1c2c0119d0a8ee56ffda7b7c2100c801c5827335"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-06T14:09:32.584816+00:00",
+      "stage": "delete-old-defaults-verified",
+      "before": {
+        "currentPath": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data",
+        "custom": true,
+        "bytes": 897570,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+            "/Users/tursom/Library/Caches/io.github.tursom.RapidRAW.storage-test75",
+            "/Users/tursom/Library/Logs/io.github.tursom.RapidRAW.storage-test75"
+          ],
+          "bytes": 1809031,
+          "ask": false
+        },
+        "busy": false
+      },
+      "after": {
+        "currentPath": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data",
+        "custom": true,
+        "bytes": 897675,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": null,
+        "busy": false
+      }
+    },
+    {
+      "at": "2026-12-06T14:09:37.966181+00:00",
+      "stage": "custom-to-default-copy-source-quiescent",
+      "seconds": 5
+    },
+    {
+      "at": "2026-12-06T14:09:38.118169+00:00",
+      "stage": "custom-to-default-copy-prepared",
+      "plan": {
+        "id": "6b85010c-ddda-4e86-9667-304b121660da",
+        "from": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data",
+        "to": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+        "bytes": 378873,
+        "existing": false,
+        "removable": false,
+        "firstRun": false
+      },
+      "sourceManifest": {
+        "clerk-store": {
+          "bytes": 11076,
+          "sha256": "3c38f077f45b1d4293a7e3426d81280141b163088c024ef63c91ab99b682ae01"
+        },
+        ".task75-synthetic-owner.json": {
+          "bytes": 254,
+          "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+        },
+        "settings.json": {
+          "bytes": 11240,
+          "sha256": "8b309b29e75d8b6b1038f15e5a46b2217cd81d280fca7325b79d5d0d38c87088"
+        },
+        "viewer_window_state.json": {
+          "bytes": 81,
+          "sha256": "b64c1021865c7baff39e86ad8595ab2917ba355f16bc9c0e405cff3e0caf3a7a"
+        },
+        "task75-data-sentinel.json": {
+          "bytes": 328,
+          "sha256": "e7de4528af805a7e668f896ba04b09321e9c0eab05d03a426654ea17b3673774"
+        },
+        ".rapidraw-data": {
+          "bytes": 83,
+          "sha256": "137bc57f2103ac4e46380065655a8a4f8c929887dcb0f9b10e65f2970f4878f0"
+        },
+        ".rapidraw-incoming": {
+          "bytes": 338,
+          "sha256": "93645aa04ed016fb6035430ff49f85dd5d3b40e1ab46ec0fec38eb20306cc866"
+        },
+        "task75-sentinels/settings-sentinel.json": {
+          "bytes": 241,
+          "sha256": "58b0fcf64b60b50a5683a33c8c56c4c25bae5354ed0470ce4f96b369ecfe7f36"
+        },
+        "task75-sentinels/asset [copy].png": {
+          "bytes": 355558,
+          "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+        },
+        "models/task75-owned.synthetic-fixture": {
+          "bytes": 31,
+          "sha256": "c64d20b1d144d45b8127d7869e670ca661e83eed185b21f9ec306e49ab5ec58e"
+        },
+        "logs/app.log": {
+          "bytes": 883,
+          "sha256": "2aa6b1c820420947b85716c8d2ae3d6e7c149f5fb7460871ab701be64f333e31"
+        },
+        "presets/task75-owned.synthetic-fixture": {
+          "bytes": 35,
+          "sha256": "4778a7cfdf1f3250d85f70cd091f62763e62f1288bcce14e8d0e828c2b431ad1"
+        },
+        "luts/task75-owned.synthetic-fixture": {
+          "bytes": 29,
+          "sha256": "a22df945239c922aa6f08b5a1dbf6d9bcf4ae971d521a8aacfcc000db30fa9c2"
+        },
+        "caches/.cookies": {
+          "bytes": 454,
+          "sha256": "f1ff077fefc620b89a6651363b26cb64dd5bfd4b85d76ab3929b5d40c7aef899"
+        },
+        "caches/thumbnails/98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_small.jpg": {
+          "bytes": 18192,
+          "sha256": "d301b9174e8e1f6b706ac212572942609f2f3d417b62c33808bdd03192b5e77d"
+        },
+        "caches/thumbnails/task75 [copied asset].png": {
+          "bytes": 355558,
+          "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+        },
+        "caches/thumbnails/bcb972362ee1e46204cc7a2aba34d4aba985d1a0566462649f050d73bee15e71_medium.jpg": {
+          "bytes": 35729,
+          "sha256": "dfc882d277148a1c9b34c0d51c0bb31730c3095f378e7934990654414804151b"
+        },
+        "caches/thumbnails/1a93e94aa6fc9d79564bed522ab07911157abc3d2dc64d6f1b42e44328bc5cca_medium.jpg": {
+          "bytes": 36018,
+          "sha256": "6ab1d2ae77be78dfb13c209c4c035f5b5f932cf41d0c5ff5ddd6d12a587ef729"
+        },
+        "caches/thumbnails/bcb972362ee1e46204cc7a2aba34d4aba985d1a0566462649f050d73bee15e71_small.jpg": {
+          "bytes": 21342,
+          "sha256": "30157c224ecca06f7bed3bd5b8870338280bf565939484372358326ace29f560"
+        },
+        "caches/thumbnails/1a93e94aa6fc9d79564bed522ab07911157abc3d2dc64d6f1b42e44328bc5cca_small.jpg": {
+          "bytes": 21888,
+          "sha256": "cb4b508bf554c23c8ea85d46f221f4d48bb30a84aad464cef599972155ce3809"
+        },
+        "caches/thumbnails/98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_medium.jpg": {
+          "bytes": 28317,
+          "sha256": "5330e818e53869a084235197e66032606378655b542cb3415edef20e4b7f1c60"
+        }
+      }
+    },
+    {
+      "at": "2026-12-06T14:09:38.462699+00:00",
+      "stage": "custom-to-default-copy-accepted-before-invoke",
+      "accepted": {
+        "accepted": true,
+        "commandId": "36",
+        "boot": "08c8803d-d27f-452f-acf4-5869f5bf3511"
+      }
+    },
+    {
+      "at": "2026-12-06T14:09:40.365995+00:00",
+      "stage": "attached-native-process",
+      "pid": 59863,
+      "boot": "5424f8f9-4734-4c88-bfb6-d2a34bd02ffb"
+    },
+    {
+      "at": "2026-12-06T14:09:40.370573+00:00",
+      "stage": "custom-to-default-copy-restarted-and-hash-verified",
+      "info": {
+        "currentPath": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+        "custom": false,
+        "bytes": 379373,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data"
+          ],
+          "customMarkers": {
+            "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data": "5eddf0da-1517-4994-a57d-48728d3e8106"
+          },
+          "bytes": 897675,
+          "ask": true
+        },
+        "busy": false
+      },
+      "targetManifest": {
+        "clerk-store": {
+          "bytes": 11076,
+          "sha256": "3c38f077f45b1d4293a7e3426d81280141b163088c024ef63c91ab99b682ae01"
+        },
+        "data-location.json": {
+          "bytes": 500,
+          "sha256": "44f090fdbdcb2ae98e162a322973393cdf49c71637bd89ad53f0580f3d2a4ffa"
+        },
+        ".task75-synthetic-owner.json": {
+          "bytes": 254,
+          "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+        },
+        "settings.json": {
+          "bytes": 11240,
+          "sha256": "8b309b29e75d8b6b1038f15e5a46b2217cd81d280fca7325b79d5d0d38c87088"
+        },
+        "viewer_window_state.json": {
+          "bytes": 81,
+          "sha256": "b64c1021865c7baff39e86ad8595ab2917ba355f16bc9c0e405cff3e0caf3a7a"
+        },
+        "task75-data-sentinel.json": {
+          "bytes": 328,
+          "sha256": "e7de4528af805a7e668f896ba04b09321e9c0eab05d03a426654ea17b3673774"
+        },
+        "task75-sentinels/settings-sentinel.json": {
+          "bytes": 241,
+          "sha256": "58b0fcf64b60b50a5683a33c8c56c4c25bae5354ed0470ce4f96b369ecfe7f36"
+        },
+        "task75-sentinels/asset [copy].png": {
+          "bytes": 355558,
+          "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+        },
+        "models/task75-owned.synthetic-fixture": {
+          "bytes": 31,
+          "sha256": "c64d20b1d144d45b8127d7869e670ca661e83eed185b21f9ec306e49ab5ec58e"
+        },
+        "presets/task75-owned.synthetic-fixture": {
+          "bytes": 35,
+          "sha256": "4778a7cfdf1f3250d85f70cd091f62763e62f1288bcce14e8d0e828c2b431ad1"
+        },
+        "luts/task75-owned.synthetic-fixture": {
+          "bytes": 29,
+          "sha256": "a22df945239c922aa6f08b5a1dbf6d9bcf4ae971d521a8aacfcc000db30fa9c2"
+        }
+      }
+    },
+    {
+      "at": "2026-12-06T14:09:42.235638+00:00",
+      "stage": "restored-default-library-preview",
+      "snapshot": {
+        "boot": "5424f8f9-4734-4c88-bfb6-d2a34bd02ffb",
+        "url": "tauri://localhost",
+        "title": "RapidRAW",
+        "inputProvenance": "untrusted synthetic DOM input; not native UI/picker proof",
+        "bodyText": "RapidRAW TBT\n\nCurves\nNo image selected.\nPresets\nNo image selected.\nLibrary\n\n/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/library [generated]\n\n\n\ngenerated-00.png\n\n\n\n\n\n\ngenerated-01.png\n\n\n\n\n\n\ngenerated-02.png\n\n\n\n\n\nAdjustments\nNo image selected.\nData has been moved\n\nThe app has restarted and is now using:\n\n/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75\n\nDelete 876.6 KB of data from the old location?\n\n/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data\nKeep\nDelete",
+        "thumbnails": 3,
+        "visibleThumbnails": 3,
+        "buttons": [
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "Keep",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "Delete",
+            "title": "",
+            "disabled": false
+          }
+        ],
+        "images": [
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2FLibrary%2FCaches%2Fio.github.tursom.RapidRAW.storage-test75%2Fthumbnails%2F98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_small.jpg",
+            "alt": "generated-00.png",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": true,
+            "rect": {
+              "width": 324,
+              "height": 329
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2FLibrary%2FCaches%2Fio.github.tursom.RapidRAW.storage-test75%2Fthumbnails%2Fbcb972362ee1e46204cc7a2aba34d4aba985d1a0566462649f050d73bee15e71_small.jpg",
+            "alt": "generated-01.png",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": true,
+            "rect": {
+              "width": 324,
+              "height": 329
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2FLibrary%2FCaches%2Fio.github.tursom.RapidRAW.storage-test75%2Fthumbnails%2F1a93e94aa6fc9d79564bed522ab07911157abc3d2dc64d6f1b42e44328bc5cca_small.jpg",
+            "alt": "generated-02.png",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": true,
+            "rect": {
+              "width": 329,
+              "height": 329
+            }
+          }
+        ],
+        "canvases": []
+      },
+      "assetProtocol": {
+        "path": "/Users/tursom/Library/Caches/io.github.tursom.RapidRAW.storage-test75/thumbnails/task75 [copied asset].png",
+        "src": "asset://localhost/%2FUsers%2Ftursom%2FLibrary%2FCaches%2Fio.github.tursom.RapidRAW.storage-test75%2Fthumbnails%2Ftask75%20%5Bcopied%20asset%5D.png",
+        "naturalWidth": 640,
+        "naturalHeight": 480,
+        "instrumentation": "explicit generated image via unchanged native asset protocol",
+        "copiedFromMigratedSentinel": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75/task75-sentinels/asset [copy].png"
+      }
+    },
+    {
+      "at": "2026-12-06T14:09:43.697614+00:00",
+      "stage": "restored-default-optional-editor-filmstrip-viewer",
+      "snapshot": {
+        "boot": "5424f8f9-4734-4c88-bfb6-d2a34bd02ffb",
+        "url": "tauri://localhost",
+        "title": "RapidRAW",
+        "inputProvenance": "untrusted synthetic DOM input; not native UI/picker proof",
+        "bodyText": "RapidRAW TBT\n\nCurves\n\nL\n\nR\n\nG\n\nB\n\nPresets\n\nNo presets saved yet. Create your own, import from a file, or explore community presets.\n\nGet Community Presets\ngenerated-00.png\n- 640 × 480\n\n\n\n\nZoom\n160%\nAdjustments\nBasic\nTone Mapper\nReset\nBasic\nAgX\nExposure\nReset\n0\nContrast\nReset\n0\nHighlights\nReset\n0\nShadows\nReset\n0\nWhites\nReset\n0\nBlacks\nReset\n0\nBrightness\nReset\n0\nColor\nMidtonesReset\nH:\n0°\nS:\n0\nShadowsReset\nH:\n0°\nS:\n0\nHighlightsReset\nH:\n0°\nS:\n0\nDetails\nEffects\n\n\nData has been moved\n\nThe app has restarted and is now using:\n\n/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75\n\nDelete 876.6 KB of data from the old location?\n\n/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data\nKeep\nDelete",
+        "thumbnails": 0,
+        "visibleThumbnails": 0,
+        "buttons": [
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "L",
+            "title": "Luma Channel",
+            "disabled": false
+          },
+          {
+            "text": "R",
+            "title": "Red Channel",
+            "disabled": false
+          },
+          {
+            "text": "G",
+            "title": "Green Channel",
+            "disabled": false
+          },
+          {
+            "text": "B",
+            "title": "Blue Channel",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "Get Community Presets",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": true
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          },
+          {
+            "text": "",
+            "title": "",
+            "disabled": false
+          }
+        ],
+        "images": [
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2FLibrary%2FCaches%2Fio.github.tursom.RapidRAW.storage-test75%2Fthumbnails%2F98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_medium.jpg",
+            "alt": "Crop preview",
+            "complete": true,
+            "naturalWidth": 640,
+            "naturalHeight": 480,
+            "visible": true,
+            "inThumbnail": false,
+            "rect": {
+              "width": 512,
+              "height": 384
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2FLibrary%2FCaches%2Fio.github.tursom.RapidRAW.storage-test75%2Fthumbnails%2F98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_small.jpg",
+            "alt": "",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": false,
+            "rect": {
+              "width": 176,
+              "height": 132
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2FLibrary%2FCaches%2Fio.github.tursom.RapidRAW.storage-test75%2Fthumbnails%2F98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_small.jpg",
+            "alt": "generated-00.png",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": false,
+            "rect": {
+              "width": 160,
+              "height": 120
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2FLibrary%2FCaches%2Fio.github.tursom.RapidRAW.storage-test75%2Fthumbnails%2Fbcb972362ee1e46204cc7a2aba34d4aba985d1a0566462649f050d73bee15e71_small.jpg",
+            "alt": "",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": false,
+            "rect": {
+              "width": 176,
+              "height": 132
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2FLibrary%2FCaches%2Fio.github.tursom.RapidRAW.storage-test75%2Fthumbnails%2Fbcb972362ee1e46204cc7a2aba34d4aba985d1a0566462649f050d73bee15e71_small.jpg",
+            "alt": "generated-01.png",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": false,
+            "rect": {
+              "width": 160,
+              "height": 120
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2FLibrary%2FCaches%2Fio.github.tursom.RapidRAW.storage-test75%2Fthumbnails%2F1a93e94aa6fc9d79564bed522ab07911157abc3d2dc64d6f1b42e44328bc5cca_small.jpg",
+            "alt": "",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": false,
+            "rect": {
+              "width": 176,
+              "height": 132
+            }
+          },
+          {
+            "src": "asset://localhost/%2FUsers%2Ftursom%2FLibrary%2FCaches%2Fio.github.tursom.RapidRAW.storage-test75%2Fthumbnails%2F1a93e94aa6fc9d79564bed522ab07911157abc3d2dc64d6f1b42e44328bc5cca_small.jpg",
+            "alt": "generated-02.png",
+            "complete": true,
+            "naturalWidth": 480,
+            "naturalHeight": 360,
+            "visible": true,
+            "inThumbnail": false,
+            "rect": {
+              "width": 160,
+              "height": 120
+            }
+          }
+        ],
+        "canvases": []
+      },
+      "viewer": {
+        "native": true,
+        "background": [
+          0.13725491,
+          0.13725491,
+          0.13725491,
+          1
+        ],
+        "image": null
+      },
+      "syntheticInput": true,
+      "trustedInput": false
+    },
+    {
+      "at": "2026-12-06T14:09:46.048118+00:00",
+      "stage": "keep-old-custom-consent",
+      "delete": false,
+      "exactPaths": [
+        "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data"
+      ],
+      "oldManifests": {
+        "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data": {
+          "clerk-store": {
+            "bytes": 11076,
+            "sha256": "3c38f077f45b1d4293a7e3426d81280141b163088c024ef63c91ab99b682ae01"
+          },
+          ".task75-synthetic-owner.json": {
+            "bytes": 254,
+            "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+          },
+          "settings.json": {
+            "bytes": 11240,
+            "sha256": "8b309b29e75d8b6b1038f15e5a46b2217cd81d280fca7325b79d5d0d38c87088"
+          },
+          "viewer_window_state.json": {
+            "bytes": 81,
+            "sha256": "b64c1021865c7baff39e86ad8595ab2917ba355f16bc9c0e405cff3e0caf3a7a"
+          },
+          "task75-data-sentinel.json": {
+            "bytes": 328,
+            "sha256": "e7de4528af805a7e668f896ba04b09321e9c0eab05d03a426654ea17b3673774"
+          },
+          ".rapidraw-data": {
+            "bytes": 83,
+            "sha256": "137bc57f2103ac4e46380065655a8a4f8c929887dcb0f9b10e65f2970f4878f0"
+          },
+          ".rapidraw-incoming": {
+            "bytes": 338,
+            "sha256": "93645aa04ed016fb6035430ff49f85dd5d3b40e1ab46ec0fec38eb20306cc866"
+          },
+          "task75-sentinels/settings-sentinel.json": {
+            "bytes": 241,
+            "sha256": "58b0fcf64b60b50a5683a33c8c56c4c25bae5354ed0470ce4f96b369ecfe7f36"
+          },
+          "task75-sentinels/asset [copy].png": {
+            "bytes": 355558,
+            "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+          },
+          "models/task75-owned.synthetic-fixture": {
+            "bytes": 31,
+            "sha256": "c64d20b1d144d45b8127d7869e670ca661e83eed185b21f9ec306e49ab5ec58e"
+          },
+          "logs/app.log": {
+            "bytes": 883,
+            "sha256": "2aa6b1c820420947b85716c8d2ae3d6e7c149f5fb7460871ab701be64f333e31"
+          },
+          "presets/task75-owned.synthetic-fixture": {
+            "bytes": 35,
+            "sha256": "4778a7cfdf1f3250d85f70cd091f62763e62f1288bcce14e8d0e828c2b431ad1"
+          },
+          "luts/task75-owned.synthetic-fixture": {
+            "bytes": 29,
+            "sha256": "a22df945239c922aa6f08b5a1dbf6d9bcf4ae971d521a8aacfcc000db30fa9c2"
+          },
+          "caches/.cookies": {
+            "bytes": 454,
+            "sha256": "f1ff077fefc620b89a6651363b26cb64dd5bfd4b85d76ab3929b5d40c7aef899"
+          },
+          "caches/thumbnails/98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_small.jpg": {
+            "bytes": 18192,
+            "sha256": "d301b9174e8e1f6b706ac212572942609f2f3d417b62c33808bdd03192b5e77d"
+          },
+          "caches/thumbnails/task75 [copied asset].png": {
+            "bytes": 355558,
+            "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+          },
+          "caches/thumbnails/bcb972362ee1e46204cc7a2aba34d4aba985d1a0566462649f050d73bee15e71_medium.jpg": {
+            "bytes": 35729,
+            "sha256": "dfc882d277148a1c9b34c0d51c0bb31730c3095f378e7934990654414804151b"
+          },
+          "caches/thumbnails/1a93e94aa6fc9d79564bed522ab07911157abc3d2dc64d6f1b42e44328bc5cca_medium.jpg": {
+            "bytes": 36018,
+            "sha256": "6ab1d2ae77be78dfb13c209c4c035f5b5f932cf41d0c5ff5ddd6d12a587ef729"
+          },
+          "caches/thumbnails/bcb972362ee1e46204cc7a2aba34d4aba985d1a0566462649f050d73bee15e71_small.jpg": {
+            "bytes": 21342,
+            "sha256": "30157c224ecca06f7bed3bd5b8870338280bf565939484372358326ace29f560"
+          },
+          "caches/thumbnails/1a93e94aa6fc9d79564bed522ab07911157abc3d2dc64d6f1b42e44328bc5cca_small.jpg": {
+            "bytes": 21888,
+            "sha256": "cb4b508bf554c23c8ea85d46f221f4d48bb30a84aad464cef599972155ce3809"
+          },
+          "caches/thumbnails/98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_medium.jpg": {
+            "bytes": 28317,
+            "sha256": "5330e818e53869a084235197e66032606378655b542cb3415edef20e4b7f1c60"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-06T14:09:46.293552+00:00",
+      "stage": "keep-old-custom-verified",
+      "before": {
+        "currentPath": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+        "custom": false,
+        "bytes": 379373,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data"
+          ],
+          "customMarkers": {
+            "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data": "5eddf0da-1517-4994-a57d-48728d3e8106"
+          },
+          "bytes": 897675,
+          "ask": true
+        },
+        "busy": false
+      },
+      "after": {
+        "currentPath": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+        "custom": false,
+        "bytes": 379374,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data"
+          ],
+          "customMarkers": {
+            "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data": "5eddf0da-1517-4994-a57d-48728d3e8106"
+          },
+          "bytes": 897675,
+          "ask": false
+        },
+        "busy": false
+      }
+    },
+    {
+      "at": "2026-12-06T14:09:46.645055+00:00",
+      "stage": "delete-old-custom-consent",
+      "delete": true,
+      "exactPaths": [
+        "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data"
+      ],
+      "oldManifests": {
+        "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data": {
+          "clerk-store": {
+            "bytes": 11076,
+            "sha256": "3c38f077f45b1d4293a7e3426d81280141b163088c024ef63c91ab99b682ae01"
+          },
+          ".task75-synthetic-owner.json": {
+            "bytes": 254,
+            "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+          },
+          "settings.json": {
+            "bytes": 11240,
+            "sha256": "8b309b29e75d8b6b1038f15e5a46b2217cd81d280fca7325b79d5d0d38c87088"
+          },
+          "viewer_window_state.json": {
+            "bytes": 81,
+            "sha256": "b64c1021865c7baff39e86ad8595ab2917ba355f16bc9c0e405cff3e0caf3a7a"
+          },
+          "task75-data-sentinel.json": {
+            "bytes": 328,
+            "sha256": "e7de4528af805a7e668f896ba04b09321e9c0eab05d03a426654ea17b3673774"
+          },
+          ".rapidraw-data": {
+            "bytes": 83,
+            "sha256": "137bc57f2103ac4e46380065655a8a4f8c929887dcb0f9b10e65f2970f4878f0"
+          },
+          ".rapidraw-incoming": {
+            "bytes": 338,
+            "sha256": "93645aa04ed016fb6035430ff49f85dd5d3b40e1ab46ec0fec38eb20306cc866"
+          },
+          "task75-sentinels/settings-sentinel.json": {
+            "bytes": 241,
+            "sha256": "58b0fcf64b60b50a5683a33c8c56c4c25bae5354ed0470ce4f96b369ecfe7f36"
+          },
+          "task75-sentinels/asset [copy].png": {
+            "bytes": 355558,
+            "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+          },
+          "models/task75-owned.synthetic-fixture": {
+            "bytes": 31,
+            "sha256": "c64d20b1d144d45b8127d7869e670ca661e83eed185b21f9ec306e49ab5ec58e"
+          },
+          "logs/app.log": {
+            "bytes": 883,
+            "sha256": "2aa6b1c820420947b85716c8d2ae3d6e7c149f5fb7460871ab701be64f333e31"
+          },
+          "presets/task75-owned.synthetic-fixture": {
+            "bytes": 35,
+            "sha256": "4778a7cfdf1f3250d85f70cd091f62763e62f1288bcce14e8d0e828c2b431ad1"
+          },
+          "luts/task75-owned.synthetic-fixture": {
+            "bytes": 29,
+            "sha256": "a22df945239c922aa6f08b5a1dbf6d9bcf4ae971d521a8aacfcc000db30fa9c2"
+          },
+          "caches/.cookies": {
+            "bytes": 454,
+            "sha256": "f1ff077fefc620b89a6651363b26cb64dd5bfd4b85d76ab3929b5d40c7aef899"
+          },
+          "caches/thumbnails/98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_small.jpg": {
+            "bytes": 18192,
+            "sha256": "d301b9174e8e1f6b706ac212572942609f2f3d417b62c33808bdd03192b5e77d"
+          },
+          "caches/thumbnails/task75 [copied asset].png": {
+            "bytes": 355558,
+            "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+          },
+          "caches/thumbnails/bcb972362ee1e46204cc7a2aba34d4aba985d1a0566462649f050d73bee15e71_medium.jpg": {
+            "bytes": 35729,
+            "sha256": "dfc882d277148a1c9b34c0d51c0bb31730c3095f378e7934990654414804151b"
+          },
+          "caches/thumbnails/1a93e94aa6fc9d79564bed522ab07911157abc3d2dc64d6f1b42e44328bc5cca_medium.jpg": {
+            "bytes": 36018,
+            "sha256": "6ab1d2ae77be78dfb13c209c4c035f5b5f932cf41d0c5ff5ddd6d12a587ef729"
+          },
+          "caches/thumbnails/bcb972362ee1e46204cc7a2aba34d4aba985d1a0566462649f050d73bee15e71_small.jpg": {
+            "bytes": 21342,
+            "sha256": "30157c224ecca06f7bed3bd5b8870338280bf565939484372358326ace29f560"
+          },
+          "caches/thumbnails/1a93e94aa6fc9d79564bed522ab07911157abc3d2dc64d6f1b42e44328bc5cca_small.jpg": {
+            "bytes": 21888,
+            "sha256": "cb4b508bf554c23c8ea85d46f221f4d48bb30a84aad464cef599972155ce3809"
+          },
+          "caches/thumbnails/98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_medium.jpg": {
+            "bytes": 28317,
+            "sha256": "5330e818e53869a084235197e66032606378655b542cb3415edef20e4b7f1c60"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-06T14:09:46.895491+00:00",
+      "stage": "delete-old-custom-verified",
+      "before": {
+        "currentPath": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+        "custom": false,
+        "bytes": 379374,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data"
+          ],
+          "customMarkers": {
+            "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data": "5eddf0da-1517-4994-a57d-48728d3e8106"
+          },
+          "bytes": 897675,
+          "ask": false
+        },
+        "busy": false
+      },
+      "after": {
+        "currentPath": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+        "custom": false,
+        "bytes": 379009,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": null,
+        "busy": false
+      }
+    },
+    {
+      "at": "2026-12-06T14:09:47.281535+00:00",
+      "stage": "normal-exit",
+      "pid": 59863,
+      "method": "plugin:process|exit"
+    }
+  ],
+  "attachments": [
+    {
+      "pid": 59617,
+      "previousPid": null,
+      "boot": "2e26e4f5-d99a-4aa5-b294-eab4c45a118d",
+      "previousBoot": null,
+      "psExactExecutable": "/Users/tursom/rapidraw-storage-75.hD0dVQ/RapidRAW Storage Feature Test.app/Contents/MacOS/RapidRAW",
+      "nativeIdentifier": "io.github.tursom.RapidRAW.storage-test75",
+      "frontendReady": {
+        "openWithFile": null,
+        "editSession": null
+      },
+      "info": {
+        "currentPath": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+        "custom": false,
+        "bytes": 357049,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": null,
+        "busy": false
+      }
+    },
+    {
+      "pid": 59744,
+      "previousPid": 59617,
+      "boot": "08c8803d-d27f-452f-acf4-5869f5bf3511",
+      "previousBoot": "2e26e4f5-d99a-4aa5-b294-eab4c45a118d",
+      "psExactExecutable": "/Users/tursom/rapidraw-storage-75.hD0dVQ/RapidRAW Storage Feature Test.app/Contents/MacOS/RapidRAW",
+      "nativeIdentifier": "io.github.tursom.RapidRAW.storage-test75",
+      "frontendReady": {
+        "openWithFile": null,
+        "editSession": null
+      },
+      "info": {
+        "currentPath": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data",
+        "custom": true,
+        "bytes": 379633,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+            "/Users/tursom/Library/Caches/io.github.tursom.RapidRAW.storage-test75",
+            "/Users/tursom/Library/Logs/io.github.tursom.RapidRAW.storage-test75"
+          ],
+          "bytes": 1809031,
+          "ask": true
+        },
+        "busy": false
+      }
+    },
+    {
+      "pid": 59863,
+      "previousPid": 59744,
+      "boot": "5424f8f9-4734-4c88-bfb6-d2a34bd02ffb",
+      "previousBoot": "08c8803d-d27f-452f-acf4-5869f5bf3511",
+      "psExactExecutable": "/Users/tursom/rapidraw-storage-75.hD0dVQ/RapidRAW Storage Feature Test.app/Contents/MacOS/RapidRAW",
+      "nativeIdentifier": "io.github.tursom.RapidRAW.storage-test75",
+      "frontendReady": {
+        "openWithFile": null,
+        "editSession": null
+      },
+      "info": {
+        "currentPath": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+        "custom": false,
+        "bytes": 379373,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data"
+          ],
+          "customMarkers": {
+            "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data": "5eddf0da-1517-4994-a57d-48728d3e8106"
+          },
+          "bytes": 897675,
+          "ask": true
+        },
+        "busy": false
+      }
+    }
+  ],
+  "instrumentation": "test-only injected JS + loopback HTTP; unchanged production Rust commands",
+  "notNativeUIPickerProof": true,
+  "syntheticDOMInputTrusted": false,
+  "optional": {
+    "cancellation": "not exercised",
+    "existingMarkedTarget": "not exercised",
+    "headlessMissingRoot": "separate parent test"
+  },
+  "binary": "/Users/tursom/rapidraw-storage-75.hD0dVQ/RapidRAW Storage Feature Test.app/Contents/MacOS/RapidRAW",
+  "binarySha256": "29f78a7ba29235aaffa3494ac81c89ea5ef6975f15897c1786f958cd9d7145ad",
+  "bundleIdentifier": "io.github.tursom.RapidRAW.storage-test75",
+  "defaultRoots": [
+    "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+    "/Users/tursom/Library/Caches/io.github.tursom.RapidRAW.storage-test75",
+    "/Users/tursom/Library/Logs/io.github.tursom.RapidRAW.storage-test75"
+  ],
+  "probeSettings": {
+    "path": "/Users/tursom/rapidraw-storage-75.hD0dVQ/ascii-probe-02/data/settings.json",
+    "sha256": "0a35cd6b91ca87f15166e4b275732b21318828a7974068b408241caf777bd091"
+  },
+  "ats": {
+    "NSAllowsArbitraryLoadsInWebContent": true,
+    "NSAllowsLocalNetworking": true
+  },
+  "port": 9875,
+  "finishedAt": "2026-12-06T14:09:47.309165+00:00"
+}

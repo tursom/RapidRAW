@@ -1,0 +1,54 @@
+{
+  "capturedAt": 1796565267.5412638,
+  "method": "metadata only, no file contents/individual names exported",
+  "roots": [
+    {
+      "path": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW",
+      "exists": false,
+      "rootMetadata": null,
+      "entries": 0,
+      "metadataDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "errors": 0
+    },
+    {
+      "path": "/Users/tursom/Library/Caches/io.github.tursom.RapidRAW",
+      "exists": false,
+      "rootMetadata": null,
+      "entries": 0,
+      "metadataDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "errors": 0
+    },
+    {
+      "path": "/Users/tursom/Library/Logs/io.github.tursom.RapidRAW",
+      "exists": false,
+      "rootMetadata": null,
+      "entries": 0,
+      "metadataDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "errors": 0
+    },
+    {
+      "path": "/Users/tursom/Library/WebKit/io.github.tursom.RapidRAW",
+      "exists": false,
+      "rootMetadata": null,
+      "entries": 0,
+      "metadataDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "errors": 0
+    },
+    {
+      "path": "/Users/tursom/Library/HTTPStorages/io.github.tursom.RapidRAW",
+      "exists": false,
+      "rootMetadata": null,
+      "entries": 0,
+      "metadataDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "errors": 0
+    },
+    {
+      "path": "/Users/tursom/Library/Preferences/io.github.tursom.RapidRAW.plist",
+      "exists": false,
+      "rootMetadata": null,
+      "entries": 0,
+      "metadataDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "errors": 0
+    }
+  ]
+}

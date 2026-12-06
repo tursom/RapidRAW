@@ -1,0 +1,25 @@
+{
+  "data": {
+    ".task75-synthetic-owner.json": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2",
+    "task75-data-sentinel.json": "e7de4528af805a7e668f896ba04b09321e9c0eab05d03a426654ea17b3673774",
+    "task75-sentinels/settings-sentinel.json": "58b0fcf64b60b50a5683a33c8c56c4c25bae5354ed0470ce4f96b369ecfe7f36",
+    "presets/task75-owned.synthetic-fixture": "4778a7cfdf1f3250d85f70cd091f62763e62f1288bcce14e8d0e828c2b431ad1",
+    "luts/task75-owned.synthetic-fixture": "a22df945239c922aa6f08b5a1dbf6d9bcf4ae971d521a8aacfcc000db30fa9c2",
+    "models/task75-owned.synthetic-fixture": "c64d20b1d144d45b8127d7869e670ca661e83eed185b21f9ec306e49ab5ec58e",
+    "task75-sentinels/asset [copy].png": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+  },
+  "cache": {
+    ".task75-synthetic-owner.json": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2",
+    "task75-cache-sentinel.json": "76206b85e96d30d4627e723ffcffb0d80950349ff8910c5cc34da808665da389"
+  },
+  "logs": {
+    ".task75-synthetic-owner.json": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2",
+    "task75-logs-sentinel.json": "f2aec7943090058f77b1b854c1489a9af7036228dd25108dd449c7c7649bc627"
+  },
+  "library": {
+    ".task75-synthetic-owner.json": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2",
+    "generated-00.png": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649",
+    "generated-01.png": "117562f747bcd98277dca2c497898d092fd39c044afb369b9b4440d6e3b2c9a0",
+    "generated-02.png": "cbd002b97c925802ed490af2d21e28995c2d2f9984bef12d763373fa52686506"
+  }
+}

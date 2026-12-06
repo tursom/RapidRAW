@@ -1,0 +1,98 @@
+   Compiling libc v0.2.189
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.24
+   Compiling serde_core v1.0.229
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.4
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.11
+   Compiling getrandom v0.4.3
+   Compiling zmij v1.0.23
+   Compiling rustix v1.1.4
+   Compiling serde_json v1.0.151
+   Compiling cc v1.4.4
+   Compiling bitflags v2.13.1
+   Compiling serde v1.0.229
+   Compiling blake3 v1.8.7
+   Compiling constant_time_eq v0.4.2
+   Compiling same-file v1.0.6
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.18
+   Compiling once_cell v1.21.4
+   Compiling arrayvec v0.7.8
+   Compiling fastrand v2.5.0
+   Compiling walkdir v2.5.0
+   Compiling log v0.4.34
+   Compiling syn v3.0.3
+   Compiling errno v0.3.14
+   Compiling tempfile v3.27.0
+   Compiling uuid v1.25.0
+   Compiling serde_derive v1.0.229
+   Compiling rapidraw-storage-location-core-tests v0.1.0 (/Users/tursom/rapidraw-storage-75.hD0dVQ/feature-source/spike/storage-location/core-tests)
+    Finished `test` profile [unoptimized] target(s) in 4.35s
+     Running unittests lib.rs (/Users/tursom/rapidraw-storage-75.hD0dVQ/core-target/debug/deps/rapidraw_storage_location_core_tests-bb5815af57167dad)
+
+running 55 tests
+test storage_location_core::tests::cleanup_rejects_arbitrary_existing_path_before_any_deletion ... ok
+test storage_location_core::tests::cleanup_rejects_active_root_and_ancestors_and_descendants ... ok
+test storage_location_core::tests::cleanup_rejects_replaced_marker_and_overlapping_pending_entries ... ok
+test storage_location_core::tests::cancellation_before_and_during_copy_removes_only_owned_staging ... ok
+test storage_location_core::tests::existing_default_requires_confirmed_direct_use_without_merge ... ok
+test storage_location_core::tests::copied_credentials_are_not_made_group_or_world_readable ... ok
+test storage_location_core::tests::existing_target_changed_after_prepare_cannot_be_used ... ok
+test storage_location_core::tests::cancellation_during_verification_and_publication_removes_owned_incoming ... ok
+test storage_location_core::tests::insufficient_space_never_creates_incoming ... ok
+test storage_location_core::tests::checked_pointer_commit_rejects_concurrent_change_and_retains_complete_target ... ok
+test storage_location_core::tests::cleanup_defaults_preserves_fixed_pointer_and_unrelated_files ... ok
+test storage_location_core::tests::legacy_pending_cleanup_never_implies_automatic_deletion ... ok
+test storage_location_core::tests::custom_cleanup_requires_historical_pointer_and_matching_marker ... ok
+test storage_location_core::tests::cleanup_plan_becomes_invalid_after_pointer_change ... ok
+test storage_location_core::tests::inactive_path_replaced_by_link_to_active_is_readable_but_cleanup_is_refused ... ok
+test storage_location_core::tests::last_callback_corruption_is_also_detected ... ok
+test storage_location_core::tests::interrupted_owned_incoming_is_validated_discarded_and_can_retry ... ok
+test storage_location_core::tests::legacy_version_one_custom_cleanup_is_readable_but_never_adopts_a_marker ... ok
+test storage_location_core::tests::foreign_or_stale_pointer_cannot_supply_cleanup_history ... ok
+test storage_location_core::tests::marker_is_validated_and_relocated_data_can_be_reselected ... ok
+test storage_location_core::tests::link_added_after_cleanup_preflight_still_fails_without_deleting_other_roots ... ok
+test storage_location_core::tests::missing_custom_media_never_falls_back_or_recreates ... ok
+test storage_location_core::tests::linux_style_pointer_directory_is_fixed_and_cleanup_does_not_delete_it ... ok
+test storage_location_core::tests::owned_stale_with_link_never_traverses_or_deletes_external_data ... ok
+test storage_location_core::tests::interrupted_pointer_only_restore_is_blocked_and_recoverable ... ok
+test storage_location_core::tests::pointer_directory_is_never_replaced_and_invalid_update_keeps_old_pointer ... ok
+test storage_location_core::tests::ownership_change_during_cancellation_is_reported_and_never_deleted ... ok
+test storage_location_core::tests::interrupted_copy_leaves_owned_staging_and_old_pointer_intact ... ok
+test storage_location_core::tests::per_file_hash_detects_same_size_corruption_and_cleans_staging ... ok
+test storage_location_core::tests::selected_container_can_contain_install_or_default_roots_but_actual_target_cannot ... ok
+test storage_location_core::tests::inactive_missing_marker_or_empty_partial_cleanup_never_blocks_active_restart_or_keep ... ok
+test storage_location_core::tests::selection_dedicated_child_or_confirmed_marked_root ... ok
+test storage_location_core::tests::pointer_roundtrip_replacement_and_strict_schema ... ok
+test storage_location_core::tests::source_changes_before_copy_are_rejected ... ok
+test storage_location_core::tests::source_change_during_buffer_copy_fails ... ok
+test storage_location_core::tests::restore_default_without_marker_when_target_does_not_exist ... ok
+test storage_location_core::tests::strict_paths_reject_relative_network_system_install_and_overlap ... ok
+test storage_location_core::tests::stale_marker_wrong_target_or_changed_owner_cannot_delete ... ok
+test storage_location_core::tests::startup_only_cleanup_is_disabled_when_user_data_appears ... ok
+test storage_location_core::tests::pointer_only_restore_cancel_and_late_user_file_leave_pointer_unchanged ... ok
+test storage_location_core::tests::replacement_before_cleanup_planning_is_never_adopted_across_migrations ... ok
+test storage_location_core::tests::stale_pointer_temp_is_excluded_but_unknown_user_data_is_retained ... ok
+test storage_location_core::tests::pointer_only_restore_copies_data_and_keeps_old_pointer_until_commit ... ok
+test storage_process_lock::tests::exercise_global_lock ... ok
+test storage_process_lock::tests::hold_shared_for_parent ... ok
+test storage_process_lock::tests::independent_handle_reader_blocks_exclusive_until_released ... ok
+test storage_location_core::tests::unmarked_existing_directory_and_file_are_never_overwritten ... ok
+test storage_location_core::tests::unavailable_fixed_config_commit_retains_old_pointer_and_complete_target_for_retry ... ok
+test storage_location_core::tests::unrelated_incoming_is_neither_overwritten_nor_deleted ... ok
+test storage_location_core::tests::symlink_ancestor_source_pointer_marker_incoming_and_cleanup_are_refused ... ok
+test storage_location_core::tests::source_change_in_already_copied_file_or_membership_fails ... ok
+test storage_location_core::tests::restore_receipt_after_completed_publication_requires_full_manifest_validation ... ok
+test storage_location_core::tests::unavailable_inactive_drive_does_not_block_active_restart_or_later_migration ... ok
+test storage_location_core::tests::successful_copy_preserves_source_excludes_metadata_and_disposable_data ... ok
+test storage_location_core::tests::target_appearing_during_copy_is_never_overwritten_even_empty_directory ... ok
+
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s
+
+   Doc-tests rapidraw_storage_location_core_tests
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

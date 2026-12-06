@@ -1,0 +1,7 @@
+{
+  "sourceCommit": "e162d6bb",
+  "testIdentifier": "io.github.tursom.RapidRAW.storage-test75",
+  "executableSha256": "9d8753d6954e843f685a1d0b2f54482a21ab7a8ddc7f68f56d03c69c53e43954",
+  "frontend": "unmodified production dist",
+  "compiler": "rustc 1.99.0 (b940084d7 2026-09-28) (Homebrew)"
+}

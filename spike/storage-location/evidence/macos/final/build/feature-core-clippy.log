@@ -1,0 +1,24 @@
+    Checking cfg-if v1.0.4
+    Checking libc v0.2.189
+    Checking serde_core v1.0.229
+    Checking bitflags v2.13.1
+    Checking zmij v1.0.23
+    Checking same-file v1.0.6
+    Checking memchr v2.8.3
+    Checking itoa v1.0.18
+    Checking constant_time_eq v0.4.2
+    Checking once_cell v1.21.4
+    Checking arrayvec v0.7.8
+    Checking fastrand v2.5.0
+    Checking walkdir v2.5.0
+    Checking log v0.4.34
+    Checking blake3 v1.8.7
+    Checking errno v0.3.14
+    Checking getrandom v0.4.3
+    Checking rustix v1.1.4
+    Checking tempfile v3.27.0
+    Checking uuid v1.25.0
+    Checking serde v1.0.229
+    Checking serde_json v1.0.151
+    Checking rapidraw-storage-location-core-tests v0.1.0 (/Users/tursom/rapidraw-storage-75.hD0dVQ/feature-source/spike/storage-location/core-tests)
+    Finished `dev` profile [unoptimized] target(s) in 1.72s

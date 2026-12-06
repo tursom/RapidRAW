@@ -1,0 +1,12 @@
+{
+  "command": [
+    "/opt/homebrew/bin/cargo",
+    "test",
+    "--manifest-path",
+    "/Users/tursom/rapidraw-storage-75.hD0dVQ/feature-source/spike/storage-location/core-tests/Cargo.toml",
+    "--offline"
+  ],
+  "exitCode": 0,
+  "startedAt": 1796563596.1470778,
+  "finishedAt": 1796563601.966036
+}

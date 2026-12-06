@@ -1,0 +1,17 @@
+{
+  "lines": [
+    "2026-12-06 22:09:11 [INFO] Using GPU adapter: Apple M5 (Metal, IntegratedGpu, driver:  )",
+    "2026-12-06 22:09:11 [INFO] WGPU display surface: Bgra8Unorm, Fifo",
+    "2026-12-06 22:09:15 [INFO] [apply_adjustments] 640x480 native WGPU display updated in 132.629167ms (7.54 FPS)",
+    "2026-12-06 22:09:15 [INFO] WGPU display surface: Bgra8Unorm, Fifo",
+    "2026-12-06 22:09:24 [INFO] Using GPU adapter: Apple M5 (Metal, IntegratedGpu, driver:  )",
+    "2026-12-06 22:09:24 [INFO] WGPU display surface: Bgra8Unorm, Fifo",
+    "2026-12-06 22:09:28 [INFO] WGPU display surface: Bgra8Unorm, Fifo",
+    "2026-12-06 22:09:30 [INFO] [apply_adjustments] 640x480 native WGPU display updated in 2.768329292s (0.36 FPS)",
+    "2026-12-06 22:09:39 [INFO] Using GPU adapter: Apple M5 (Metal, IntegratedGpu, driver:  )",
+    "2026-12-06 22:09:39 [INFO] WGPU display surface: Bgra8Unorm, Fifo",
+    "2026-12-06 22:09:43 [INFO] WGPU display surface: Bgra8Unorm, Fifo",
+    "2026-12-06 22:09:45 [INFO] [apply_adjustments] 640x480 native WGPU display updated in 2.744266125s (0.36 FPS)"
+  ],
+  "limit": "optional native log corroboration; not pixel/screenshot proof"
+}

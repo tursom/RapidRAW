@@ -1,0 +1,1128 @@
+{
+  "status": "passed",
+  "startedAt": "2026-12-06T14:38:26.000401+00:00",
+  "steps": [
+    {
+      "at": "2026-12-06T14:38:26.156135+00:00",
+      "stage": "reuse-verified-primary-no-seeding",
+      "manifestA": {
+        "clerk-store": {
+          "bytes": 11076,
+          "sha256": "0b32f45e37c4b14f89c56ad70f1dda7919cc02bea2edf77d2e384853e8d4baac"
+        },
+        ".task75-synthetic-owner.json": {
+          "bytes": 254,
+          "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+        },
+        "settings.json": {
+          "bytes": 11240,
+          "sha256": "8b309b29e75d8b6b1038f15e5a46b2217cd81d280fca7325b79d5d0d38c87088"
+        },
+        "viewer_window_state.json": {
+          "bytes": 81,
+          "sha256": "b64c1021865c7baff39e86ad8595ab2917ba355f16bc9c0e405cff3e0caf3a7a"
+        },
+        "task75-data-sentinel.json": {
+          "bytes": 328,
+          "sha256": "e7de4528af805a7e668f896ba04b09321e9c0eab05d03a426654ea17b3673774"
+        },
+        "task75-sentinels/settings-sentinel.json": {
+          "bytes": 241,
+          "sha256": "58b0fcf64b60b50a5683a33c8c56c4c25bae5354ed0470ce4f96b369ecfe7f36"
+        },
+        "task75-sentinels/asset [copy].png": {
+          "bytes": 355558,
+          "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+        },
+        "models/task75-owned.synthetic-fixture": {
+          "bytes": 31,
+          "sha256": "c64d20b1d144d45b8127d7869e670ca661e83eed185b21f9ec306e49ab5ec58e"
+        },
+        "presets/task75-owned.synthetic-fixture": {
+          "bytes": 35,
+          "sha256": "4778a7cfdf1f3250d85f70cd091f62763e62f1288bcce14e8d0e828c2b431ad1"
+        },
+        "luts/task75-owned.synthetic-fixture": {
+          "bytes": 29,
+          "sha256": "a22df945239c922aa6f08b5a1dbf6d9bcf4ae971d521a8aacfcc000db30fa9c2"
+        }
+      }
+    },
+    {
+      "at": "2026-12-06T14:38:29.460308+00:00",
+      "stage": "attached-native-process",
+      "pid": 70119,
+      "boot": "b4a4372f-c818-4954-b1ec-4f218b0fa771"
+    },
+    {
+      "at": "2026-12-06T14:38:29.474865+00:00",
+      "stage": "created-independent-owned-B",
+      "marker": {
+        "application": "RapidRAW",
+        "version": 1,
+        "id": "8bce9258-ff1b-4c33-80f8-814235c278b4"
+      },
+      "manifestB": {
+        ".task75-synthetic-owner.json": {
+          "bytes": 254,
+          "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+        },
+        "settings.json": {
+          "bytes": 381,
+          "sha256": "3d8a42a055250a3c6f10afeafd5a46605d429efb45b0c0f6c71e45bb929c748b"
+        },
+        "task75-B-only.synthetic-fixture": {
+          "bytes": 44,
+          "sha256": "d4e7e63502b5fdac5750c2374a0d7ad69a004340dbffe33ccf69915e7c2d7425"
+        },
+        ".rapidraw-data": {
+          "bytes": 96,
+          "sha256": "52cf1cda2ba66e45d6722a0cb57156b370ceb8ea175dd0f40d3cd12e3f99a69a"
+        }
+      }
+    },
+    {
+      "at": "2026-12-06T14:38:39.967829+00:00",
+      "stage": "source-quiescent",
+      "root": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+      "seconds": 5
+    },
+    {
+      "at": "2026-12-06T14:38:40.373232+00:00",
+      "stage": "existing-B-prepared",
+      "plan": {
+        "id": "177c7b6b-b251-437e-bd3f-a993320e8dff",
+        "from": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+        "to": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/existing [generated]/RapidRAW Data",
+        "bytes": 0,
+        "existing": true,
+        "removable": false,
+        "firstRun": false
+      },
+      "explicitExistingPlan": true,
+      "sourceManifest": {
+        "clerk-store": {
+          "bytes": 11076,
+          "sha256": "51ba858da1133a0b32ad1e8f38ad5ce95aa42a6d7087e99c1fafd90e88550e19"
+        },
+        ".task75-synthetic-owner.json": {
+          "bytes": 254,
+          "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+        },
+        "settings.json": {
+          "bytes": 11240,
+          "sha256": "8b309b29e75d8b6b1038f15e5a46b2217cd81d280fca7325b79d5d0d38c87088"
+        },
+        "viewer_window_state.json": {
+          "bytes": 81,
+          "sha256": "b64c1021865c7baff39e86ad8595ab2917ba355f16bc9c0e405cff3e0caf3a7a"
+        },
+        "task75-data-sentinel.json": {
+          "bytes": 328,
+          "sha256": "e7de4528af805a7e668f896ba04b09321e9c0eab05d03a426654ea17b3673774"
+        },
+        "task75-sentinels/settings-sentinel.json": {
+          "bytes": 241,
+          "sha256": "58b0fcf64b60b50a5683a33c8c56c4c25bae5354ed0470ce4f96b369ecfe7f36"
+        },
+        "task75-sentinels/asset [copy].png": {
+          "bytes": 355558,
+          "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+        },
+        "models/task75-owned.synthetic-fixture": {
+          "bytes": 31,
+          "sha256": "c64d20b1d144d45b8127d7869e670ca661e83eed185b21f9ec306e49ab5ec58e"
+        },
+        "presets/task75-owned.synthetic-fixture": {
+          "bytes": 35,
+          "sha256": "4778a7cfdf1f3250d85f70cd091f62763e62f1288bcce14e8d0e828c2b431ad1"
+        },
+        "luts/task75-owned.synthetic-fixture": {
+          "bytes": 29,
+          "sha256": "a22df945239c922aa6f08b5a1dbf6d9bcf4ae971d521a8aacfcc000db30fa9c2"
+        }
+      },
+      "targetManifest": {
+        ".task75-synthetic-owner.json": {
+          "bytes": 254,
+          "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+        },
+        "settings.json": {
+          "bytes": 381,
+          "sha256": "3d8a42a055250a3c6f10afeafd5a46605d429efb45b0c0f6c71e45bb929c748b"
+        },
+        "task75-B-only.synthetic-fixture": {
+          "bytes": 44,
+          "sha256": "d4e7e63502b5fdac5750c2374a0d7ad69a004340dbffe33ccf69915e7c2d7425"
+        },
+        ".rapidraw-data": {
+          "bytes": 96,
+          "sha256": "52cf1cda2ba66e45d6722a0cb57156b370ceb8ea175dd0f40d3cd12e3f99a69a"
+        }
+      }
+    },
+    {
+      "at": "2026-12-06T14:38:40.720193+00:00",
+      "stage": "existing-switch-start-accepted",
+      "accepted": {
+        "accepted": true,
+        "commandId": "6",
+        "boot": "b4a4372f-c818-4954-b1ec-4f218b0fa771"
+      }
+    },
+    {
+      "at": "2026-12-06T14:38:42.864474+00:00",
+      "stage": "attached-native-process",
+      "pid": 70279,
+      "boot": "9bfb997f-8ffd-48b1-becb-fcfc72ebbcf6"
+    },
+    {
+      "at": "2026-12-06T14:38:42.882848+00:00",
+      "stage": "activated-B-existing",
+      "info": {
+        "currentPath": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/existing [generated]/RapidRAW Data",
+        "custom": true,
+        "bytes": 1113,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+            "/Users/tursom/Library/Caches/io.github.tursom.RapidRAW.storage-test75",
+            "/Users/tursom/Library/Logs/io.github.tursom.RapidRAW.storage-test75"
+          ],
+          "bytes": 1876657,
+          "ask": true
+        },
+        "busy": false
+      },
+      "manifestA": {
+        "clerk-store": {
+          "bytes": 11076,
+          "sha256": "51ba858da1133a0b32ad1e8f38ad5ce95aa42a6d7087e99c1fafd90e88550e19"
+        },
+        ".task75-synthetic-owner.json": {
+          "bytes": 254,
+          "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+        },
+        "settings.json": {
+          "bytes": 11240,
+          "sha256": "8b309b29e75d8b6b1038f15e5a46b2217cd81d280fca7325b79d5d0d38c87088"
+        },
+        "viewer_window_state.json": {
+          "bytes": 81,
+          "sha256": "b64c1021865c7baff39e86ad8595ab2917ba355f16bc9c0e405cff3e0caf3a7a"
+        },
+        "task75-data-sentinel.json": {
+          "bytes": 328,
+          "sha256": "e7de4528af805a7e668f896ba04b09321e9c0eab05d03a426654ea17b3673774"
+        },
+        "task75-sentinels/settings-sentinel.json": {
+          "bytes": 241,
+          "sha256": "58b0fcf64b60b50a5683a33c8c56c4c25bae5354ed0470ce4f96b369ecfe7f36"
+        },
+        "task75-sentinels/asset [copy].png": {
+          "bytes": 355558,
+          "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+        },
+        "models/task75-owned.synthetic-fixture": {
+          "bytes": 31,
+          "sha256": "c64d20b1d144d45b8127d7869e670ca661e83eed185b21f9ec306e49ab5ec58e"
+        },
+        "presets/task75-owned.synthetic-fixture": {
+          "bytes": 35,
+          "sha256": "4778a7cfdf1f3250d85f70cd091f62763e62f1288bcce14e8d0e828c2b431ad1"
+        },
+        "luts/task75-owned.synthetic-fixture": {
+          "bytes": 29,
+          "sha256": "a22df945239c922aa6f08b5a1dbf6d9bcf4ae971d521a8aacfcc000db30fa9c2"
+        }
+      },
+      "manifestB": {
+        ".task75-synthetic-owner.json": {
+          "bytes": 254,
+          "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+        },
+        "settings.json": {
+          "bytes": 381,
+          "sha256": "3d8a42a055250a3c6f10afeafd5a46605d429efb45b0c0f6c71e45bb929c748b"
+        },
+        "task75-B-only.synthetic-fixture": {
+          "bytes": 44,
+          "sha256": "d4e7e63502b5fdac5750c2374a0d7ad69a004340dbffe33ccf69915e7c2d7425"
+        },
+        ".rapidraw-data": {
+          "bytes": 96,
+          "sha256": "52cf1cda2ba66e45d6722a0cb57156b370ceb8ea175dd0f40d3cd12e3f99a69a"
+        }
+      }
+    },
+    {
+      "at": "2026-12-06T14:38:43.400348+00:00",
+      "stage": "keep-only-exact-retired-roots",
+      "paths": [
+        "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+        "/Users/tursom/Library/Caches/io.github.tursom.RapidRAW.storage-test75",
+        "/Users/tursom/Library/Logs/io.github.tursom.RapidRAW.storage-test75"
+      ],
+      "retainedManifests": {
+        "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75": {
+          "clerk-store": {
+            "bytes": 11076,
+            "sha256": "51ba858da1133a0b32ad1e8f38ad5ce95aa42a6d7087e99c1fafd90e88550e19"
+          },
+          ".task75-synthetic-owner.json": {
+            "bytes": 254,
+            "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+          },
+          "settings.json": {
+            "bytes": 11240,
+            "sha256": "8b309b29e75d8b6b1038f15e5a46b2217cd81d280fca7325b79d5d0d38c87088"
+          },
+          "viewer_window_state.json": {
+            "bytes": 81,
+            "sha256": "b64c1021865c7baff39e86ad8595ab2917ba355f16bc9c0e405cff3e0caf3a7a"
+          },
+          "task75-data-sentinel.json": {
+            "bytes": 328,
+            "sha256": "e7de4528af805a7e668f896ba04b09321e9c0eab05d03a426654ea17b3673774"
+          },
+          "task75-sentinels/settings-sentinel.json": {
+            "bytes": 241,
+            "sha256": "58b0fcf64b60b50a5683a33c8c56c4c25bae5354ed0470ce4f96b369ecfe7f36"
+          },
+          "task75-sentinels/asset [copy].png": {
+            "bytes": 355558,
+            "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+          },
+          "models/task75-owned.synthetic-fixture": {
+            "bytes": 31,
+            "sha256": "c64d20b1d144d45b8127d7869e670ca661e83eed185b21f9ec306e49ab5ec58e"
+          },
+          "presets/task75-owned.synthetic-fixture": {
+            "bytes": 35,
+            "sha256": "4778a7cfdf1f3250d85f70cd091f62763e62f1288bcce14e8d0e828c2b431ad1"
+          },
+          "luts/task75-owned.synthetic-fixture": {
+            "bytes": 29,
+            "sha256": "a22df945239c922aa6f08b5a1dbf6d9bcf4ae971d521a8aacfcc000db30fa9c2"
+          }
+        },
+        "/Users/tursom/Library/Caches/io.github.tursom.RapidRAW.storage-test75": {
+          ".cookies": {
+            "bytes": 454,
+            "sha256": "cb0d7eafcb2dd134031c472cf3907452e7fc1bf029a5541f5f4e0cc180593d53"
+          },
+          "WebKit/AlternativeServices/AlternativeService.sqlite": {
+            "bytes": 4096,
+            "sha256": "7752827a20be9384dda4d93c5a4eae3c49e773cdff43a679ab219d6309536a45"
+          },
+          "WebKit/AlternativeServices/AlternativeService.sqlite-shm": {
+            "bytes": 32768,
+            "sha256": "34dc57ed151dc3a18c15b3a77dab0b99f7603c5acb539f2aa2dd4de0367c481c"
+          },
+          "WebKit/AlternativeServices/AlternativeService.sqlite-wal": {
+            "bytes": 41232,
+            "sha256": "38d59be19cf499464d38423879444d37d70e5f81177b48b57bb9b5ebbe829e4e"
+          },
+          "WebKit/NetworkCache/Version 17/salt": {
+            "bytes": 8,
+            "sha256": "38f9b8b982fcb34ec933afa6b4ac8ccac18da46828a7e3a2d5d979f7d693ff13"
+          },
+          "WebKit/NetworkCache/Version 17/Records/D53F25537C2B33F56ADEFB5CD953684BDC68FB45/Resource/65D9D5730DB3412E8F4465C2D69DBEE99A6B07B4-blob": {
+            "bytes": 150803,
+            "sha256": "60fce4824f1a23262e2c25cef0841ec0d66a7721fa72c32205dd2a374044b8d4"
+          },
+          "WebKit/NetworkCache/Version 17/Records/D53F25537C2B33F56ADEFB5CD953684BDC68FB45/Resource/2B2A8476C4F638135A4BDD6BBC3D8E86343D3CF3": {
+            "bytes": 1344,
+            "sha256": "3df9fcd3cea9fc9328fb4c6d52b199550a8c3987f20cc874be76b09bf501508f"
+          },
+          "WebKit/NetworkCache/Version 17/Records/D53F25537C2B33F56ADEFB5CD953684BDC68FB45/Resource/9953FB53C5FBDC3E908933EC5D9033AE416A23FE-blob": {
+            "bytes": 49576,
+            "sha256": "0876b50413f8bafb4c3d1a9f2ec7e30110ce8d7244163745e02620fc46123dd6"
+          },
+          "WebKit/NetworkCache/Version 17/Records/D53F25537C2B33F56ADEFB5CD953684BDC68FB45/Resource/9953FB53C5FBDC3E908933EC5D9033AE416A23FE": {
+            "bytes": 1344,
+            "sha256": "a9a8044426fab1a8e982a40d7d19aa8f2334f4f054de6d37dbb9289d73383b30"
+          },
+          "WebKit/NetworkCache/Version 17/Records/D53F25537C2B33F56ADEFB5CD953684BDC68FB45/Resource/79620B75332F38D5541D846EDC5E677ABAF44FB2-blob": {
+            "bytes": 49044,
+            "sha256": "7deacc4a2b5492902061d76032b995714c93d4beb1569747cb98efcc8b19fd21"
+          },
+          "WebKit/NetworkCache/Version 17/Records/D53F25537C2B33F56ADEFB5CD953684BDC68FB45/Resource/73C681C02B0CAB0767DDA780FA92096D9F958418-blob": {
+            "bytes": 49692,
+            "sha256": "d90341bff0a6d4a84c297c6daf1284b9fbd4016dce8f985ce4d20bbcb507bb32"
+          },
+          "WebKit/NetworkCache/Version 17/Records/D53F25537C2B33F56ADEFB5CD953684BDC68FB45/Resource/697DDBE32A9AB8E1F6ADFFEF01549DFFDCDC5710-blob": {
+            "bytes": 64975,
+            "sha256": "91d7c78dfabd95c80f1b453cdb5b08628b7a9be09b6417f9cf56615467e420df"
+          },
+          "WebKit/NetworkCache/Version 17/Records/D53F25537C2B33F56ADEFB5CD953684BDC68FB45/Resource/73C681C02B0CAB0767DDA780FA92096D9F958418": {
+            "bytes": 1336,
+            "sha256": "1f2cbd75e680f30640a0a30da6dd8364c7240f8be2c61fb591487b3ea98a6bfa"
+          },
+          "WebKit/NetworkCache/Version 17/Records/D53F25537C2B33F56ADEFB5CD953684BDC68FB45/Resource/697DDBE32A9AB8E1F6ADFFEF01549DFFDCDC5710": {
+            "bytes": 1995,
+            "sha256": "a02fb7b50390d204b9276684e0de943a1c962131cf80240a6c12af7d3d2b8841"
+          },
+          "WebKit/NetworkCache/Version 17/Records/D53F25537C2B33F56ADEFB5CD953684BDC68FB45/Resource/79620B75332F38D5541D846EDC5E677ABAF44FB2": {
+            "bytes": 1344,
+            "sha256": "47f19497ffa9ef4a34fb67f67e76a7847dce45e5382b8ae4b1dccb60c9151c50"
+          },
+          "WebKit/NetworkCache/Version 17/Records/D53F25537C2B33F56ADEFB5CD953684BDC68FB45/Resource/B466B50F1453D84E51B3D78BED18AA9DE9C82F6E": {
+            "bytes": 5165,
+            "sha256": "82cf307bc5761ab5f571ce67e810c6bb7846afd817ac48d6e5d9ea2b6b9df9ae"
+          },
+          "WebKit/NetworkCache/Version 17/Records/D53F25537C2B33F56ADEFB5CD953684BDC68FB45/Resource/65D9D5730DB3412E8F4465C2D69DBEE99A6B07B4": {
+            "bytes": 1905,
+            "sha256": "c9c3d82058b0823f0bc711813aadf7ee221c67f4186fa12d1ca17d9e7443cf6d"
+          },
+          "WebKit/NetworkCache/Version 17/Records/D53F25537C2B33F56ADEFB5CD953684BDC68FB45/Resource/2B2A8476C4F638135A4BDD6BBC3D8E86343D3CF3-blob": {
+            "bytes": 49132,
+            "sha256": "0bd052e186937ccd64430151d82c84958d856897ca24011f81d19d9f332422fc"
+          },
+          "WebKit/NetworkCache/Version 17/Blobs/38F5C2CC9926E126BBBA4835A317C8400FB89EFE": {
+            "bytes": 64975,
+            "sha256": "91d7c78dfabd95c80f1b453cdb5b08628b7a9be09b6417f9cf56615467e420df"
+          },
+          "WebKit/NetworkCache/Version 17/Blobs/271CD2F85F93505883682F5B7D9F5286E974D160": {
+            "bytes": 49132,
+            "sha256": "0bd052e186937ccd64430151d82c84958d856897ca24011f81d19d9f332422fc"
+          },
+          "WebKit/NetworkCache/Version 17/Blobs/90D86EE7847D3F006A2207EA130F789183A95448": {
+            "bytes": 49576,
+            "sha256": "0876b50413f8bafb4c3d1a9f2ec7e30110ce8d7244163745e02620fc46123dd6"
+          },
+          "WebKit/NetworkCache/Version 17/Blobs/B5CB5C9708A19899CB4F2B62C577B732237618A3": {
+            "bytes": 49692,
+            "sha256": "d90341bff0a6d4a84c297c6daf1284b9fbd4016dce8f985ce4d20bbcb507bb32"
+          },
+          "WebKit/NetworkCache/Version 17/Blobs/66966BB2B0D04060B9A7EB97F322527C00D4F4AD": {
+            "bytes": 150803,
+            "sha256": "60fce4824f1a23262e2c25cef0841ec0d66a7721fa72c32205dd2a374044b8d4"
+          },
+          "WebKit/NetworkCache/Version 17/Blobs/D3CA435B63208783D4F2EF058DD8D1BC4079D33C": {
+            "bytes": 49044,
+            "sha256": "7deacc4a2b5492902061d76032b995714c93d4beb1569747cb98efcc8b19fd21"
+          },
+          "WebKit/CacheStorage/salt": {
+            "bytes": 8,
+            "sha256": "850af2dda6ed1a3c9f303b6706872c9d8d4f771dc6f7ed4ce4e28f14ced5d49a"
+          },
+          "thumbnails/98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_small.jpg": {
+            "bytes": 18192,
+            "sha256": "d301b9174e8e1f6b706ac212572942609f2f3d417b62c33808bdd03192b5e77d"
+          },
+          "thumbnails/task75 [copied asset].png": {
+            "bytes": 355558,
+            "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+          },
+          "thumbnails/bcb972362ee1e46204cc7a2aba34d4aba985d1a0566462649f050d73bee15e71_medium.jpg": {
+            "bytes": 35729,
+            "sha256": "dfc882d277148a1c9b34c0d51c0bb31730c3095f378e7934990654414804151b"
+          },
+          "thumbnails/1a93e94aa6fc9d79564bed522ab07911157abc3d2dc64d6f1b42e44328bc5cca_medium.jpg": {
+            "bytes": 36018,
+            "sha256": "6ab1d2ae77be78dfb13c209c4c035f5b5f932cf41d0c5ff5ddd6d12a587ef729"
+          },
+          "thumbnails/bcb972362ee1e46204cc7a2aba34d4aba985d1a0566462649f050d73bee15e71_small.jpg": {
+            "bytes": 21342,
+            "sha256": "30157c224ecca06f7bed3bd5b8870338280bf565939484372358326ace29f560"
+          },
+          "thumbnails/1a93e94aa6fc9d79564bed522ab07911157abc3d2dc64d6f1b42e44328bc5cca_small.jpg": {
+            "bytes": 21888,
+            "sha256": "cb4b508bf554c23c8ea85d46f221f4d48bb30a84aad464cef599972155ce3809"
+          },
+          "thumbnails/98ccbebaee0170efdd0bf6fb9b7aa78fc43b6d9563300e77873710165cf32f71_medium.jpg": {
+            "bytes": 28317,
+            "sha256": "5330e818e53869a084235197e66032606378655b542cb3415edef20e4b7f1c60"
+          }
+        },
+        "/Users/tursom/Library/Logs/io.github.tursom.RapidRAW.storage-test75": {
+          "app.log": {
+            "bytes": 306,
+            "sha256": "5e22138e08b98e4effb5ac6a90d3fb0278c41353ab21d3d6dc25ce8b8e4e62d1"
+          }
+        }
+      },
+      "info": {
+        "currentPath": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/existing [generated]/RapidRAW Data",
+        "custom": true,
+        "bytes": 1113,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+            "/Users/tursom/Library/Caches/io.github.tursom.RapidRAW.storage-test75",
+            "/Users/tursom/Library/Logs/io.github.tursom.RapidRAW.storage-test75"
+          ],
+          "bytes": 1876657,
+          "ask": false
+        },
+        "busy": false
+      }
+    },
+    {
+      "at": "2026-12-06T14:38:53.990266+00:00",
+      "stage": "source-quiescent",
+      "root": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/existing [generated]/RapidRAW Data",
+      "seconds": 5
+    },
+    {
+      "at": "2026-12-06T14:38:54.350351+00:00",
+      "stage": "restore-A-prepared",
+      "plan": {
+        "id": "2209993c-88e7-4b8c-9efc-ad29ce7eb167",
+        "from": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/existing [generated]/RapidRAW Data",
+        "to": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+        "bytes": 0,
+        "existing": true,
+        "removable": false,
+        "firstRun": false
+      },
+      "explicitExistingPlan": true,
+      "sourceManifest": {
+        "clerk-store": {
+          "bytes": 11076,
+          "sha256": "ae8455455fd840e5ca845bb3e91ac1c338f5e0bb86ce151e12f7622c7c4c96e1"
+        },
+        ".task75-synthetic-owner.json": {
+          "bytes": 254,
+          "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+        },
+        "settings.json": {
+          "bytes": 381,
+          "sha256": "3d8a42a055250a3c6f10afeafd5a46605d429efb45b0c0f6c71e45bb929c748b"
+        },
+        "task75-B-only.synthetic-fixture": {
+          "bytes": 44,
+          "sha256": "d4e7e63502b5fdac5750c2374a0d7ad69a004340dbffe33ccf69915e7c2d7425"
+        },
+        ".rapidraw-data": {
+          "bytes": 96,
+          "sha256": "52cf1cda2ba66e45d6722a0cb57156b370ceb8ea175dd0f40d3cd12e3f99a69a"
+        }
+      },
+      "targetManifest": {
+        "clerk-store": {
+          "bytes": 11076,
+          "sha256": "51ba858da1133a0b32ad1e8f38ad5ce95aa42a6d7087e99c1fafd90e88550e19"
+        },
+        ".task75-synthetic-owner.json": {
+          "bytes": 254,
+          "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+        },
+        "settings.json": {
+          "bytes": 11240,
+          "sha256": "8b309b29e75d8b6b1038f15e5a46b2217cd81d280fca7325b79d5d0d38c87088"
+        },
+        "viewer_window_state.json": {
+          "bytes": 81,
+          "sha256": "b64c1021865c7baff39e86ad8595ab2917ba355f16bc9c0e405cff3e0caf3a7a"
+        },
+        "task75-data-sentinel.json": {
+          "bytes": 328,
+          "sha256": "e7de4528af805a7e668f896ba04b09321e9c0eab05d03a426654ea17b3673774"
+        },
+        "task75-sentinels/settings-sentinel.json": {
+          "bytes": 241,
+          "sha256": "58b0fcf64b60b50a5683a33c8c56c4c25bae5354ed0470ce4f96b369ecfe7f36"
+        },
+        "task75-sentinels/asset [copy].png": {
+          "bytes": 355558,
+          "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+        },
+        "models/task75-owned.synthetic-fixture": {
+          "bytes": 31,
+          "sha256": "c64d20b1d144d45b8127d7869e670ca661e83eed185b21f9ec306e49ab5ec58e"
+        },
+        "presets/task75-owned.synthetic-fixture": {
+          "bytes": 35,
+          "sha256": "4778a7cfdf1f3250d85f70cd091f62763e62f1288bcce14e8d0e828c2b431ad1"
+        },
+        "luts/task75-owned.synthetic-fixture": {
+          "bytes": 29,
+          "sha256": "a22df945239c922aa6f08b5a1dbf6d9bcf4ae971d521a8aacfcc000db30fa9c2"
+        }
+      }
+    },
+    {
+      "at": "2026-12-06T14:38:54.616332+00:00",
+      "stage": "existing-switch-start-accepted",
+      "accepted": {
+        "accepted": true,
+        "commandId": "14",
+        "boot": "9bfb997f-8ffd-48b1-becb-fcfc72ebbcf6"
+      }
+    },
+    {
+      "at": "2026-12-06T14:38:56.204650+00:00",
+      "stage": "attached-native-process",
+      "pid": 70379,
+      "boot": "f8b0ada0-0902-4636-91a7-4bb4c7ba935e"
+    },
+    {
+      "at": "2026-12-06T14:38:56.215603+00:00",
+      "stage": "restored-A-existing",
+      "info": {
+        "currentPath": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+        "custom": false,
+        "bytes": 379370,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/existing [generated]/RapidRAW Data"
+          ],
+          "customMarkers": {
+            "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/existing [generated]/RapidRAW Data": "8bce9258-ff1b-4c33-80f8-814235c278b4"
+          },
+          "bytes": 12643,
+          "ask": true
+        },
+        "busy": false
+      },
+      "manifestA": {
+        "clerk-store": {
+          "bytes": 11076,
+          "sha256": "51ba858da1133a0b32ad1e8f38ad5ce95aa42a6d7087e99c1fafd90e88550e19"
+        },
+        ".task75-synthetic-owner.json": {
+          "bytes": 254,
+          "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+        },
+        "settings.json": {
+          "bytes": 11240,
+          "sha256": "8b309b29e75d8b6b1038f15e5a46b2217cd81d280fca7325b79d5d0d38c87088"
+        },
+        "viewer_window_state.json": {
+          "bytes": 81,
+          "sha256": "b64c1021865c7baff39e86ad8595ab2917ba355f16bc9c0e405cff3e0caf3a7a"
+        },
+        "task75-data-sentinel.json": {
+          "bytes": 328,
+          "sha256": "e7de4528af805a7e668f896ba04b09321e9c0eab05d03a426654ea17b3673774"
+        },
+        "task75-sentinels/settings-sentinel.json": {
+          "bytes": 241,
+          "sha256": "58b0fcf64b60b50a5683a33c8c56c4c25bae5354ed0470ce4f96b369ecfe7f36"
+        },
+        "task75-sentinels/asset [copy].png": {
+          "bytes": 355558,
+          "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+        },
+        "models/task75-owned.synthetic-fixture": {
+          "bytes": 31,
+          "sha256": "c64d20b1d144d45b8127d7869e670ca661e83eed185b21f9ec306e49ab5ec58e"
+        },
+        "presets/task75-owned.synthetic-fixture": {
+          "bytes": 35,
+          "sha256": "4778a7cfdf1f3250d85f70cd091f62763e62f1288bcce14e8d0e828c2b431ad1"
+        },
+        "luts/task75-owned.synthetic-fixture": {
+          "bytes": 29,
+          "sha256": "a22df945239c922aa6f08b5a1dbf6d9bcf4ae971d521a8aacfcc000db30fa9c2"
+        }
+      },
+      "manifestB": {
+        "clerk-store": {
+          "bytes": 11076,
+          "sha256": "ae8455455fd840e5ca845bb3e91ac1c338f5e0bb86ce151e12f7622c7c4c96e1"
+        },
+        ".task75-synthetic-owner.json": {
+          "bytes": 254,
+          "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+        },
+        "settings.json": {
+          "bytes": 381,
+          "sha256": "3d8a42a055250a3c6f10afeafd5a46605d429efb45b0c0f6c71e45bb929c748b"
+        },
+        "task75-B-only.synthetic-fixture": {
+          "bytes": 44,
+          "sha256": "d4e7e63502b5fdac5750c2374a0d7ad69a004340dbffe33ccf69915e7c2d7425"
+        },
+        ".rapidraw-data": {
+          "bytes": 96,
+          "sha256": "52cf1cda2ba66e45d6722a0cb57156b370ceb8ea175dd0f40d3cd12e3f99a69a"
+        }
+      }
+    },
+    {
+      "at": "2026-12-06T14:38:56.857806+00:00",
+      "stage": "keep-only-exact-retired-roots",
+      "paths": [
+        "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/existing [generated]/RapidRAW Data"
+      ],
+      "retainedManifests": {
+        "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/existing [generated]/RapidRAW Data": {
+          "clerk-store": {
+            "bytes": 11076,
+            "sha256": "ae8455455fd840e5ca845bb3e91ac1c338f5e0bb86ce151e12f7622c7c4c96e1"
+          },
+          ".task75-synthetic-owner.json": {
+            "bytes": 254,
+            "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+          },
+          "settings.json": {
+            "bytes": 381,
+            "sha256": "3d8a42a055250a3c6f10afeafd5a46605d429efb45b0c0f6c71e45bb929c748b"
+          },
+          "task75-B-only.synthetic-fixture": {
+            "bytes": 44,
+            "sha256": "d4e7e63502b5fdac5750c2374a0d7ad69a004340dbffe33ccf69915e7c2d7425"
+          },
+          ".rapidraw-data": {
+            "bytes": 96,
+            "sha256": "52cf1cda2ba66e45d6722a0cb57156b370ceb8ea175dd0f40d3cd12e3f99a69a"
+          }
+        }
+      },
+      "info": {
+        "currentPath": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+        "custom": false,
+        "bytes": 379371,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/existing [generated]/RapidRAW Data"
+          ],
+          "customMarkers": {
+            "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/existing [generated]/RapidRAW Data": "8bce9258-ff1b-4c33-80f8-814235c278b4"
+          },
+          "bytes": 12643,
+          "ask": false
+        },
+        "busy": false
+      }
+    },
+    {
+      "at": "2026-12-06T14:38:57.101769+00:00",
+      "stage": "explicit-delete-B-only-consent",
+      "path": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/existing [generated]/RapidRAW Data",
+      "marker": {
+        "application": "RapidRAW",
+        "version": 1,
+        "id": "8bce9258-ff1b-4c33-80f8-814235c278b4"
+      },
+      "manifestB": {
+        "clerk-store": {
+          "bytes": 11076,
+          "sha256": "ae8455455fd840e5ca845bb3e91ac1c338f5e0bb86ce151e12f7622c7c4c96e1"
+        },
+        ".task75-synthetic-owner.json": {
+          "bytes": 254,
+          "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+        },
+        "settings.json": {
+          "bytes": 381,
+          "sha256": "3d8a42a055250a3c6f10afeafd5a46605d429efb45b0c0f6c71e45bb929c748b"
+        },
+        "task75-B-only.synthetic-fixture": {
+          "bytes": 44,
+          "sha256": "d4e7e63502b5fdac5750c2374a0d7ad69a004340dbffe33ccf69915e7c2d7425"
+        },
+        ".rapidraw-data": {
+          "bytes": 96,
+          "sha256": "52cf1cda2ba66e45d6722a0cb57156b370ceb8ea175dd0f40d3cd12e3f99a69a"
+        }
+      }
+    },
+    {
+      "at": "2026-12-06T14:38:57.459085+00:00",
+      "stage": "B-only-native-deletion-verified",
+      "info": {
+        "currentPath": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+        "custom": false,
+        "bytes": 379009,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": null,
+        "busy": false
+      },
+      "manifestA": {
+        "clerk-store": {
+          "bytes": 11076,
+          "sha256": "51ba858da1133a0b32ad1e8f38ad5ce95aa42a6d7087e99c1fafd90e88550e19"
+        },
+        ".task75-synthetic-owner.json": {
+          "bytes": 254,
+          "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+        },
+        "settings.json": {
+          "bytes": 11240,
+          "sha256": "8b309b29e75d8b6b1038f15e5a46b2217cd81d280fca7325b79d5d0d38c87088"
+        },
+        "viewer_window_state.json": {
+          "bytes": 81,
+          "sha256": "b64c1021865c7baff39e86ad8595ab2917ba355f16bc9c0e405cff3e0caf3a7a"
+        },
+        "task75-data-sentinel.json": {
+          "bytes": 328,
+          "sha256": "e7de4528af805a7e668f896ba04b09321e9c0eab05d03a426654ea17b3673774"
+        },
+        "task75-sentinels/settings-sentinel.json": {
+          "bytes": 241,
+          "sha256": "58b0fcf64b60b50a5683a33c8c56c4c25bae5354ed0470ce4f96b369ecfe7f36"
+        },
+        "task75-sentinels/asset [copy].png": {
+          "bytes": 355558,
+          "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+        },
+        "models/task75-owned.synthetic-fixture": {
+          "bytes": 31,
+          "sha256": "c64d20b1d144d45b8127d7869e670ca661e83eed185b21f9ec306e49ab5ec58e"
+        },
+        "presets/task75-owned.synthetic-fixture": {
+          "bytes": 35,
+          "sha256": "4778a7cfdf1f3250d85f70cd091f62763e62f1288bcce14e8d0e828c2b431ad1"
+        },
+        "luts/task75-owned.synthetic-fixture": {
+          "bytes": 29,
+          "sha256": "a22df945239c922aa6f08b5a1dbf6d9bcf4ae971d521a8aacfcc000db30fa9c2"
+        }
+      }
+    },
+    {
+      "at": "2026-12-06T14:39:10.021310+00:00",
+      "stage": "source-quiescent",
+      "root": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+      "seconds": 5
+    },
+    {
+      "at": "2026-12-06T14:39:10.030452+00:00",
+      "stage": "created-owned-sparse-cancel-fixture",
+      "path": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75/models/task75-additional-9cd1dc85-07d3-4fe2-9781-4e31e6262645.synthetic-fixture",
+      "bytes": 4294967296,
+      "identity": [
+        16777232,
+        71583198,
+        501
+      ],
+      "allocatedBytes": 0,
+      "pointerSha256": "e226307848a504b90914293f2372b7d7aa07b78138b6f05e8ccb948c06abbb7e",
+      "sourceManifest": {
+        "clerk-store": {
+          "bytes": 11076,
+          "sha256": "a868643c1cd6849e62a352055fa1c2c03e2169132e786111c1af0aa86a215009"
+        },
+        ".task75-synthetic-owner.json": {
+          "bytes": 254,
+          "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+        },
+        "settings.json": {
+          "bytes": 11240,
+          "sha256": "8b309b29e75d8b6b1038f15e5a46b2217cd81d280fca7325b79d5d0d38c87088"
+        },
+        "viewer_window_state.json": {
+          "bytes": 81,
+          "sha256": "b64c1021865c7baff39e86ad8595ab2917ba355f16bc9c0e405cff3e0caf3a7a"
+        },
+        "task75-data-sentinel.json": {
+          "bytes": 328,
+          "sha256": "e7de4528af805a7e668f896ba04b09321e9c0eab05d03a426654ea17b3673774"
+        },
+        "task75-sentinels/settings-sentinel.json": {
+          "bytes": 241,
+          "sha256": "58b0fcf64b60b50a5683a33c8c56c4c25bae5354ed0470ce4f96b369ecfe7f36"
+        },
+        "task75-sentinels/asset [copy].png": {
+          "bytes": 355558,
+          "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+        },
+        "models/task75-owned.synthetic-fixture": {
+          "bytes": 31,
+          "sha256": "c64d20b1d144d45b8127d7869e670ca661e83eed185b21f9ec306e49ab5ec58e"
+        },
+        "presets/task75-owned.synthetic-fixture": {
+          "bytes": 35,
+          "sha256": "4778a7cfdf1f3250d85f70cd091f62763e62f1288bcce14e8d0e828c2b431ad1"
+        },
+        "luts/task75-owned.synthetic-fixture": {
+          "bytes": 29,
+          "sha256": "a22df945239c922aa6f08b5a1dbf6d9bcf4ae971d521a8aacfcc000db30fa9c2"
+        }
+      }
+    },
+    {
+      "at": "2026-12-06T14:39:15.145597+00:00",
+      "stage": "source-quiescent",
+      "root": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+      "seconds": 5
+    },
+    {
+      "at": "2026-12-06T14:39:54.630307+00:00",
+      "stage": "cancel-copy-prepared",
+      "plan": {
+        "id": "c7b41511-e61c-4a7a-9c77-0131dea8ca60",
+        "from": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+        "to": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/cancel [generated]/RapidRAW Data",
+        "bytes": 4295346169,
+        "existing": false,
+        "removable": false,
+        "firstRun": false
+      }
+    },
+    {
+      "at": "2026-12-06T14:41:16.075139+00:00",
+      "stage": "native-cancel-after-owned-incoming",
+      "accepted": {
+        "accepted": true,
+        "commandId": "24",
+        "boot": "f8b0ada0-0902-4636-91a7-4bb4c7ba935e"
+      },
+      "incomingOwner": {
+        "version": 1,
+        "application": "RapidRAW",
+        "operation": "fe03f04d-79d0-43e7-bce0-bbc2c9c5fb06",
+        "target": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/cancel [generated]/RapidRAW Data",
+        "source": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+        "source_mode": "default",
+        "target_mode": "custom"
+      },
+      "cancelResponse": null
+    },
+    {
+      "at": "2026-12-06T14:41:16.444961+00:00",
+      "stage": "native-cancel-rollback-verified",
+      "terminal": {
+        "boot": "f8b0ada0-0902-4636-91a7-4bb4c7ba935e",
+        "id": "24",
+        "state": "rejected",
+        "error": "migration cancelled"
+      },
+      "pid": 70379,
+      "manifestA": {
+        "clerk-store": {
+          "bytes": 11076,
+          "sha256": "a868643c1cd6849e62a352055fa1c2c03e2169132e786111c1af0aa86a215009"
+        },
+        ".task75-synthetic-owner.json": {
+          "bytes": 254,
+          "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+        },
+        "settings.json": {
+          "bytes": 11240,
+          "sha256": "8b309b29e75d8b6b1038f15e5a46b2217cd81d280fca7325b79d5d0d38c87088"
+        },
+        "viewer_window_state.json": {
+          "bytes": 81,
+          "sha256": "b64c1021865c7baff39e86ad8595ab2917ba355f16bc9c0e405cff3e0caf3a7a"
+        },
+        "task75-data-sentinel.json": {
+          "bytes": 328,
+          "sha256": "e7de4528af805a7e668f896ba04b09321e9c0eab05d03a426654ea17b3673774"
+        },
+        "task75-sentinels/settings-sentinel.json": {
+          "bytes": 241,
+          "sha256": "58b0fcf64b60b50a5683a33c8c56c4c25bae5354ed0470ce4f96b369ecfe7f36"
+        },
+        "task75-sentinels/asset [copy].png": {
+          "bytes": 355558,
+          "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+        },
+        "models/task75-owned.synthetic-fixture": {
+          "bytes": 31,
+          "sha256": "c64d20b1d144d45b8127d7869e670ca661e83eed185b21f9ec306e49ab5ec58e"
+        },
+        "presets/task75-owned.synthetic-fixture": {
+          "bytes": 35,
+          "sha256": "4778a7cfdf1f3250d85f70cd091f62763e62f1288bcce14e8d0e828c2b431ad1"
+        },
+        "luts/task75-owned.synthetic-fixture": {
+          "bytes": 29,
+          "sha256": "a22df945239c922aa6f08b5a1dbf6d9bcf4ae971d521a8aacfcc000db30fa9c2"
+        }
+      },
+      "pointerSha256": "e226307848a504b90914293f2372b7d7aa07b78138b6f05e8ccb948c06abbb7e"
+    },
+    {
+      "at": "2026-12-06T14:41:16.730076+00:00",
+      "stage": "removed-only-own-sparse-after-verified-rollback",
+      "path": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75/models/task75-additional-9cd1dc85-07d3-4fe2-9781-4e31e6262645.synthetic-fixture"
+    },
+    {
+      "at": "2026-12-06T14:41:17.033315+00:00",
+      "stage": "normal-exit",
+      "pid": 70379,
+      "method": "plugin:process|exit"
+    }
+  ],
+  "attachments": [
+    {
+      "pid": 70119,
+      "previousPid": null,
+      "boot": "b4a4372f-c818-4954-b1ec-4f218b0fa771",
+      "previousBoot": null,
+      "psExactExecutable": "/Users/tursom/rapidraw-storage-75.hD0dVQ/RapidRAW Storage Feature Test.app/Contents/MacOS/RapidRAW",
+      "nativeIdentifier": "io.github.tursom.RapidRAW.storage-test75",
+      "frontendReady": {
+        "openWithFile": null,
+        "editSession": null
+      },
+      "info": {
+        "currentPath": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+        "custom": false,
+        "bytes": 379009,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": null,
+        "busy": false
+      }
+    },
+    {
+      "pid": 70279,
+      "previousPid": 70119,
+      "boot": "9bfb997f-8ffd-48b1-becb-fcfc72ebbcf6",
+      "previousBoot": "b4a4372f-c818-4954-b1ec-4f218b0fa771",
+      "psExactExecutable": "/Users/tursom/rapidraw-storage-75.hD0dVQ/RapidRAW Storage Feature Test.app/Contents/MacOS/RapidRAW",
+      "nativeIdentifier": "io.github.tursom.RapidRAW.storage-test75",
+      "frontendReady": {
+        "openWithFile": null,
+        "editSession": null
+      },
+      "info": {
+        "currentPath": "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/existing [generated]/RapidRAW Data",
+        "custom": true,
+        "bytes": 1113,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+            "/Users/tursom/Library/Caches/io.github.tursom.RapidRAW.storage-test75",
+            "/Users/tursom/Library/Logs/io.github.tursom.RapidRAW.storage-test75"
+          ],
+          "bytes": 1876657,
+          "ask": true
+        },
+        "busy": false
+      }
+    },
+    {
+      "pid": 70379,
+      "previousPid": 70279,
+      "boot": "f8b0ada0-0902-4636-91a7-4bb4c7ba935e",
+      "previousBoot": "9bfb997f-8ffd-48b1-becb-fcfc72ebbcf6",
+      "psExactExecutable": "/Users/tursom/rapidraw-storage-75.hD0dVQ/RapidRAW Storage Feature Test.app/Contents/MacOS/RapidRAW",
+      "nativeIdentifier": "io.github.tursom.RapidRAW.storage-test75",
+      "frontendReady": {
+        "openWithFile": null,
+        "editSession": null
+      },
+      "info": {
+        "currentPath": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW.storage-test75",
+        "custom": false,
+        "bytes": 379370,
+        "firstRunParent": null,
+        "firstRunTarget": null,
+        "pendingCleanup": {
+          "paths": [
+            "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/existing [generated]/RapidRAW Data"
+          ],
+          "customMarkers": {
+            "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/existing [generated]/RapidRAW Data": "8bce9258-ff1b-4c33-80f8-814235c278b4"
+          },
+          "bytes": 12643,
+          "ask": true
+        },
+        "busy": false
+      }
+    }
+  ],
+  "instrumentation": "existing test-only injected bridge; actual native storage commands",
+  "syntheticDOMInputTrusted": false,
+  "notNativeUIPickerProof": true,
+  "additionalUITested": false,
+  "sourceRevisionReportedByParent": "e162d6bb",
+  "optional": {
+    "invalidPrepare": "not exercised",
+    "crossProcessBusy": "not exercised"
+  },
+  "owner": {
+    "kind": "task75-generated-only",
+    "identifier": "io.github.tursom.RapidRAW.storage-test75",
+    "root": "/Users/tursom/rapidraw-storage-75.hD0dVQ",
+    "runId": "64f71e89-b43c-42ca-b4d5-e05274e10c44",
+    "createdAt": "2026-12-06T14:09:09.664938+00:00"
+  },
+  "binary": "/Users/tursom/rapidraw-storage-75.hD0dVQ/RapidRAW Storage Feature Test.app/Contents/MacOS/RapidRAW",
+  "binarySha256": "29f78a7ba29235aaffa3494ac81c89ea5ef6975f15897c1786f958cd9d7145ad",
+  "bundleIdentifier": "io.github.tursom.RapidRAW.storage-test75",
+  "primaryEvidenceHashes": {
+    "result.json": "e470080b91671562e65ed2fe2e991938ea5d515d9301abbd8e8331dbf214438c",
+    "owner.json": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2",
+    "sentinel-manifest.json": "b6f3aac084b70290e2f9a375ddb187ee43476d4c377dd2950a5e620cbc89781a",
+    "final-default-manifest.json": "ba2f5b00f51bc6f47edf0eb132392a0f8f8946d4b7d8f13f740b67b2c0e548ed"
+  },
+  "primaryKnownSentinels": {
+    "data": {
+      ".task75-synthetic-owner.json": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2",
+      "task75-data-sentinel.json": "e7de4528af805a7e668f896ba04b09321e9c0eab05d03a426654ea17b3673774",
+      "task75-sentinels/settings-sentinel.json": "58b0fcf64b60b50a5683a33c8c56c4c25bae5354ed0470ce4f96b369ecfe7f36",
+      "presets/task75-owned.synthetic-fixture": "4778a7cfdf1f3250d85f70cd091f62763e62f1288bcce14e8d0e828c2b431ad1",
+      "luts/task75-owned.synthetic-fixture": "a22df945239c922aa6f08b5a1dbf6d9bcf4ae971d521a8aacfcc000db30fa9c2",
+      "models/task75-owned.synthetic-fixture": "c64d20b1d144d45b8127d7869e670ca661e83eed185b21f9ec306e49ab5ec58e",
+      "task75-sentinels/asset [copy].png": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+    },
+    "cache": {
+      ".task75-synthetic-owner.json": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2",
+      "task75-cache-sentinel.json": "76206b85e96d30d4627e723ffcffb0d80950349ff8910c5cc34da808665da389"
+    },
+    "logs": {
+      ".task75-synthetic-owner.json": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2",
+      "task75-logs-sentinel.json": "f2aec7943090058f77b1b854c1489a9af7036228dd25108dd449c7c7649bc627"
+    },
+    "library": {
+      ".task75-synthetic-owner.json": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2",
+      "generated-00.png": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649",
+      "generated-01.png": "117562f747bcd98277dca2c497898d092fd39c044afb369b9b4440d6e3b2c9a0",
+      "generated-02.png": "cbd002b97c925802ed490af2d21e28995c2d2f9984bef12d763373fa52686506"
+    }
+  },
+  "port": 9875,
+  "finalManifestA": {
+    "clerk-store": {
+      "bytes": 11076,
+      "sha256": "a868643c1cd6849e62a352055fa1c2c03e2169132e786111c1af0aa86a215009"
+    },
+    ".task75-synthetic-owner.json": {
+      "bytes": 254,
+      "sha256": "5e6898ecb847442aced2c86e228be7e73cfa95a5e19d9924a7846b9e04adbac2"
+    },
+    "settings.json": {
+      "bytes": 11240,
+      "sha256": "8b309b29e75d8b6b1038f15e5a46b2217cd81d280fca7325b79d5d0d38c87088"
+    },
+    "viewer_window_state.json": {
+      "bytes": 81,
+      "sha256": "b64c1021865c7baff39e86ad8595ab2917ba355f16bc9c0e405cff3e0caf3a7a"
+    },
+    "task75-data-sentinel.json": {
+      "bytes": 328,
+      "sha256": "e7de4528af805a7e668f896ba04b09321e9c0eab05d03a426654ea17b3673774"
+    },
+    "task75-sentinels/settings-sentinel.json": {
+      "bytes": 241,
+      "sha256": "58b0fcf64b60b50a5683a33c8c56c4c25bae5354ed0470ce4f96b369ecfe7f36"
+    },
+    "task75-sentinels/asset [copy].png": {
+      "bytes": 355558,
+      "sha256": "5a800667a0bbedec1671bdd4285a9921812629496589393fa1dd8b64fbfc6649"
+    },
+    "models/task75-owned.synthetic-fixture": {
+      "bytes": 31,
+      "sha256": "c64d20b1d144d45b8127d7869e670ca661e83eed185b21f9ec306e49ab5ec58e"
+    },
+    "presets/task75-owned.synthetic-fixture": {
+      "bytes": 35,
+      "sha256": "4778a7cfdf1f3250d85f70cd091f62763e62f1288bcce14e8d0e828c2b431ad1"
+    },
+    "luts/task75-owned.synthetic-fixture": {
+      "bytes": 29,
+      "sha256": "a22df945239c922aa6f08b5a1dbf6d9bcf4ae971d521a8aacfcc000db30fa9c2"
+    }
+  },
+  "finishedAt": "2026-12-06T14:41:17.072698+00:00"
+}

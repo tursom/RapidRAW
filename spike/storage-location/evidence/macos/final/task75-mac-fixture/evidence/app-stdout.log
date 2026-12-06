@@ -1,0 +1,32 @@
+Set ORT_DYLIB_PATH to: /Users/tursom/rapidraw-storage-75.hD0dVQ/RapidRAW Storage Feature Test.app/Contents/Resources/resources/libonnxruntime.dylib
+2026-12-06 22:09:10 [INFO] Logger initialized successfully. Log file at: "/Users/tursom/Library/Logs/io.github.tursom.RapidRAW.storage-test75/app.log"
+2026-12-06 22:09:11 [INFO] Using GPU adapter: Apple M5 (Metal, IntegratedGpu, driver:  )
+2026-12-06 22:09:11 [INFO] WGPU display surface: Bgra8Unorm, Fifo
+2026-12-06 22:09:13 [INFO] downscale_f32_image took 12.61ms
+2026-12-06 22:09:13 [INFO] downscale_f32_image took 12.63ms
+2026-12-06 22:09:13 [INFO] downscale_f32_image took 12.63ms
+2026-12-06 22:09:15 [INFO] Creating new GPU Processor for dimensions up to 768x512
+2026-12-06 22:09:15 [INFO] [apply_adjustments] 640x480 native WGPU display updated in 132.629167ms (7.54 FPS)
+2026-12-06 22:09:15 [INFO] WGPU display surface: Bgra8Unorm, Fifo
+Set ORT_DYLIB_PATH to: /Users/tursom/rapidraw-storage-75.hD0dVQ/RapidRAW Storage Feature Test.app/Contents/Resources/resources/libonnxruntime.dylib
+2026-12-06 22:09:24 [INFO] Logger initialized successfully. Log file at: "/Users/tursom/rapidraw-storage-75.hD0dVQ/task75-mac-fixture/中文 [storage data]/RapidRAW Data/logs/app.log"
+2026-12-06 22:09:24 [INFO] Using GPU adapter: Apple M5 (Metal, IntegratedGpu, driver:  )
+2026-12-06 22:09:24 [INFO] WGPU display surface: Bgra8Unorm, Fifo
+2026-12-06 22:09:26 [INFO] downscale_f32_image took 11.38ms
+2026-12-06 22:09:26 [INFO] downscale_f32_image took 11.38ms
+2026-12-06 22:09:26 [INFO] downscale_f32_image took 11.37ms
+2026-12-06 22:09:28 [INFO] Creating new GPU Processor for dimensions up to 768x512
+2026-12-06 22:09:28 [INFO] WGPU display surface: Bgra8Unorm, Fifo
+2026-12-06 22:09:30 [INFO] [apply_adjustments] 640x480 native WGPU display updated in 2.768329292s (0.36 FPS)
+2026-12-06 22:09:32 [INFO] Confirmed old-data cleanup: 3 directories, estimated 1809031 bytes, ask=false
+Set ORT_DYLIB_PATH to: /Users/tursom/rapidraw-storage-75.hD0dVQ/RapidRAW Storage Feature Test.app/Contents/Resources/resources/libonnxruntime.dylib
+2026-12-06 22:09:39 [INFO] Logger initialized successfully. Log file at: "/Users/tursom/Library/Logs/io.github.tursom.RapidRAW.storage-test75/app.log"
+2026-12-06 22:09:39 [INFO] Using GPU adapter: Apple M5 (Metal, IntegratedGpu, driver:  )
+2026-12-06 22:09:39 [INFO] WGPU display surface: Bgra8Unorm, Fifo
+2026-12-06 22:09:41 [INFO] downscale_f32_image took 13.19ms
+2026-12-06 22:09:41 [INFO] downscale_f32_image took 13.60ms
+2026-12-06 22:09:41 [INFO] downscale_f32_image took 13.66ms
+2026-12-06 22:09:42 [INFO] Creating new GPU Processor for dimensions up to 768x512
+2026-12-06 22:09:43 [INFO] WGPU display surface: Bgra8Unorm, Fifo
+2026-12-06 22:09:45 [INFO] [apply_adjustments] 640x480 native WGPU display updated in 2.744266125s (0.36 FPS)
+2026-12-06 22:09:46 [INFO] Confirmed old-data cleanup: 1 directories, estimated 897675 bytes, ask=false

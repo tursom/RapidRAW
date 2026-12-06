@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "platform": "darwin",
+  "exitCode": 0,
+  "native": {
+    "architecture": "aarch64",
+    "cache": "/Users/tursom/rapidraw-storage-75.hD0dVQ/运行 [storage-fix-03]/data/caches",
+    "config": "/Users/tursom/rapidraw-storage-75.hD0dVQ/运行 [storage-fix-03]/data",
+    "data": "/Users/tursom/rapidraw-storage-75.hD0dVQ/运行 [storage-fix-03]/data",
+    "directoriesMatch": true,
+    "identifier": "io.github.tursom.RapidRAW",
+    "isolation": "Fresh app root; independent macOS WKWebView store; system credential access disabled for this probe.",
+    "literalThumbnailScope": true,
+    "localData": "/Users/tursom/rapidraw-storage-75.hD0dVQ/运行 [storage-fix-03]/data",
+    "logs": "/Users/tursom/rapidraw-storage-75.hD0dVQ/运行 [storage-fix-03]/data/logs",
+    "note": "Directory resolution and synthetic asset only; inspect default directories and real image workflows separately.",
+    "platform": "macos",
+    "schemaVersion": 1,
+    "thumbnail": "/Users/tursom/rapidraw-storage-75.hD0dVQ/运行 [storage-fix-03]/data/caches/thumbnails/storage-probe.jpg",
+    "webKitDataStoreIdentifier": "d63b02de-400b-4ad3-aae6-ab1e2456af60"
+  },
+  "assetReports": [
+    {
+      "loaded": true,
+      "error": null,
+      "width": 32,
+      "height": 24,
+      "url": "asset://localhost/%2FUsers%2Ftursom%2Frapidraw-storage-75.hD0dVQ%2F%E8%BF%90%E8%A1%8C%20%5Bstorage-fix-03%5D%2Fdata%2Fcaches%2Fthumbnails%2Fstorage-probe.jpg",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+      "platform": "MacIntel"
+    }
+  ],
+  "directoryResolutionPassed": true,
+  "syntheticAssetPassed": true,
+  "logAtOverride": true,
+  "webView2DirectoryObserved": null,
+  "defaultDirectoryChanges": {
+    "data": {
+      "path": "/Users/tursom/Library/Application Support/io.github.tursom.RapidRAW",
+      "rootChanged": false,
+      "added": [],
+      "removed": [],
+      "modified": [],
+      "snapshotComplete": true
+    },
+    "cache": {
+      "path": "/Users/tursom/Library/Caches/io.github.tursom.RapidRAW",
+      "rootChanged": false,
+      "added": [],
+      "removed": [],
+      "modified": [],
+      "snapshotComplete": true
+    },
+    "logs": {
+      "path": "/Users/tursom/Library/Logs/io.github.tursom.RapidRAW",
+      "rootChanged": false,
+      "added": [],
+      "removed": [],
+      "modified": [],
+      "snapshotComplete": true
+    },
+    "webkit": {
+      "path": "/Users/tursom/Library/WebKit/io.github.tursom.RapidRAW",
+      "rootChanged": false,
+      "added": [],
+      "removed": [],
+      "modified": [],
+      "snapshotComplete": true
+    },
+    "httpStorage": {
+      "path": "/Users/tursom/Library/HTTPStorages/io.github.tursom.RapidRAW",
+      "rootChanged": false,
+      "added": [],
+      "removed": [],
+      "modified": [],
+      "snapshotComplete": true
+    }
+  },
+  "snapshotComplete": true,
+  "acceptance": "Pending manual review: real thumbnail workflow, system-drive deltas, WebView data, screenshots. Linux is not target-platform acceptance."
+}

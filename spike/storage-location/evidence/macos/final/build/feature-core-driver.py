@@ -1,0 +1,9 @@
+import subprocess,json,os,time
+from pathlib import Path
+root=Path('/Users/tursom/rapidraw-storage-75.hD0dVQ')
+env=os.environ.copy();env.update({'PATH': '/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin', 'CARGO_HOME': '/Users/tursom/rapidraw-macos-test.veHEH4/runs/fixed-20261115T035952Z/cargo-home', 'CARGO_TARGET_DIR': '/Users/tursom/rapidraw-storage-75.hD0dVQ/core-target', 'TMPDIR': '/Users/tursom/rapidraw-storage-75.hD0dVQ/tmp', 'RAPIDRAW_RUNTIME_DIR': '/Users/tursom/rapidraw-storage-75.hD0dVQ/build/runtime', 'CARGO_PROFILE_DEV_DEBUG': '0', 'CARGO_PROFILE_DEV_OPT_LEVEL': '0', 'CARGO_TERM_COLOR': 'never', 'TAURI_CONFIG': '{"identifier": "io.github.tursom.RapidRAW.storage-test75"}'})
+command=["/opt/homebrew/bin/cargo","test","--manifest-path",str(root/"feature-source/spike/storage-location/core-tests/Cargo.toml"),"--offline"]
+started=time.time()
+with (root/"build/feature-core-tests.log").open("x") as log:
+ result=subprocess.run(command,cwd=root/"feature-source/src-tauri",env=env,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
+(root/"build/feature-core-result.json").write_text(json.dumps({"command":command,"exitCode":result.returncode,"startedAt":started,"finishedAt":time.time()},indent=2))
