@@ -43,3 +43,34 @@ src-tauri/libs/
 
 # bench/replay.js result dumps
 bench/out/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Build, typecheck, lint & test caches
+*.tsbuildinfo
+.eslintcache
+.vite/
+coverage/
+
+# Rust
+**/*.rs.bk
+
+# Python (helper & verification scripts)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS & temporary files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+._*
+*~
+
+# Local verification checks & evidence
+/checks/
+
