@@ -1,9 +1,13 @@
 import { useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { useUIStore } from '../store/useUIStore';
+import { useSettingsStore } from '../store/useSettingsStore';
 import { Invokes } from '../components/ui/AppProperties';
 
-export function useProductivityActions(refreshImageList: () => Promise<void>) {
+export function useProductivityActions(
+  refreshImageList: () => Promise<void>,
+  handleImageSelect: (path: string, openInEditor?: boolean) => void,
+) {
   const setUI = useUIStore((state) => state.setUI);
 
   const handleStartPanorama = useCallback(
@@ -127,14 +131,16 @@ export function useProductivityActions(refreshImageList: () => Promise<void>) {
     async (base64Data: string, firstPath: string): Promise<string> => {
       try {
         const savedPath: string = await invoke(Invokes.SaveCollage, { base64Data, firstPathStr: firstPath });
-        await refreshImageList();
+        // Desktop save_collage already registered the result in history.
+        if (useSettingsStore.getState().osPlatform === 'android') await refreshImageList();
+        else await handleImageSelect(savedPath, true);
         return savedPath;
       } catch (err) {
         console.error('Failed to save collage:', err);
         throw err;
       }
     },
-    [refreshImageList],
+    [refreshImageList, handleImageSelect],
   );
 
   return {

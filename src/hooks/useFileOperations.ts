@@ -10,6 +10,19 @@ import { JobKind, useProcessStore } from '../store/useProcessStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { ImageFlag, Invokes } from '../components/ui/AppProperties';
 import { Status } from '../components/ui/ExportImportProperties';
+import { debouncedSave } from './useEditorActions';
+
+const isDesktop = () => useSettingsStore.getState().osPlatform !== 'android';
+
+// Only strip a trailing copy ID: Unix filenames can contain a literal "?vc=".
+const sourcePath = (path: string) => path.replace(/\?vc=[a-f\d]{6}$/i, '');
+
+function canRenameFiles(paths: string[]) {
+  if (!isDesktop()) return true;
+  const { imageList, isHistoryMode } = useLibraryStore.getState();
+  const kinds = new Map(imageList.map((image) => [image.path, image.historyKind]));
+  return paths.every((path) => (isHistoryMode ? kinds.get(path) === 'local' : kinds.get(path) !== 'imported'));
+}
 
 export const transferFiles = (kind: JobKind.Copy | JobKind.Move, sourcePaths: string[], destinationFolder: string) =>
   useProcessStore
@@ -24,6 +37,7 @@ export function useFileOperations(
   handleImageSelect: (path: string, openInEditor?: boolean) => void,
   handleBackToLibrary: () => void,
   sortedImageList: any[],
+  handleRemoveFromHistory: (paths: string[]) => void,
 ) {
   const { t } = useTranslation();
 
@@ -37,6 +51,8 @@ export function useFileOperations(
   const executeDelete = useCallback(
     async (pathsToDelete: Array<string>, options = { includeAssociated: false }) => {
       if (!pathsToDelete || pathsToDelete.length === 0) return;
+      // Also covers legacy library menus, associated-file actions and culling.
+      if (isDesktop()) return handleRemoveFromHistory(pathsToDelete);
 
       const { libraryActivePath, setLibrary } = useLibraryStore.getState();
       const { selectedImage } = useEditorStore.getState();
@@ -110,11 +126,17 @@ export function useFileOperations(
         toast.error(`Failed to delete files: ${err}`);
       }
     },
-    [refreshImageList, handleBackToLibrary, sortedImageList, handleImageSelect],
+    [refreshImageList, handleBackToLibrary, sortedImageList, handleImageSelect, handleRemoveFromHistory],
   );
 
   const handleDeleteSelected = useCallback(() => {
     const { multiSelectedPaths, imageList } = useLibraryStore.getState();
+    if (isDesktop()) {
+      const active = useUIStore.getState().activeView === 'editor' ? useEditorStore.getState().selectedImage : null;
+      if (multiSelectedPaths.length) handleRemoveFromHistory(multiSelectedPaths);
+      else if (active) handleRemoveFromHistory([active.path]);
+      return;
+    }
     const { setUI } = useUIStore.getState();
 
     const pathsToDelete = multiSelectedPaths;
@@ -155,11 +177,17 @@ export function useFileOperations(
         title: modalTitle,
       },
     });
-  }, [executeDelete]);
+  }, [executeDelete, handleRemoveFromHistory]);
 
   const handleDeleteRejected = useCallback(() => {
     const { imageList } = useLibraryStore.getState();
     const rejectedPaths = imageList.filter((image) => image.flag === ImageFlag.Reject).map((image) => image.path);
+
+    if (isDesktop()) {
+      if (rejectedPaths.length) handleRemoveFromHistory(rejectedPaths);
+      else toast.info(t('library.reject.noneToRemove', 'There are no rejected images to remove.'));
+      return;
+    }
 
     if (rejectedPaths.length === 0) {
       toast.info(t('library.reject.noneToDelete'));
@@ -186,7 +214,7 @@ export function useFileOperations(
         title: t('library.reject.deleteTitle'),
       },
     });
-  }, [executeDelete, t]);
+  }, [executeDelete, handleRemoveFromHistory, t]);
 
   const handleCreateFolder = useCallback(
     async (folderName: string) => {
@@ -204,6 +232,27 @@ export function useFileOperations(
     [refreshAllFolderTrees],
   );
 
+  const refreshAfterRename = useCallback(
+    async (renamePath: (path: string) => string) => {
+      const { libraryActivePath, selectionAnchorPath, multiSelectedPaths, setLibrary, isHistoryMode } =
+        useLibraryStore.getState();
+      // History refresh filters the selection against the new index.
+      setLibrary({
+        libraryActivePath: libraryActivePath && renamePath(libraryActivePath),
+        selectionAnchorPath: selectionAnchorPath && renamePath(selectionAnchorPath),
+        multiSelectedPaths: multiSelectedPaths.map(renamePath),
+      });
+      await refreshImageList();
+      if (useLibraryStore.getState().isHistoryMode !== isHistoryMode) return;
+
+      const selected = useEditorStore.getState().selectedImage?.path;
+      if (selected && renamePath(selected) !== selected) {
+        await handleImageSelect(renamePath(selected), useUIStore.getState().activeView === 'editor');
+      }
+    },
+    [refreshImageList, handleImageSelect],
+  );
+
   const handleRenameFolder = useCallback(
     async (newName: string) => {
       const { folderActionTarget } = useUIStore.getState();
@@ -215,11 +264,13 @@ export function useFileOperations(
           const oldPath = folderActionTarget;
           const trimmedNewName = newName.trim();
 
+          if (isDesktop()) await debouncedSave.flush();
           await invoke(Invokes.RenameFolder, { path: oldPath, newName: trimmedNewName });
 
           const parentDir = getParentDir(oldPath);
           const separator = oldPath.includes('/') ? '/' : '\\';
-          const newPath = parentDir ? `${parentDir}${separator}${trimmedNewName}` : trimmedNewName;
+          const hasParent = parentDir || (isDesktop() && oldPath.startsWith(separator));
+          const newPath = hasParent ? `${parentDir}${separator}${trimmedNewName}` : trimmedNewName;
 
           const isInRenamedFolder = (p: string) =>
             p === oldPath || p.startsWith(`${oldPath}/`) || p.startsWith(`${oldPath}\\`);
@@ -249,13 +300,14 @@ export function useFileOperations(
             handleSettingsChange(newAppSettings);
           }
 
+          if (isDesktop() && useLibraryStore.getState().isHistoryMode) await refreshAfterRename(renamePath);
           await refreshAllFolderTrees();
         } catch (err) {
           toast.error(`Failed to rename folder: ${err}`);
         }
       }
     },
-    [refreshAllFolderTrees],
+    [refreshAllFolderTrees, refreshAfterRename],
   );
 
   const handleSaveRename = useCallback(
@@ -264,12 +316,28 @@ export function useFileOperations(
       const { selectedImage } = useEditorStore.getState();
       const { libraryActivePath, setLibrary } = useLibraryStore.getState();
 
-      if (renameTargetPaths.length > 0 && nameTemplate) {
+      if (renameTargetPaths.length > 0 && nameTemplate && canRenameFiles(renameTargetPaths)) {
         try {
+          if (isDesktop()) await debouncedSave.flush();
           const newPaths: Array<string> = await invoke(Invokes.RenameFiles, {
             nameTemplate,
             paths: renameTargetPaths,
           });
+
+          if (isDesktop()) {
+            // rename_files returns one path per input, including its original VC suffix.
+            // Other copies of that source move too, even if they weren't selected.
+            const renamed = new Map<string, string>();
+            renameTargetPaths.forEach((path, index) => {
+              if (newPaths[index]) renamed.set(sourcePath(path), sourcePath(newPaths[index]));
+            });
+            await refreshAfterRename((path) => {
+              const source = sourcePath(path);
+              const next = renamed.get(source);
+              return next ? next + path.slice(source.length) : path;
+            });
+            return;
+          }
 
           await refreshImageList();
 
@@ -294,15 +362,18 @@ export function useFileOperations(
           setLibrary({ multiSelectedPaths: newPaths });
         } catch (err) {
           toast.error(`Failed to rename files: ${err}`);
+        } finally {
+          setUI({ renameTargetPaths: [] });
         }
+      } else {
+        setUI({ renameTargetPaths: [] });
       }
-      setUI({ renameTargetPaths: [] });
     },
-    [refreshImageList, handleImageSelect, handleBackToLibrary],
+    [refreshImageList, handleImageSelect, handleBackToLibrary, refreshAfterRename],
   );
 
   const handleRenameFiles = useCallback((paths: Array<string>) => {
-    if (paths && paths.length > 0) {
+    if (paths && paths.length > 0 && canRenameFiles(paths)) {
       useUIStore.getState().setUI({ renameTargetPaths: paths, isRenameFileModalOpen: true });
     }
   }, []);

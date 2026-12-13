@@ -131,7 +131,9 @@ export default function LibraryView({
       <div className="flex-1 flex flex-col min-w-0 gap-2">
         {activeView === 'community' ? (
           <CommunityPage
-            onBackToLibrary={() => setUI({ activeView: 'library' })}
+            onBackToLibrary={() =>
+              setUI({ activeView: useLibraryStore.getState().isHistoryMode ? 'editor' : 'library' })
+            }
             supportedTypes={supportedTypes}
             imageList={sortedImageList}
             currentFolderPath={currentFolderPath}

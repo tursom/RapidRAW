@@ -37,6 +37,8 @@ interface LibraryState {
   expandedAlbumGroups: Set<string>;
 
   // Images & Selection
+  isHistoryMode: boolean;
+  historyScrollRequest: number;
   imageList: Array<ImageFile>;
   imageRatings: Record<string, number>;
   exifByPath: Record<string, Record<string, string>>;
@@ -81,6 +83,8 @@ export const useLibraryStore = create<LibraryState>((set) => ({
   activeAlbumId: null,
   expandedAlbumGroups: new Set<string>(),
 
+  isHistoryMode: false,
+  historyScrollRequest: 0,
   imageList: [],
   imageRatings: {},
   exifByPath: {},

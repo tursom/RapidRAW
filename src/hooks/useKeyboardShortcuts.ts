@@ -144,14 +144,14 @@ export const useKeyboardShortcuts = ({
         },
       },
       copy_files: {
-        shouldFire: (s: any) => s.library.multiSelectedPaths.length > 0,
+        shouldFire: (s: ShortcutState) => !s.library.isHistoryMode && s.library.multiSelectedPaths.length > 0,
         execute: (e: any, s: any) => {
           e.preventDefault();
           s.process.setProcess({ copiedFilePaths: s.library.multiSelectedPaths });
         },
       },
       paste_files: {
-        shouldFire: () => true,
+        shouldFire: (s: ShortcutState) => !s.library.isHistoryMode,
         execute: (e: any) => {
           e.preventDefault();
           handlePasteFiles('copy');
@@ -758,6 +758,8 @@ export const useKeyboardShortcuts = ({
 
     const handleKeyDown = (event: KeyboardEvent) => {
       const state = getStoreState();
+
+      if (state.library.isHistoryMode && event.code === 'Escape' && document.querySelector('[role="menu"]')) return;
 
       const isModalOpen =
         (state.settings.osPlatform !== 'android' && useStorageLocationStore.getState().dialog !== null) ||

@@ -73,7 +73,7 @@ const loadExifForImages = async (
       }
     }
 
-    if (generation !== exifLoadGeneration) return;
+    if (generation !== exifLoadGeneration || useLibraryStore.getState().isHistoryMode) return;
     setLibrary({ imageList: files, exifByPath: knownExif });
   } else {
     setLibrary({ imageList: files, exifByPath: knownExif });
@@ -117,6 +117,7 @@ export function useAppNavigation({ clearThumbnailQueue, refs }: AppNavigationPro
 
   const handleGoHome = useCallback(() => {
     useLibraryStore.getState().setLibrary({
+      isHistoryMode: false,
       rootPaths: [],
       currentFolderPath: null,
       activeAlbumId: null,
@@ -131,6 +132,7 @@ export function useAppNavigation({ clearThumbnailQueue, refs }: AppNavigationPro
   }, []);
 
   const handleBackToLibrary = useCallback(() => {
+    if (useSettingsStore.getState().osPlatform !== 'android') imageSelectGeneration++;
     const { selectedImage } = useEditorStore.getState();
     const { setLibrary } = useLibraryStore.getState();
     const { setUI } = useUIStore.getState();
@@ -233,7 +235,7 @@ export function useAppNavigation({ clearThumbnailQueue, refs }: AppNavigationPro
         compactEditorPanelHeightOverride: null,
       });
 
-      if (isFrontendCached) {
+      if (cached && isFrontendCached) {
         setEditor({
           selectedImage: {
             ...cached.selectedImage,
@@ -360,7 +362,7 @@ export function useAppNavigation({ clearThumbnailQueue, refs }: AppNavigationPro
       if (!preserveEditor) {
         await invoke('cancel_thumbnail_generation');
         clearThumbnailQueue();
-        setLibrary({ isViewLoading: true, activeAlbumId: null, libraryScrollTop: 0 });
+        setLibrary({ isHistoryMode: false, isViewLoading: true, activeAlbumId: null, libraryScrollTop: 0 });
         setProcess({ thumbnails: {}, mediumThumbnails: {} });
         globalImageCache.clear();
         setUI({ activeView: 'library' });
@@ -467,7 +469,7 @@ export function useAppNavigation({ clearThumbnailQueue, refs }: AppNavigationPro
       if (!preserveEditor) {
         await invoke('cancel_thumbnail_generation');
         clearThumbnailQueue();
-        setLibrary({ libraryScrollTop: 0 });
+        setLibrary({ isHistoryMode: false, libraryScrollTop: 0 });
         globalImageCache.clear();
         setUI({ activeView: 'library' });
       }

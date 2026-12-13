@@ -63,6 +63,7 @@ import { useAppContextMenus } from './hooks/useAppContextMenus';
 import { useSortedLibrary } from './hooks/useSortedLibrary';
 import { useImagePreloader } from './hooks/useImagePreloader';
 import { useAppNavigation } from './hooks/useAppNavigation';
+import { useHistoryLibrary } from './hooks/useHistoryLibrary';
 import { useExternalEditSession } from './hooks/useExternalEditSession';
 import ExternalEditBar from './components/ui/ExternalEditBar';
 import { Status } from './components/ui/ExportImportProperties';
@@ -276,16 +277,6 @@ function App() {
     currentPath?: string;
   }>({});
 
-  useAppInitialization({
-    preloadedDataRef,
-    thumbnailSize,
-    setThumbnailSize,
-    thumbnailAspectRatio,
-    setThumbnailAspectRatio,
-    libraryViewMode,
-    setLibraryViewMode,
-  });
-
   const isAndroid = osPlatform === 'android';
   const COMPACT_EDITOR_MAX_WIDTH = 900;
   const ANDROID_COMPACT_MAX_WIDTH = 600;
@@ -369,8 +360,8 @@ function App() {
 
   const {
     handleGoHome,
-    handleBackToLibrary,
-    handleImageSelect,
+    handleBackToLibrary: backToGallery,
+    handleImageSelect: selectImage,
     handleSelectSubfolder,
     handleSelectAlbum,
     handleOpenFolder,
@@ -382,11 +373,25 @@ function App() {
     refs: navigationRefs,
   });
 
+  const { initializeHistory, refreshHistory, handleImageSelect, handleBackToLibrary, handleRemoveFromHistory } =
+    useHistoryLibrary(selectImage, backToGallery);
+
+  useAppInitialization({
+    initializeHistory,
+    preloadedDataRef,
+    thumbnailSize,
+    setThumbnailSize,
+    thumbnailAspectRatio,
+    setThumbnailAspectRatio,
+    libraryViewMode,
+    setLibraryViewMode,
+  });
+
   const {
     externalEditSession,
     isFinishing: isExternalEditFinishing,
     finishExternalEdit,
-  } = useExternalEditSession(handleImageSelect);
+  } = useExternalEditSession((path) => handleImageSelect(path, true, true));
 
   const {
     handleRate,
@@ -410,6 +415,7 @@ function App() {
   useImagePreloader(sortedImageList);
 
   const handleLibraryRefresh = useCallback(async () => {
+    if (useLibraryStore.getState().isHistoryMode) return refreshHistory();
     if (currentFolderPath) {
       if (currentFolderPath.startsWith('Album: ')) {
         const { activeAlbumId, albumTree } = useLibraryStore.getState();
@@ -433,7 +439,17 @@ function App() {
         await handleSelectSubfolder(currentFolderPath, false, undefined, false, true);
       }
     }
-  }, [currentFolderPath, handleSelectSubfolder, handleSelectAlbum]);
+  }, [currentFolderPath, handleSelectSubfolder, handleSelectAlbum, refreshHistory]);
+
+  // Returning to the transitional gallery must also pick up renames and copies made in the editor.
+  const historyActive = useLibraryStore((state) => state.isHistoryMode);
+  const wasHistoryActive = useRef(false);
+  useEffect(() => {
+    if (wasHistoryActive.current && !historyActive && currentFolderPath && activeView === 'library') {
+      void handleLibraryRefresh();
+    }
+    wasHistoryActive.current = historyActive;
+  }, [historyActive, currentFolderPath, activeView, handleLibraryRefresh]);
 
   const {
     executeDelete,
@@ -452,6 +468,7 @@ function App() {
     handleImageSelect,
     handleBackToLibrary,
     sortedImageList,
+    handleRemoveFromHistory,
   );
 
   const {
@@ -462,7 +479,7 @@ function App() {
     handleSaveCollage,
     handleStartFocusStack,
     handleSaveFocusStack,
-  } = useProductivityActions(handleLibraryRefresh);
+  } = useProductivityActions(handleLibraryRefresh, handleImageSelect);
 
   const {
     handleEditorContextMenu,
@@ -471,6 +488,7 @@ function App() {
     handleAlbumTreeContextMenu,
     handleMainLibraryContextMenu,
   } = useAppContextMenus({
+    handleRemoveFromHistory,
     handleImageSelect,
     handleBackToLibrary,
     handleLibraryRefresh,
@@ -864,6 +882,7 @@ function App() {
     setActiveImageDragItem(null);
     const { active, over } = e;
 
+    if (active.data.current?.type === 'library-image' && useLibraryStore.getState().isHistoryMode) return;
     if (active.data.current?.type === 'layout-tab' && isHistoryMode(osPlatform) && layoutMode === 'full') return;
 
     if (active.data.current?.type === 'layout-tab' && over?.data.current?.type === 'layout-region') {

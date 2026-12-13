@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo, memo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, memo } from 'react';
 import { Image as ImageIcon, Star, SlidersHorizontal, Loader2, Pause } from 'lucide-react';
 import clsx from 'clsx';
-import { Grid, useGridCallbackRef } from 'react-window';
+import { type CellComponentProps, Grid, useGridCallbackRef } from 'react-window';
 import { useTranslation } from 'react-i18next';
 import { ImageFile, ImageFlag, SelectedImage, ThumbnailAspectRatio, GroupingMode } from '../ui/AppProperties';
 import FlagBadges from '../ui/FlagBadges';
@@ -15,6 +15,7 @@ import { useDraggable } from '@dnd-kit/core';
 
 const HORIZONTAL_PADDING = 4;
 const ITEM_GAP = 8;
+const HISTORY_ASPECT_RATIO = 118 / 78;
 
 interface ImageLayer {
   id: string;
@@ -23,14 +24,16 @@ interface ImageLayer {
 }
 
 interface ItemData {
+  isHistoryMode: boolean;
   imageList: ImageFile[];
-  imageRatings: any;
+  imageRatings?: Record<string, number> | null;
   selectedPath: string | undefined;
   multiSelectedPaths: string[];
+  multiSelectedSet: Set<string>;
   thumbnailAspectRatio: ThumbnailAspectRatio;
   onRequestThumbnails?: (paths: string[]) => void;
-  onContextMenu?: (event: any, path: string) => void;
-  onImageSelect?: (path: string, event: any) => void;
+  onContextMenu?: (event: React.MouseEvent, path: string) => void;
+  onImageSelect?: (path: string, event: React.MouseEvent) => void;
   itemHeight: number;
   setRatio: (path: string, ratio: number) => void;
 }
@@ -38,27 +41,29 @@ interface ItemData {
 const FilmstripThumbnail = memo(
   ({
     imageFile,
+    isHistoryMode,
     rating,
     isActive,
     isSelected,
     onContextMenu,
     onImageSelect,
     thumbnailAspectRatio,
-    itemHeight: _itemHeight,
     setRatio,
   }: {
     imageFile: ImageFile;
+    isHistoryMode: boolean;
     rating: number;
     isActive: boolean;
     isSelected: boolean;
-    onContextMenu?: (event: any, path: string) => void;
-    onImageSelect?: (path: string, event: any) => void;
+    onContextMenu?: ItemData['onContextMenu'];
+    onImageSelect?: ItemData['onImageSelect'];
     thumbnailAspectRatio: ThumbnailAspectRatio;
-    itemHeight: number;
     setRatio: (path: string, ratio: number) => void;
   }) => {
     const { t } = useTranslation();
-    const thumbData = useProcessStore((s) => s.thumbnails[imageFile.path]);
+    const thumbData = useProcessStore((s) =>
+      isHistoryMode ? s.thumbnails[imageFile.path] || s.mediumThumbnails[imageFile.path] : s.thumbnails[imageFile.path],
+    );
     const isAiPending = useProcessStore((s) => !!s.aiPendingPaths[imageFile.path]);
     const isAiPaused = useProcessStore((s) => s.aiJobs.paused);
 
@@ -89,11 +94,13 @@ const FilmstripThumbnail = memo(
 
     const colorTag = tags?.find((t: string) => t.startsWith('color:'))?.substring(6);
     const colorLabel = COLOR_LABELS.find((c: Color) => c.name === colorTag);
-    const isVirtualCopy = path.includes('?vc=');
+    const isVirtualCopy = isHistoryMode ? imageFile.is_virtual_copy : path.includes('?vc=');
+    const isImported = isHistoryMode && imageFile.historyKind === 'imported';
+    const isMissing = isHistoryMode && imageFile.historyMissing;
     const displayEditIcon = useSettingsStore((s) => s.appSettings?.displayEditIcon ?? true);
     const showEditIcon = isEdited && displayEditIcon;
 
-    const hasEditIcon = !!showEditIcon;
+    const hasEditIcon = !isHistoryMode && !!showEditIcon;
     const hasColorLabel = !!colorLabel;
     const isRejected = flag === ImageFlag.Reject;
     const hasRating = rating > 0 && !isRejected;
@@ -107,6 +114,7 @@ const FilmstripThumbnail = memo(
       filename.length > 40 ? filename.substring(0, 20) + '...' + filename.substring(filename.length - 17) : filename;
 
     useEffect(() => {
+      if (isHistoryMode) return;
       const needsCalculation =
         thumbnailAspectRatio === ThumbnailAspectRatio.Contain ||
         thumbnailAspectRatio === ThumbnailAspectRatio.Justified;
@@ -125,7 +133,7 @@ const FilmstripThumbnail = memo(
         };
         img.src = thumbData;
       }
-    }, [thumbData, thumbnailAspectRatio, path, setRatio]);
+    }, [isHistoryMode, thumbData, thumbnailAspectRatio, path, setRatio]);
 
     useEffect(() => {
       if (!thumbData) {
@@ -167,7 +175,9 @@ const FilmstripThumbnail = memo(
     }, []);
 
     const ringClass = isActive
-      ? 'ring-2 ring-accent shadow-md'
+      ? isHistoryMode
+        ? 'ring-2 ring-white shadow-md'
+        : 'ring-2 ring-accent shadow-md'
       : isSelected
         ? 'ring-2 ring-gray-400'
         : 'hover:ring-2 hover:ring-hover-color';
@@ -185,11 +195,12 @@ const FilmstripThumbnail = memo(
           ringClass,
           isDragging && 'opacity-50 ring-2 ring-accent z-50',
         )}
-        onClick={(e: any) => {
+        aria-current={isHistoryMode && isActive ? 'true' : undefined}
+        onClick={(e) => {
           e.stopPropagation();
           onImageSelect?.(path, e);
         }}
-        onContextMenu={(e: any) => onContextMenu?.(e, path)}
+        onContextMenu={(e) => onContextMenu?.(e, path)}
         style={{
           zIndex: isDragging ? 50 : isActive ? 2 : isSelected ? 1 : 'auto',
         }}
@@ -243,7 +254,29 @@ const FilmstripThumbnail = memo(
           )}
         />
 
-        <div className="absolute top-1 right-1 flex items-center justify-end z-10 pointer-events-none">
+        <div
+          className={clsx(
+            'absolute top-1 right-1 flex items-center justify-end z-10 pointer-events-none',
+            (isImported || isMissing) && 'left-1 flex-wrap gap-y-0.5',
+          )}
+        >
+          {(isImported || isMissing) && (
+            <div className="mr-auto flex min-w-0 gap-0.5 text-[10px] leading-4 text-white pointer-events-auto">
+              {isImported && (
+                <span className="truncate rounded bg-black/70 px-1.5" data-tooltip={t('historyStrip.imported')}>
+                  {t('historyStrip.imported')}
+                </span>
+              )}
+              {isMissing && (
+                <span
+                  className="truncate rounded bg-[#ffd479] px-1.5 text-black"
+                  data-tooltip={t('historyStrip.missing')}
+                >
+                  {t('historyStrip.missing')}
+                </span>
+              )}
+            </div>
+          )}
           <div
             className={clsx(
               'rounded-full h-5 px-1.5 flex items-center justify-center gap-0 shadow-md bg-black/30 pointer-events-auto transition-all duration-200 ease-out origin-top-right',
@@ -304,11 +337,27 @@ const FilmstripThumbnail = memo(
           </div>
         </div>
 
+        {isHistoryMode && showEditIcon && (
+          <div
+            className="absolute bottom-1 right-1 z-10 flex size-[18px] items-center justify-center rounded bg-black/70 text-white"
+            data-tooltip={t('historyStrip.edited')}
+            role="img"
+            aria-label={t('historyStrip.edited')}
+          >
+            <SlidersHorizontal size={12} />
+          </div>
+        )}
+
         {isVirtualCopy && (
           <>
-            <div className="absolute bottom-0 right-0 w-1/2 h-1/2 bg-linear-to-tl from-black/30 via-black/0 to-transparent pointer-events-none z-0" />
+            <div
+              className={clsx(
+                'absolute bottom-0 w-1/2 h-1/2 from-black/30 via-black/0 to-transparent pointer-events-none z-0',
+                isHistoryMode ? 'left-0 bg-linear-to-tr' : 'right-0 bg-linear-to-tl',
+              )}
+            />
 
-            <div className="absolute bottom-1 right-1 z-10">
+            <div className={clsx('absolute bottom-1 z-10', isHistoryMode ? 'left-1' : 'right-1')}>
               <Text
                 as="div"
                 variant={TextVariants.small}
@@ -330,6 +379,7 @@ const FilmstripThumbnail = memo(
 const FilmstripCell = ({
   columnIndex,
   style,
+  isHistoryMode,
   imageList,
   imageRatings,
   selectedPath,
@@ -339,7 +389,7 @@ const FilmstripCell = ({
   onImageSelect,
   itemHeight,
   setRatio,
-}: any) => {
+}: CellComponentProps<ItemData>) => {
   const imageFile = imageList[columnIndex];
   const fullWidth = style.width as number;
   const contentWidth = fullWidth - ITEM_GAP;
@@ -358,13 +408,13 @@ const FilmstripCell = ({
       <div style={{ width: contentWidth, height: itemHeight }}>
         <FilmstripThumbnail
           imageFile={imageFile}
+          isHistoryMode={isHistoryMode}
           rating={imageRatings?.[imageFile.path] || 0}
           isActive={selectedPath === imageFile.path}
           isSelected={multiSelectedSet.has(imageFile.path)}
           onContextMenu={onContextMenu}
           onImageSelect={onImageSelect}
           thumbnailAspectRatio={thumbnailAspectRatio}
-          itemHeight={itemHeight}
           setRatio={setRatio}
         />
       </div>
@@ -381,10 +431,15 @@ const FilmstripList = ({
   width: number;
   data: Omit<ItemData, 'itemHeight' | 'setRatio'> & {
     clickTriggeredScroll: React.RefObject<boolean>;
-    multiSelectedSet: Set<string>;
   };
 }) => {
   const [gridHandle, setGridHandle] = useGridCallbackRef();
+  const historyList = data.isHistoryMode ? data.imageList : null;
+  const historyScrollRequest = useLibraryStore((s) => (s.isHistoryMode ? s.historyScrollRequest : 0));
+  const historyIndex = useMemo(
+    () => historyList?.findIndex((image) => image.path === data.selectedPath) ?? -1,
+    [historyList, data.selectedPath],
+  );
   const ratioMapRef = useRef<Record<string, number>>({});
   const [ratioMapVersion, setRatioMapVersion] = useState(0);
   const visibleRange = useRef({ start: 0, stop: 0 });
@@ -395,15 +450,23 @@ const FilmstripList = ({
   currentDataRef.current = data;
   const pendingResizeRef = useRef<number | null>(null);
   const isAnimatingScroll = useRef(false);
-  const scrollAnimationTimeout = useRef<any>(null);
+  const scrollAnimationTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingScrollTarget = useRef<number | null>(null);
   const hasCompletedInitialScroll = useRef(false);
-  const [isRevealed, setIsRevealed] = useState(false);
+  const [isRevealed, setIsRevealed] = useState(data.isHistoryMode);
+
+  // History cells have stable bounds, even before their images load. Reopening the
+  // same path must scroll again, but metadata-only updates must not steal scroll.
+  useLayoutEffect(() => {
+    if (historyIndex < 0 || !gridHandle?.element) return;
+    gridHandle.scrollToColumn({ index: historyIndex, align: 'center', behavior: 'instant' });
+  }, [gridHandle, historyIndex, data.selectedPath, historyScrollRequest, height, width]);
 
   useEffect(() => {
+    if (data.isHistoryMode) return;
     const timer = setTimeout(() => setIsRevealed(true), 800);
     return () => clearTimeout(timer);
-  }, []);
+  }, [data.isHistoryMode]);
 
   useEffect(() => {
     if (isRevealed) return;
@@ -428,6 +491,7 @@ const FilmstripList = ({
   }, [ratioMapVersion, data.selectedPath, data.imageList, data.thumbnailAspectRatio, gridHandle, isRevealed]);
 
   const itemHeight = useMemo(() => {
+    if (data.isHistoryMode) return Math.max(20, height - 18);
     const baseHeight = Math.max(20, height - 20);
     const expandedHeight = Math.max(20, height - 8);
 
@@ -445,7 +509,7 @@ const FilmstripList = ({
     }
 
     return baseHeight;
-  }, [data.imageList, data.thumbnailAspectRatio, height, width, ratioMapVersion]);
+  }, [data.isHistoryMode, data.imageList, data.thumbnailAspectRatio, height, width, ratioMapVersion]);
 
   const getColumnWidth = useCallback(
     (index: number) => {
@@ -460,12 +524,13 @@ const FilmstripList = ({
   );
 
   useEffect(() => {
+    if (data.isHistoryMode) return;
     isReadyForSmooth.current = false;
     const timer = setTimeout(() => {
       isReadyForSmooth.current = true;
     }, 500);
     return () => clearTimeout(timer);
-  }, []);
+  }, [data.isHistoryMode]);
 
   useEffect(() => {
     if (!isReadyForSmooth.current) {
@@ -502,9 +567,10 @@ const FilmstripList = ({
   }, []);
 
   useEffect(() => {
+    if (data.isHistoryMode) return;
     ratioMapRef.current = {};
     setRatioMapVersion((v) => v + 1);
-  }, [data.thumbnailAspectRatio]);
+  }, [data.isHistoryMode, data.thumbnailAspectRatio]);
 
   const onCellsRendered = useCallback(
     (
@@ -519,21 +585,21 @@ const FilmstripList = ({
       const currentData = currentDataRef.current;
       if (!currentData.onRequestThumbnails) return;
 
-      const cached = useProcessStore.getState().thumbnails;
+      const { thumbnails, mediumThumbnails } = useProcessStore.getState();
       const pathsToRequest: string[] = [];
 
       for (let i = allCells.columnStartIndex; i <= allCells.columnStopIndex; i++) {
         const img = currentData.imageList[i];
-        if (img && !cached[img.path]) {
-          pathsToRequest.push(img.path);
-        }
+        if (!img || thumbnails[img.path]) continue;
+        if (historyList && (img.historyMissing || mediumThumbnails[img.path])) continue;
+        pathsToRequest.push(img.path);
       }
 
       if (pathsToRequest.length > 0) {
         currentData.onRequestThumbnails(pathsToRequest);
       }
     },
-    [],
+    [historyList],
   );
 
   const isItemVisible = useCallback((index: number) => {
@@ -578,6 +644,7 @@ const FilmstripList = ({
   );
 
   useEffect(() => {
+    if (data.isHistoryMode) return;
     const currentPath = data.selectedPath;
 
     if (currentPath && gridHandle) {
@@ -602,7 +669,15 @@ const FilmstripList = ({
         }
       }
     }
-  }, [data.selectedPath, data.imageList, isItemVisible, data.clickTriggeredScroll, performSafeScroll, gridHandle]);
+  }, [
+    data.isHistoryMode,
+    data.selectedPath,
+    data.imageList,
+    isItemVisible,
+    data.clickTriggeredScroll,
+    performSafeScroll,
+    gridHandle,
+  ]);
 
   const setRatio = useCallback((path: string, ratio: number) => {
     if (Math.abs((ratioMapRef.current[path] || 0) - ratio) > 0.01) {
@@ -640,7 +715,7 @@ const FilmstripList = ({
         rowCount={1}
         rowHeight={height}
         columnCount={data.imageList.length}
-        columnWidth={getColumnWidth}
+        columnWidth={data.isHistoryMode ? Math.round(itemHeight * HISTORY_ASPECT_RATIO) + ITEM_GAP : getColumnWidth}
         cellComponent={FilmstripCell}
         cellProps={cellProps}
         className="custom-scrollbar"
@@ -648,7 +723,7 @@ const FilmstripList = ({
         onWheel={(e: React.WheelEvent<HTMLDivElement>) => {
           if (e.deltaY !== 0 && Math.abs(e.deltaX) < Math.abs(e.deltaY)) {
             e.currentTarget.scrollLeft += e.deltaY;
-            e.preventDefault();
+            if (!data.isHistoryMode) e.preventDefault();
           }
         }}
         onCellsRendered={onCellsRendered}
@@ -660,13 +735,13 @@ const FilmstripList = ({
 
 interface FilmStripProps {
   imageList: Array<ImageFile>;
-  imageRatings: any;
+  imageRatings?: ItemData['imageRatings'];
   isLoading: boolean;
   multiSelectedPaths: Array<string>;
   onClearSelection?(): void;
-  onContextMenu?(event: any, path: string): void;
-  onEmptyAreaContextMenu?(event: any): void;
-  onImageSelect?(path: string, event: any): void;
+  onContextMenu?: ItemData['onContextMenu'];
+  onEmptyAreaContextMenu?(event: React.MouseEvent): void;
+  onImageSelect?: ItemData['onImageSelect'];
   onRequestThumbnails?(paths: string[]): void;
   selectedImage?: SelectedImage;
   thumbnailAspectRatio: ThumbnailAspectRatio;
@@ -704,7 +779,10 @@ export default function Filmstrip({
     return () => ro.disconnect();
   }, []);
 
-  const groupingMode: GroupingMode = useSettingsStore((s) => s.appSettings?.grouping) ?? 'off';
+  const isHistoryMode = useLibraryStore((s) => s.isHistoryMode);
+  const groupingMode: GroupingMode = useSettingsStore((s) =>
+    isHistoryMode ? 'off' : (s.appSettings?.grouping ?? 'off'),
+  );
   const fullImageList = useLibraryStore((s) => (groupingMode === 'off' ? null : s.imageList));
 
   const filmstripActivePath = useMemo(() => {
@@ -723,7 +801,7 @@ export default function Filmstrip({
   const onImageSelectRef = useRef(onImageSelect);
   onImageSelectRef.current = onImageSelect;
 
-  const handleImageSelect = useCallback((path: string, event: any) => {
+  const handleImageSelect = useCallback((path: string, event: React.MouseEvent) => {
     if (path !== selectedPathRef.current) {
       clickTriggeredScroll.current = true;
     }
@@ -734,6 +812,7 @@ export default function Filmstrip({
 
   const listData = useMemo(
     () => ({
+      isHistoryMode,
       imageList,
       imageRatings,
       selectedPath: filmstripActivePath,
@@ -746,6 +825,7 @@ export default function Filmstrip({
       clickTriggeredScroll,
     }),
     [
+      isHistoryMode,
       imageList,
       imageRatings,
       filmstripActivePath,
@@ -759,6 +839,10 @@ export default function Filmstrip({
   );
 
   const handleContextMenu = (e: React.MouseEvent) => {
+    if (isHistoryMode) {
+      e.preventDefault();
+      return;
+    }
     const target = e.target as HTMLElement;
     if (!target.closest('button')) {
       onEmptyAreaContextMenu?.(e);
@@ -767,7 +851,9 @@ export default function Filmstrip({
 
   return (
     <div ref={containerRef} className="h-full w-full" onClick={onClearSelection} onContextMenu={handleContextMenu}>
-      {size.height > 0 && size.width > 0 && <FilmstripList height={size.height} width={size.width} data={listData} />}
+      {size.height > 0 && size.width > 0 && (
+        <FilmstripList key={String(isHistoryMode)} height={size.height} width={size.width} data={listData} />
+      )}
     </div>
   );
 }

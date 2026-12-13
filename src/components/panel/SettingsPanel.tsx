@@ -2438,12 +2438,14 @@ export default function SettingsPanel({
                     </div>
                   </div>
 
-                  <div className="p-6 bg-surface rounded-xl shadow-md">
-                    <Text variant={TextVariants.title} color={TextColors.accent} className="mb-5">
-                      {t('settings.processing.editIn.title')}
-                    </Text>
-                    <EditInAppsSettings appSettings={appSettings} onSettingsChange={onSettingsChange} />
-                  </div>
+                  {osPlatform === 'android' && (
+                    <div className="p-6 bg-surface rounded-xl shadow-md">
+                      <Text variant={TextVariants.title} color={TextColors.accent} className="mb-5">
+                        {t('settings.processing.editIn.title')}
+                      </Text>
+                      <EditInAppsSettings appSettings={appSettings} onSettingsChange={onSettingsChange} />
+                    </div>
+                  )}
 
                   <div className="p-6 bg-surface rounded-xl shadow-md">
                     <Text variant={TextVariants.title} color={TextColors.accent} className="mb-5">

@@ -1,4 +1,13 @@
 {
+  "historyStrip": {
+    "remove": "Remove from filmstrip",
+    "removed": "Removed from the filmstrip. Images and edits were kept.",
+    "notFound": "These images are not in the filmstrip.",
+    "error": "Could not update the filmstrip: {{error}}",
+    "imported": "Web image",
+    "edited": "Edited",
+    "missing": "Original missing"
+  },
   "storageLocation": {
     "title": "Data storage location",
     "usage": "Using {{size}}.",
@@ -450,6 +459,7 @@
       "resetAdjustments_one": "Reset Adjustments",
       "resetAdjustments_other": "Reset Adjustments on {{count}} Images",
       "showExplorer": "Show in File Explorer",
+      "showFinder": "Show in Finder",
       "virtualCopy": "Virtual Copy"
     },
     "toasts": {
@@ -1448,6 +1458,7 @@
       "deleteMessage_other": "Are you sure you want to delete {{count}} rejected images? They will be moved to the trash.",
       "deleteTitle": "Delete Rejected Images",
       "noneToDelete": "There are no rejected images to delete.",
+      "noneToRemove": "There are no rejected images to remove.",
       "virtualCopiesWarning_one": "{{count}} virtual copy that is not rejected will also be deleted because its original is rejected.",
       "virtualCopiesWarning_other": "{{count}} virtual copies that are not rejected will also be deleted because their originals are rejected."
     },

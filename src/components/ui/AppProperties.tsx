@@ -397,6 +397,8 @@ export interface Folder {
 }
 
 export interface ImageFile {
+  historyKind?: 'local' | 'imported';
+  historyMissing?: boolean;
   is_edited: boolean;
   modified: number;
   path: string;

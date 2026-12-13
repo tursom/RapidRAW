@@ -5,7 +5,7 @@ import { useSettingsStore } from '../store/useSettingsStore';
 import { useUIStore, reconcileWorkspace } from '../store/useUIStore';
 import { useLibraryStore } from '../store/useLibraryStore';
 import { useEditorStore } from '../store/useEditorStore';
-import { useProcessStore } from '../store/useProcessStore';
+import { type ExternalEditSession, useProcessStore } from '../store/useProcessStore';
 import { THEMES, DEFAULT_THEME_ID, ThemeProps } from '../utils/themes';
 import { COPYABLE_ADJUSTMENT_KEYS, withAdjustmentLayout } from '../utils/adjustments';
 import {
@@ -23,6 +23,7 @@ import { useTranslation } from 'react-i18next';
 import { registerDataFlusher } from '../utils/pendingDataWrites';
 
 interface UseAppInitializationProps {
+  initializeHistory: () => Promise<boolean>;
   preloadedDataRef: React.RefObject<any>;
   thumbnailSize: ThumbnailSize;
   setThumbnailSize: (size: ThumbnailSize) => void;
@@ -49,6 +50,7 @@ const getDefaultLanguage = (i18nInstance: any): string => {
 };
 
 export const useAppInitialization = ({
+  initializeHistory,
   preloadedDataRef,
   thumbnailSize,
   setThumbnailSize,
@@ -58,6 +60,7 @@ export const useAppInitialization = ({
   setLibraryViewMode,
 }: UseAppInitializationProps) => {
   const isInitialMount = useRef(true);
+  const desktopStarted = useRef(false);
   const { i18n } = useTranslation();
 
   const {
@@ -170,6 +173,11 @@ export const useAppInitialization = ({
   }, [setSupportedTypes]);
 
   useEffect(() => {
+    // frontend_ready consumes the launch request. StrictMode must not start a second restoration.
+    if (useSettingsStore.getState().osPlatform !== 'android') {
+      if (desktopStarted.current) return;
+      desktopStarted.current = true;
+    }
     Promise.all([invoke(Invokes.LoadSettings), invoke<boolean>(Invokes.IsTetheringSupported).catch(() => false)])
       .then(async ([settings, isTetheringSupported]: [any, boolean]) => {
         const currentPlatform = useSettingsStore.getState().osPlatform;
@@ -251,9 +259,28 @@ export const useAppInitialization = ({
         setThumbnailSize(settings?.thumbnailSize ?? currentDefaultThumbnailSize);
         if (settings?.thumbnailAspectRatio) setThumbnailAspectRatio(settings.thumbnailAspectRatio);
 
+        const notifyReady = () =>
+          invoke<{ editSession?: ExternalEditSession; openWithFile?: string }>('frontend_ready')
+            .then((launch) => {
+              if (launch?.editSession) {
+                useProcessStore.getState().setProcess({ externalEditSession: launch.editSession });
+              } else if (launch?.openWithFile) {
+                useProcessStore.getState().setProcess({ initialFileToOpen: launch.openWithFile });
+              }
+              return Boolean(launch?.editSession || launch?.openWithFile);
+            })
+            .catch((e) => console.error('Failed to notify backend of readiness:', e));
+
+        // An explicit launch file takes priority. Do not probe the previous folder on a history startup.
+        if (!currentIsAndroid) {
+          const openingFile = await notifyReady();
+          const hasHistory = await initializeHistory();
+          if (openingFile || hasHistory) return;
+        }
+
         if (settings?.pinnedFolders && settings.pinnedFolders.length > 0) {
           try {
-            const trees = await invoke(Invokes.GetPinnedFolderTrees, {
+            const trees = await invoke<unknown[]>(Invokes.GetPinnedFolderTrees, {
               paths: settings.pinnedFolders,
               expandedFolders: settings.lastFolderState?.expandedFolders || [],
               showImageCounts: settings.enableFolderImageCounts || settings.folderTreeSort?.key === 'imageCount',
@@ -297,15 +324,7 @@ export const useAppInitialization = ({
           });
         }
 
-        invoke('frontend_ready')
-          .then((launch: any) => {
-            if (launch?.editSession) {
-              useProcessStore.getState().setProcess({ externalEditSession: launch.editSession });
-            } else if (launch?.openWithFile) {
-              useProcessStore.getState().setProcess({ initialFileToOpen: launch.openWithFile });
-            }
-          })
-          .catch((e) => console.error('Failed to notify backend of readiness:', e));
+        if (currentIsAndroid) void notifyReady();
       })
       .catch((err) => {
         console.error('Failed to load settings:', err);
@@ -322,6 +341,7 @@ export const useAppInitialization = ({
       });
   }, [
     isAndroid,
+    initializeHistory,
     setAppSettings,
     setTheme,
     setUI,

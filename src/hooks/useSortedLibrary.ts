@@ -80,6 +80,7 @@ function computeGroupedLibrary(
   options: { includeBadges: boolean } = { includeBadges: true },
 ): GroupedLibrary {
   const { imageList, imageRatings, filterCriteria, searchCriteria, sortCriteria } = libraryState;
+  if (libraryState.isHistoryMode) return { displayList: imageList, badges: null };
   const exifByPath: Record<string, Record<string, string>> = libraryState.exifByPath ?? NO_EXIF;
   const { appSettings } = settingsState;
 
@@ -325,6 +326,7 @@ export function computeSortedLibrary(libraryState: any, settingsState: any): Ima
 }
 
 export function useSortedLibrary() {
+  const isHistoryMode = useLibraryStore((state) => state.isHistoryMode);
   const imageList = useLibraryStore((state) => state.imageList);
   const imageRatings = useLibraryStore((state) => state.imageRatings);
   const filterCriteria = useLibraryStore((state) => state.filterCriteria);
@@ -335,16 +337,16 @@ export function useSortedLibrary() {
 
   const appSettings = useSettingsStore((state) => state.appSettings);
 
-  const groupingMode: GroupingMode = appSettings?.grouping ?? 'off';
+  const groupingMode: GroupingMode = isHistoryMode ? 'off' : (appSettings?.grouping ?? 'off');
   const groupEditedFiles = appSettings?.groupEditedFiles ?? true;
 
   const displayList = useMemo(() => {
     return computeGroupedLibrary(
-      { imageList, imageRatings, filterCriteria, searchCriteria, sortCriteria, exifByPath },
+      { isHistoryMode, imageList, imageRatings, filterCriteria, searchCriteria, sortCriteria, exifByPath },
       { appSettings },
       { includeBadges: false },
     ).displayList;
-  }, [imageList, sortCriteria, imageRatings, filterCriteria, searchCriteria, appSettings, exifByPath]);
+  }, [isHistoryMode, imageList, sortCriteria, imageRatings, filterCriteria, searchCriteria, appSettings, exifByPath]);
 
   const badges = useMemo(
     () => (groupingMode !== 'off' ? buildImageGroups(imageList, groupingMode, groupEditedFiles).badges : null),
