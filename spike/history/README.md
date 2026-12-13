@@ -16,6 +16,13 @@ Call `history_load` for `{version,lastActivePath,items}`. Items carry an absolut
 
 Removal never deletes imported images or edits. They are not cache files and will accumulate. Back up the active data directory as well as photos. External moves do not move the records: automatic matching requires an already missing, uniquely fingerprinted source; use explicit relocation otherwise. Uninstalling with removal of default application data can delete those records; custom locations are separate.
 
+## Review follow-up
+
+- Binary imports and desktop collage output are limited to 128 MiB of encoded image data, 32,768 pixels per edge and 64 million pixels total. Check the raw IPC length before cloning, check base64 length before decoding, then check the actual bytes and decoder dimensions before allocating the output image. Preserve the image crate's allocation budget and still decode the complete image before storing it.
+- The history and edit stores use the same rightmost virtual-copy suffix. Unix desktop paths can contain a literal `?vc=` inside a supported image name or a parent directory.
+- Validation skips unchanged entries and discards stale snapshots. Missing thumbnails can still retry without dirtying the index, and newly available thumbnails trigger a notification.
+- File rename and move check the destination against history before touching the source, including missing entries without sidecars. The history update still checks for conflicts. This preflight is not an atomic transaction with concurrent filesystem or index changes.
+
 ## Verification on Linux
 
 From the repository root, using synthetic temporary files only:
@@ -30,6 +37,8 @@ git diff --check
 ```
 
 All above passed. 76 Rust tests including 14 edit-store tests, three history tests and the isolated `central_gallery_edits` test. These cover malformed index backup, offline reload, normalization, fingerprint matching, concurrent legacy import, metadata/ratings, virtual copy creation, rename conflicts, source-directory bytes and modification times, PNG byte preservation and deduplication, removal, and thumbnail cache deletion. `history_storage_roundtrip` uses the production 7.5 copy planner and copier, checks copied edits and both thumbnail files and verifies the no-render decision for a changed import timestamp. It uses sentinel thumbnail bytes, not GPU rendering or a real GUI restart.
+
+The review follow-up reran Rust tests (79 passed), rustfmt and diff checks. New cases include oversized PNG headers and byte limits, literal path markers, unchanged and stale validation snapshots, and a missing history destination with no edit record. No new native platform tests were run.
 
 Strict Clippy without the exception failed on the two existing range loops in `focus_stacking.rs` (1917 and 1936). Repository-wide `npm run lint` reported 838 errors and 42 warnings, `npm run format:check` reported 57 files, and `npm run i18n:check` reported translation extraction differences including storage-location strings. No frontend source or locale files were changed. The runtime locale check passed for 17 locales.
 

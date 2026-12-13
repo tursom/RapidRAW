@@ -7,6 +7,34 @@ fn item(root: &Path, path: &str) -> Item {
 }
 
 #[test]
+fn virtual_source_uses_the_last_separator() {
+    let base = "/photos/?vc=folder/name?vc=literal.jpg";
+    let path = format!("{base}?vc=abcdef");
+    assert_eq!(source(&path), base);
+    assert_eq!(parse_virtual_path(&path).0, Path::new(base));
+    assert_eq!(source("/photos/plain.jpg"), "/photos/plain.jpg");
+}
+
+#[cfg(unix)]
+#[test]
+fn literal_markers_survive_index_reload() {
+    let root = Path::new("/data");
+    let base = "/data/photos/?vc=folder/name?vc=literal.jpg";
+    let copy = format!("{base}?vc=abcdef");
+    assert_eq!(source(base), base);
+    assert_eq!(parse_virtual_path(base).0, Path::new(base));
+    assert_eq!(
+        edit_store::source_key(root, base),
+        edit_store::source_key(root, &copy)
+    );
+    assert_ne!(thumbs(root, base), thumbs(root, &copy));
+    for path in [base, copy.as_str()] {
+        let stored = edit_store::to_stored_path(root, path);
+        assert_eq!(edit_store::from_stored_path(root, &stored).unwrap(), path);
+    }
+}
+
+#[test]
 fn deduplicate_and_match_only_unambiguous_missing_sources() {
     let root = Path::new("/data");
     let mut index = Index::empty();
@@ -76,7 +104,11 @@ fn history_storage_roundtrip() {
         b"broken"
     );
     let offline = base
-        .join("unmounted/image.jpg")
+        .join(if cfg!(unix) {
+            "unmounted/?vc=folder/name?vc=literal.jpg?vc=012abc"
+        } else {
+            "unmounted/image.jpg"
+        })
         .to_string_lossy()
         .into_owned();
     for p in [&imported, &copy] {
@@ -103,6 +135,17 @@ fn history_storage_roundtrip() {
     .unwrap();
     assert!(!index_path.exists());
     flush().unwrap();
+    let old = read(|idx| idx.items[0].clone()).unwrap();
+    assert_eq!(validation::apply_check(&old, &old).unwrap(), Some(false));
+    assert!(access(|s| Ok(s.pending.is_none())).unwrap());
+    let mut edited = old.clone();
+    edited.image.rating = 4;
+    assert_eq!(validation::apply_check(&old, &edited).unwrap(), Some(true));
+    assert!(access(|s| Ok(s.pending.is_some())).unwrap());
+    flush().unwrap();
+    assert_eq!(validation::apply_check(&old, &old).unwrap(), None);
+    assert!(access(|s| Ok(s.pending.is_none())).unwrap());
+    assert_eq!(read(|idx| idx.items[0].image.rating).unwrap(), 4);
     let cache = root.join("caches");
     fs::create_dir_all(cache.join("thumbnails")).unwrap();
     fs::write(cache.join("thumbnails/disposable.jpg"), b"cache").unwrap();

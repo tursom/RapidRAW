@@ -323,7 +323,7 @@ impl fmt::Display for ReadFileError {
     }
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct ImageFile {
     pub path: String,
     pub(crate) modified: u64,
@@ -471,9 +471,7 @@ pub fn parse_sidecar_name(file_name: &str) -> Option<(&str, Option<&str>)> {
 }
 
 pub fn parse_virtual_path(virtual_path: &str) -> (PathBuf, PathBuf) {
-    let (source_path_str, copy_id) = virtual_path
-        .rsplit_once("?vc=")
-        .map_or((virtual_path, None), |(base, id)| (base, Some(id)));
+    let (source_path_str, copy_id) = edit_store::split_copy(virtual_path);
     let source_path = PathBuf::from(source_path_str);
     if let Some(path) = edit_store::sidecar_path(&source_path, copy_id) {
         return (source_path, path);
@@ -676,7 +674,7 @@ pub(crate) fn build_image_file(
     is_cloud_placeholder: bool,
 ) -> ImageFile {
     let enable_xmp_sync = settings.enable_xmp_sync.unwrap_or(false);
-    let is_virtual_copy = virtual_path.contains("?vc=");
+    let is_virtual_copy = edit_store::split_copy(&virtual_path).1.is_some();
 
     let xmp_is_placeholder = enable_xmp_sync
         && resolve_xmp_path(source_path).is_some_and(|p| self::is_cloud_placeholder(&p));
@@ -2352,6 +2350,7 @@ fn emit_thumbnail_generated(
 ) {
     #[cfg(not(target_os = "android"))]
     crate::history::on_thumbnail_generated(
+        app_handle,
         path,
         Path::new(small_thumbnail_path),
         Path::new(medium_thumbnail_path),
@@ -4367,6 +4366,8 @@ fn move_with_edits(old: &Path, new: &Path, allow_copy: bool) -> Result<(), Strin
     if old == new {
         return Ok(());
     }
+    #[cfg(not(target_os = "android"))]
+    crate::history::check_destination(old, new)?;
     prepare_edit_transfer(old, new)?;
     if new.try_exists().map_err(|e| e.to_string())? {
         return Err(format!("File already exists: {}", new.display()));
@@ -4535,10 +4536,8 @@ pub fn rename_files(
     let final_new_paths = paths
         .iter()
         .map(|path_str| {
-            let (base, copy_suffix) = match path_str.rsplit_once("?vc=") {
-                Some((base, id)) => (base, format!("?vc={}", id)),
-                None => (path_str.as_str(), String::new()),
-            };
+            let (base, _) = edit_store::split_copy(path_str);
+            let copy_suffix = &path_str[base.len()..];
             let new_base = renames.get(base).map_or(base, String::as_str);
             format!("{}{}", new_base, copy_suffix)
         })
@@ -4585,7 +4584,7 @@ fn create_copy_record(source_virtual_path: &str) -> Result<String, String> {
                 Ok(bytes) => bytes,
                 Err(e)
                     if e.kind() == std::io::ErrorKind::NotFound
-                        && !source_virtual_path.contains("?vc=") =>
+                        && edit_store::split_copy(source_virtual_path).1.is_none() =>
                 {
                     default_json.as_bytes().to_vec()
                 }
@@ -4979,6 +4978,26 @@ mod tests {
         assert!(main.exists());
         assert_eq!(exif_processing::load_sidecar(&main).rating, 0);
         assert_eq!(snapshot(), before);
+
+        // A missing image still owns its history slot, even without any edit files.
+        let reserved = photos.join("missing.jpg");
+        let history = root.join("history");
+        fs::create_dir(&history).unwrap();
+        let json = serde_json::json!({
+            "version": 1, "items": [{
+                "path": reserved, "kind": "local", "addedAt": 1, "sourceMissing": true,
+                "image": ImageFile::placeholder(reserved.to_string_lossy().into_owned(), 1)
+            }]
+        });
+        fs::write(history.join("history.json"), json.to_string()).unwrap();
+        assert!(
+            move_with_edits(&source, &reserved, false)
+                .unwrap_err()
+                .contains("history entry")
+        );
+        assert_eq!(snapshot(), before);
+        assert!(main.is_file() && created_path.is_file());
+        assert!(!exif_processing::get_primary_sidecar_path(&reserved).exists());
 
         let new = photos.join("b.jpg");
         move_with_edits(&source, &new, false).unwrap();

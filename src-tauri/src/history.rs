@@ -97,12 +97,18 @@ fn change<T>(f: impl FnOnce(&mut Index) -> Result<T, String>) -> Result<T, Strin
     let permit = data_write_guard()?;
     access(|s| {
         let result = f(&mut s.index);
-        s.pending = Some(permit);
+        s.mark_dirty(permit);
+        result
+    })
+}
+
+impl State {
+    fn mark_dirty(&mut self, permit: DataWriteGuard) {
+        self.pending = Some(permit);
         if let Some(tx) = TIMER.get() {
             let _ = tx.try_send(());
         }
-        result
-    })
+    }
 }
 
 fn flush() -> Result<(), String> {
@@ -278,6 +284,12 @@ pub(crate) async fn history_relocate(old: String, new: String) -> Result<Vec<Ite
     .map_err(|e| e.to_string())?
 }
 
+// Missing originals and copy-only entries still reserve their destination on disk.
+pub(crate) fn check_destination(old: &Path, new: &Path) -> Result<(), String> {
+    let root = root()?;
+    read(|idx| idx.check_destination(root, &old.to_string_lossy(), &new.to_string_lossy()))?
+}
+
 pub(crate) fn sync_paths(
     renames: Option<&HashMap<String, String>>,
     deletions: Option<&HashSet<String>>,
@@ -330,7 +342,7 @@ pub(crate) fn sync_paths(
     }
 }
 
-pub(crate) fn on_thumbnail_generated(path: &str, small: &Path, medium: &Path) {
+pub(crate) fn on_thumbnail_generated(app: &AppHandle, path: &str, small: &Path, medium: &Path) {
     let result = (|| -> Result<(), String> {
         let root = root()?;
         if !read(|idx| idx.find(root, path).is_some())? {
@@ -339,24 +351,28 @@ pub(crate) fn on_thumbnail_generated(path: &str, small: &Path, medium: &Path) {
         let _permit = data_write_guard()?;
         let bytes = [small, medium].map(fs::read);
         let edit_hash = validation::edit_hash(path)?;
-        change(|idx| {
+        let ready = change(|idx| {
             let key = normalized(root, path);
             let Some(item) = idx
                 .items
                 .iter_mut()
                 .find(|i| normalized(root, &i.path) == key)
             else {
-                return Ok(());
+                return Ok(None);
             };
             directory(root, Some("thumbs"))?;
             for (to, data) in thumbs(root, path).into_iter().zip(bytes) {
                 files::write_file_atomic(&to, &data.map_err(|e| e.to_string())?)
                     .map_err(|e| e.to_string())?;
             }
+            let newly_ready = !item.thumbnail_ready;
             item.thumbnail_ready = true;
             item.edit_hash = edit_hash;
-            Ok(())
+            Ok(newly_ready.then(|| item.clone().for_ui(root)))
         })?;
+        if let Some(item) = ready {
+            let _ = app.emit("history-item-updated", item);
+        }
         validation::schedule(vec![path.to_owned()])
     })();
     if let Err(e) = result {

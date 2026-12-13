@@ -1935,6 +1935,8 @@ async fn save_collage(
         return Err("Invalid base64 data format".to_string());
     }
     let encoded_data = &base64_data[data_url_prefix.len()..];
+    #[cfg(not(target_os = "android"))]
+    history::imports::check_base64_length(encoded_data.len())?;
 
     let decoded_bytes = general_purpose::STANDARD
         .decode(encoded_data)

@@ -18,7 +18,7 @@ pub(crate) struct Index {
     pub(super) items: Vec<Item>,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Item {
     pub(super) path: String,
@@ -56,7 +56,7 @@ fn kind(root: &Path, path: &str) -> Kind {
 }
 
 pub(super) fn source(path: &str) -> &str {
-    path.split_once("?vc=").map_or(path, |(p, _)| p)
+    crate::edit_store::split_copy(path).0
 }
 
 pub(super) fn thumbs(root: &Path, path: &str) -> [PathBuf; 2] {
@@ -221,12 +221,11 @@ impl Index {
         matches.all(|p| p == first).then_some(first)
     }
 
-    pub(super) fn rename(
-        &mut self,
+    pub(super) fn check_destination(
+        &self,
         root: &Path,
         old: &str,
         new: &str,
-        rekey: bool,
     ) -> Result<(), String> {
         let old_key = normalized(root, old);
         let new_key = normalized(root, new);
@@ -238,6 +237,19 @@ impl Index {
         {
             return Err("Destination already has a history entry".into());
         }
+        Ok(())
+    }
+
+    pub(super) fn rename(
+        &mut self,
+        root: &Path,
+        old: &str,
+        new: &str,
+        rekey: bool,
+    ) -> Result<(), String> {
+        self.check_destination(root, old, new)?;
+        let old_key = normalized(root, old);
+        let new_key = normalized(root, new);
         if rekey {
             crate::edit_store::rekey(Path::new(old), Path::new(new))?;
         }

@@ -1,4 +1,5 @@
 use super::{add, data_write_guard, directory, root};
+use image::ImageDecoder;
 use std::fs;
 use std::io::{Cursor, Write};
 use std::path::Path;
@@ -7,10 +8,28 @@ use tauri::AppHandle;
 use tauri::ipc::{InvokeBody, Request};
 
 static IMPORT: Mutex<()> = Mutex::new(());
+const MAX_BYTES: usize = 128 * 1024 * 1024;
+const MAX_EDGE: u32 = 32_768;
+const MAX_PIXELS: u64 = 64_000_000;
+
+fn check_length(len: usize) -> Result<(), String> {
+    if len > MAX_BYTES {
+        return Err("Image exceeds the 128 MiB import limit".into());
+    }
+    Ok(())
+}
+
+pub(crate) fn check_base64_length(len: usize) -> Result<(), String> {
+    if len > MAX_BYTES.div_ceil(3) * 4 {
+        return Err("Image exceeds the 128 MiB import limit".into());
+    }
+    Ok(())
+}
 
 fn store(root: &Path, bytes: &[u8]) -> Result<String, String> {
+    check_length(bytes.len())?;
     let _permit = data_write_guard()?;
-    let reader = image::ImageReader::new(Cursor::new(bytes))
+    let mut reader = image::ImageReader::new(Cursor::new(bytes))
         .with_guessed_format()
         .map_err(|e| e.to_string())?;
     let format = reader.format().ok_or("Unknown image format")?;
@@ -19,10 +38,24 @@ fn store(root: &Path, bytes: &[u8]) -> Result<String, String> {
         .iter()
         .find(|ext| crate::formats::NON_RAW_EXTENSIONS.contains(ext))
         .ok_or("Unsupported image format")?;
+    let _lock = IMPORT.lock().map_err(|_| "Import lock poisoned")?;
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(MAX_EDGE);
+    limits.max_image_height = Some(MAX_EDGE);
+    reader.limits(limits.clone());
+    let mut decoder = reader.into_decoder().map_err(|e| e.to_string())?;
+    let (width, height) = decoder.dimensions();
+    if u64::from(width) * u64::from(height) > MAX_PIXELS {
+        return Err("Image exceeds the 64 megapixel import limit".into());
+    }
+    // Keep ImageReader::decode's allocation budget when inspecting dimensions first.
+    limits
+        .reserve(decoder.total_bytes())
+        .map_err(|e| e.to_string())?;
+    decoder.set_limits(limits).map_err(|e| e.to_string())?;
+    image::DynamicImage::from_decoder(decoder).map_err(|e| e.to_string())?;
     let hash = blake3::hash(bytes).to_hex();
     let suffix = format!("-{}.{}", &hash[..16], ext);
-    let _lock = IMPORT.lock().map_err(|_| "Import lock poisoned")?;
-    reader.decode().map_err(|e| e.to_string())?;
     let dir = directory(root, Some("imported"))?;
     for entry in fs::read_dir(&dir).map_err(|e| e.to_string())? {
         let entry = entry.map_err(|e| e.to_string())?;
@@ -50,6 +83,7 @@ pub(crate) async fn import_image_bytes(request: Request<'_>) -> Result<String, S
     let InvokeBody::Raw(bytes) = request.body() else {
         return Err("Expected binary image data".into());
     };
+    check_length(bytes.len())?;
     let bytes = bytes.clone();
     tauri::async_runtime::spawn_blocking(move || store(root()?, &bytes))
         .await
@@ -78,6 +112,19 @@ pub(super) fn test_import(root: &Path) -> String {
         .write_to(&mut png, image::ImageFormat::Png)
         .unwrap();
     let bytes = png.into_inner();
+    // Valid PNG headers with oversized dimensions, without allocating the pixel buffers.
+    for (w, h) in [(MAX_EDGE + 1, 1u32), (1, MAX_EDGE + 1), (8_001, 8_000)] {
+        let mut oversized = bytes.clone();
+        oversized[16..20].copy_from_slice(&w.to_be_bytes());
+        oversized[20..24].copy_from_slice(&h.to_be_bytes());
+        let crc = crc32fast::hash(&oversized[12..29]);
+        oversized[29..33].copy_from_slice(&crc.to_be_bytes());
+        let error = store(root, &oversized).unwrap_err();
+        if w <= MAX_EDGE && h <= MAX_EDGE {
+            assert!(error.contains("64 megapixel"), "{error}");
+        }
+        assert!(!root.join("history/imported").exists());
+    }
     let path = store(root, &bytes).unwrap();
     assert!(path.ends_with(".png"));
     assert_eq!(store(root, &bytes).unwrap(), path);
@@ -88,4 +135,13 @@ pub(super) fn test_import(root: &Path) -> String {
         1
     );
     path
+}
+
+#[test]
+fn reject_oversize_before_copy_or_base64_decode() {
+    assert!(check_length(MAX_BYTES).is_ok());
+    assert!(check_length(MAX_BYTES + 1).is_err());
+    let encoded = MAX_BYTES.div_ceil(3) * 4;
+    assert!(check_base64_length(encoded).is_ok());
+    assert!(check_base64_length(encoded + 1).is_err());
 }

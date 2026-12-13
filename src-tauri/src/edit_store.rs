@@ -29,9 +29,17 @@ fn valid_id(id: &str) -> bool {
     id.len() == 6 && id.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
-fn split_copy(path: &str) -> (&str, Option<&str>) {
-    path.rsplit_once("?vc=")
-        .map_or((path, None), |(base, id)| (base, Some(id)))
+pub(crate) fn split_copy(path: &str) -> (&str, Option<&str>) {
+    let Some((base, id)) = path.rsplit_once("?vc=") else {
+        return (path, None);
+    };
+    // A literal marker is legal in Unix photo names. A virtual suffix never ends
+    // in a supported image extension. Keep malformed IDs distinct from the main edit.
+    #[cfg(all(unix, not(target_os = "android")))]
+    if !windows_path(path) && crate::formats::is_supported_image_file(path) {
+        return (path, None);
+    }
+    (base, Some(id))
 }
 
 fn windows_path(path: &str) -> bool {
@@ -125,7 +133,10 @@ pub(crate) fn to_stored_path(root: &Path, path: &str) -> String {
 
 pub(crate) fn from_stored_path(root: &Path, path: &str) -> Result<String, String> {
     let (source, copy) = split_copy(path);
-    if path.contains('\0') || source.contains("?vc=") || copy.is_some_and(|id| !valid_id(id)) {
+    if path.contains('\0')
+        || (copy.is_some() && split_copy(source).1.is_some())
+        || copy.is_some_and(|id| !valid_id(id))
+    {
         return Err("Invalid history path or virtual copy ID".into());
     }
     let Some(relative) = source.strip_prefix("@data/") else {

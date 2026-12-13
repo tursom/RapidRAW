@@ -116,25 +116,39 @@ fn check(app: &AppHandle, settings: &AppSettings, path: &str) -> Result<(), Stri
             }
         }
     }
-    // Do not overwrite changes made by a concurrent edit, removal or rename while the
-    // source drive was being probed. Thumbnail generation queues a fresh check itself.
+    if next == old && !render {
+        return Ok(());
+    }
     let _permit = data_write_guard()?;
-    let updated = change(|idx| {
-        let Some(item) = idx.items.iter_mut().find(|i| i.path == old.path) else {
-            return Ok(false);
-        };
-        if item.edit_hash != old.edit_hash || item.thumbnail_ready != old.thumbnail_ready {
-            return Ok(false);
-        }
-        *item = next.clone();
-        Ok(true)
-    })?;
-    if updated {
+    let Some(changed) = apply_check(&old, &next)? else {
+        return Ok(());
+    };
+    if changed {
         let _ = app.emit("history-item-updated", next.for_ui(root));
-        if render {
-            files::add_to_thumbnail_queue(&app.state::<crate::AppState>(), 1, app);
-            files::regenerate_thumbnails(std::iter::once(old.path), app, settings, true);
-        }
+    }
+    if render {
+        files::add_to_thumbnail_queue(&app.state::<crate::AppState>(), 1, app);
+        files::regenerate_thumbnails(std::iter::once(old.path), app, settings, true);
     }
     Ok(())
+}
+
+// None means the snapshot went stale while checking the source drive. An unchanged
+// entry may still need a thumbnail retry, but no index write or metadata event.
+pub(super) fn apply_check(old: &Item, next: &Item) -> Result<Option<bool>, String> {
+    access(|state| {
+        let Some(item) = state.index.items.iter_mut().find(|i| i.path == old.path) else {
+            return Ok(None);
+        };
+        if item != old {
+            return Ok(None);
+        }
+        if item == next {
+            return Ok(Some(false));
+        }
+        let permit = data_write_guard()?;
+        item.clone_from(next);
+        state.mark_dirty(permit);
+        Ok(Some(true))
+    })
 }
