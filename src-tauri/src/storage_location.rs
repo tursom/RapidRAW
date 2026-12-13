@@ -115,9 +115,7 @@ impl Drop for WriteFreeze {
     }
 }
 
-/// Task 8 registers its history debounce flush here. Hooks run before freezing writes; an error
-/// aborts migration. No history implementation or rrdata rewriting is performed in this module.
-#[allow(dead_code)] // Task 8 extension; no history writer exists yet.
+/// Flush pending window and history updates before freezing writes. Errors abort migration.
 pub fn register_flush_hook(hook: FlushHook) {
     lock(&FLUSH_HOOKS).push(hook);
 }
@@ -874,6 +872,10 @@ pub fn storage_location_open(app_handle: tauri::AppHandle) -> Result<(), String>
     let _ = app_handle;
     let state = service()?;
     ensure_active(state)?;
+    open_directory(&state.active_root)
+}
+
+pub(crate) fn open_directory(path: &Path) -> Result<(), String> {
     // show_in_finder(String) reveals the entry in its parent (including on Linux). This action
     // opens the directory itself; pass a literal argument rather than shell command text.
     #[cfg(windows)]
@@ -883,7 +885,7 @@ pub fn storage_location_open(app_handle: tauri::AppHandle) -> Result<(), String>
     #[cfg(not(any(windows, target_os = "macos")))]
     let program = "xdg-open";
     std::process::Command::new(program)
-        .arg(&state.active_root)
+        .arg(path)
         .spawn()
         .map_err(|e| e.to_string())?;
     Ok(())

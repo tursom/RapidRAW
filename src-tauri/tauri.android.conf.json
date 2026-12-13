@@ -3,6 +3,7 @@
   "productName": "RapidRAW",
   "identifier": "io.github.CyberTimon.RapidRAW",
   "app": {
+    "security": { "assetProtocol": { "scope": ["$APPCACHE/thumbnails/*"] } },
     "windows": [
       {
         "label": "main",

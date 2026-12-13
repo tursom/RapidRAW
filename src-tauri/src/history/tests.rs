@@ -1,0 +1,176 @@
+use super::*;
+use crate::storage_location_core::{DefaultDirectories, Mode, StorageLocationCore, local_path};
+use std::sync::atomic::AtomicBool;
+
+fn item(root: &Path, path: &str) -> Item {
+    Item::new(root, files::ImageFile::placeholder(path.to_owned(), 1))
+}
+
+#[test]
+fn deduplicate_and_match_only_unambiguous_missing_sources() {
+    let root = Path::new("/data");
+    let mut index = Index::empty();
+    let mut main = item(root, "C:/Photo/が.jpg");
+    main.source_missing = true;
+    main.fingerprint = Some("10:abc".into());
+    assert!(index.insert(root, main));
+    assert!(!index.insert(root, item(root, "c:/photo/か\u{3099}.JPG")));
+    assert!(index.insert(root, item(root, "C:/Photo/が.jpg?vc=123abc")));
+    assert_eq!(index.missing_match("10:abc"), Some("C:/Photo/が.jpg"));
+    assert!(index.missing_match("10:xyz").is_none());
+    let mut other = item(root, "C:/Photo/other.jpg");
+    other.fingerprint = Some("10:abc".into());
+    other.source_missing = true;
+    index.insert(root, other);
+    assert!(index.missing_match("10:abc").is_none());
+}
+
+#[test]
+fn fingerprint_includes_length_and_both_ends() {
+    let tmp = tempfile::tempdir().unwrap();
+    let path = tmp.path().join("copy");
+    let mut data = vec![3; 3 * 1024 * 1024];
+    fs::write(&path, &data).unwrap();
+    let fp = fingerprint(&path).unwrap();
+    assert!(fp.starts_with("3145728:"));
+    data[1500000] = 5;
+    fs::write(&path, &data).unwrap();
+    assert_eq!(fp, fingerprint(&path).unwrap());
+    *data.last_mut().unwrap() = 7;
+    fs::write(&path, &data).unwrap();
+    assert_ne!(fp, fingerprint(&path).unwrap());
+}
+
+#[test]
+fn history_storage_roundtrip() {
+    // The edit store and the migration service both use process-wide OnceLocks.
+    const CHILD: &str = "RAPIDRAW_TEST_HISTORY";
+    if std::env::var_os(CHILD).is_none() {
+        assert!(
+            std::process::Command::new(std::env::current_exe().unwrap())
+                .env(CHILD, "1")
+                .args([
+                    "--exact",
+                    std::thread::current().name().unwrap(),
+                    "--nocapture"
+                ])
+                .status()
+                .unwrap()
+                .success()
+        );
+        return;
+    }
+    let tmp = tempfile::tempdir().unwrap();
+    let base = local_path(&tmp.path().canonicalize().unwrap());
+    let root = base.join("config/id");
+    edit_store::init(root.clone());
+    let imported = imports::test_import(&root);
+    let copy = format!("{imported}?vc=abc123");
+    let fp = fingerprint(Path::new(&imported)).unwrap();
+    let dir = directory(&root, Some("thumbs")).unwrap();
+    let index_path = root.join("history/history.json");
+    fs::write(&index_path, b"broken").unwrap();
+    assert!(Index::read(&root).unwrap().items.is_empty());
+    assert_eq!(
+        fs::read(index_path.with_extension("json.bak")).unwrap(),
+        b"broken"
+    );
+    let offline = base
+        .join("unmounted/image.jpg")
+        .to_string_lossy()
+        .into_owned();
+    for p in [&imported, &copy] {
+        let (_, sidecar) = parse_virtual_path(p);
+        files::write_file_atomic(&sidecar, b"{\"rating\":3}").unwrap();
+        for file in thumbs(&root, p) {
+            fs::write(file, p.as_bytes()).unwrap();
+        }
+        let mut entry = item(&root, p);
+        entry.fingerprint = Some(fp.clone());
+        entry.thumbnail_ready = true;
+        entry.edit_hash = validation::edit_hash(p).unwrap();
+        change(|idx| {
+            idx.insert(&root, entry);
+            Ok(())
+        })
+        .unwrap();
+    }
+    change(|idx| {
+        idx.last_active_path = Some(copy.clone());
+        idx.insert(&root, item(&root, &offline));
+        Ok(())
+    })
+    .unwrap();
+    assert!(!index_path.exists());
+    flush().unwrap();
+    let cache = root.join("caches");
+    fs::create_dir_all(cache.join("thumbnails")).unwrap();
+    fs::write(cache.join("thumbnails/disposable.jpg"), b"cache").unwrap();
+    files::remove_cached_thumbnails(&cache).unwrap();
+    assert!(!cache.join("thumbnails").exists());
+    let json = fs::read_to_string(&index_path).unwrap();
+    assert!(!json.contains("config"));
+    assert_eq!(json.matches("@data/history/imported/").count(), 5);
+    assert!(!json.contains("thumbnailPath"));
+    assert_eq!(fs::read_dir(dir).unwrap().count(), 4);
+    let destination = base.join("移动 [data]");
+    fs::create_dir(&destination).unwrap();
+    let core = StorageLocationCore::new(
+        DefaultDirectories {
+            data: root.clone(),
+            disposable: vec![],
+        },
+        vec![base.join("install")],
+        vec![],
+    )
+    .unwrap();
+    let target = core
+        .select_custom_target(&destination, std::slice::from_ref(&root))
+        .unwrap();
+    let cancel = AtomicBool::new(false);
+    let plan = core
+        .plan_copy(&root, Mode::Default, &target, &cancel)
+        .unwrap();
+    core.copy_to_target(&plan, u64::MAX, &cancel, |_| {})
+        .unwrap();
+    let moved = target.root();
+    let mut restored = Index::read(moved).unwrap();
+    assert_eq!(restored.items.len(), 3);
+    assert_eq!(restored.items[2].path, offline);
+    assert_eq!(
+        restored.last_active_path.as_ref(),
+        Some(&restored.items[1].path)
+    );
+    for (old, entry) in [&imported, &copy].into_iter().zip(&restored.items) {
+        assert_eq!(entry.path, entry.image.path);
+        assert!(Path::new(&entry.path).starts_with(moved));
+        assert_eq!(fingerprint(Path::new(source(&entry.path))).unwrap(), fp);
+        let before = parse_virtual_path(old).1;
+        let after = moved.join(before.strip_prefix(&root).unwrap());
+        assert_eq!(fs::read(after).unwrap(), fs::read(before).unwrap());
+        for file in thumbs(moved, &entry.path) {
+            assert_eq!(fs::read(file).unwrap(), old.as_bytes());
+        }
+        let mut touched = entry.clone();
+        touched.source_stamp = Some("new timestamp".into());
+        assert!(!validation::needs_render(entry, &touched));
+        touched.edit_hash = None;
+        assert!(validation::needs_render(entry, &touched));
+    }
+    let old = restored.items[0].path.clone();
+    let renamed = base.join("renamed.png").to_string_lossy().into_owned();
+    restored.rename(moved, &old, &renamed, false).unwrap();
+    let vc = format!("{renamed}?vc=abc123");
+    assert_eq!(restored.last_active_path.as_ref(), Some(&vc));
+    assert!(thumbs(moved, &vc).iter().all(|p| p.is_file()));
+    restored.remove(moved, &HashSet::from([normalized(moved, &vc)]));
+    assert!(restored.last_active_path.is_none());
+    assert!(thumbs(moved, &vc).iter().all(|p| !p.exists()));
+    assert!(thumbs(moved, &renamed).iter().all(|p| p.is_file()));
+    assert!(Path::new(&old).is_file());
+    assert!(
+        moved
+            .join(parse_virtual_path(&copy).1.strip_prefix(&root).unwrap())
+            .is_file()
+    );
+}

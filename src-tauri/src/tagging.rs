@@ -602,6 +602,7 @@ fn retain_tags_under(
     app_handle: &AppHandle,
     keep: impl Fn(&str) -> bool,
 ) -> Result<usize, String> {
+    crate::edit_store::require_legacy_mode()?;
     #[cfg(not(target_os = "android"))]
     let _write = crate::storage_location::data_write_guard()?;
     if !Path::new(root_path).exists() {

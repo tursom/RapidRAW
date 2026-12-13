@@ -27,7 +27,7 @@
       "capabilities": ["default", "desktop-cloud", "viewer"],
       "assetProtocol": {
         "enable": true,
-        "scope": ["$APPCACHE/thumbnails/*"]
+        "scope": ["$APPCACHE/thumbnails/*", "$APPDATA/history/thumbs/*", "$APPDATA/history/imported/*"]
       }
     },
     "macOSPrivateApi": true

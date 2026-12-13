@@ -459,6 +459,7 @@ pub async fn tether_capture(
     app_handle: tauri::AppHandle,
     destination_folder: Option<String>,
 ) -> Result<String, String> {
+    crate::edit_store::require_legacy_mode()?;
     #[cfg(feature = "tethering")]
     {
         tauri::async_runtime::spawn_blocking(move || {

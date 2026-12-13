@@ -126,6 +126,7 @@ pub async fn save_panorama(
     first_path_str: String,
     state: tauri::State<'_, AppState>,
 ) -> Result<String, String> {
+    crate::edit_store::require_legacy_mode()?;
     let panorama_image = state
         .panorama_result
         .lock()

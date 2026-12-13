@@ -31,6 +31,7 @@ use crate::android_integration::*;
 use crate::app_settings::*;
 use crate::as_shot::as_shot;
 use crate::baseline_exposure::BaselineOptions;
+use crate::edit_store;
 use crate::exif_processing;
 use crate::formats::{is_raw_file, is_supported_image_file};
 use crate::gpu_processing;
@@ -137,7 +138,10 @@ fn resolve_image_metadata(
         ImageMetadata::default()
     };
 
-    if enable_xmp_sync && sync_metadata_from_xmp(image_path, &mut metadata) {
+    if enable_xmp_sync
+        && (edit_store::root().is_none() || !sidecar_exists)
+        && sync_metadata_from_xmp(image_path, &mut metadata)
+    {
         let _ = crate::exif_processing::update_sidecar(sidecar_path, image_path, |current| {
             sync_metadata_from_xmp(image_path, current);
         });
@@ -322,18 +326,18 @@ impl fmt::Display for ReadFileError {
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct ImageFile {
     pub path: String,
-    modified: u64,
-    is_edited: bool,
-    rating: u8,
-    flag: Option<ImageFlag>,
-    tags: Option<Vec<String>>,
-    exif: Option<HashMap<String, String>>,
-    is_virtual_copy: bool,
-    is_cloud_placeholder: bool,
-    is_raw: bool,
-    group_id: Option<String>,
+    pub(crate) modified: u64,
+    pub(crate) is_edited: bool,
+    pub(crate) rating: u8,
+    pub(crate) flag: Option<ImageFlag>,
+    pub(crate) tags: Option<Vec<String>>,
+    pub(crate) exif: Option<HashMap<String, String>>,
+    pub(crate) is_virtual_copy: bool,
+    pub(crate) is_cloud_placeholder: bool,
+    pub(crate) is_raw: bool,
+    pub(crate) group_id: Option<String>,
     #[serde(default)]
-    needs_ai: bool,
+    pub(crate) needs_ai: bool,
 }
 
 impl ImageFile {
@@ -449,10 +453,17 @@ pub struct ImportSettings {
 }
 
 pub fn parse_sidecar_name(file_name: &str) -> Option<(&str, Option<&str>)> {
-    let base = file_name.strip_suffix(".rrdata")?;
+    let base = if edit_store::root().is_some() {
+        let (base, ext) = file_name.rsplit_once('.')?;
+        ext.eq_ignore_ascii_case("rrdata").then_some(base)?
+    } else {
+        file_name.strip_suffix(".rrdata")?
+    };
     if base.len() >= 7 && base.as_bytes()[base.len() - 7] == b'.' {
         let id = &base[base.len() - 6..];
-        if id.chars().all(|c| matches!(c, '0'..='9' | 'a'..='f')) {
+        if id.chars().all(|c| matches!(c, '0'..='9' | 'a'..='f'))
+            || (edit_store::root().is_some() && id.bytes().all(|b| b.is_ascii_hexdigit()))
+        {
             return Some((&base[..base.len() - 7], Some(id)));
         }
     }
@@ -460,13 +471,13 @@ pub fn parse_sidecar_name(file_name: &str) -> Option<(&str, Option<&str>)> {
 }
 
 pub fn parse_virtual_path(virtual_path: &str) -> (PathBuf, PathBuf) {
-    let (source_path_str, copy_id) = if let Some((base, id)) = virtual_path.rsplit_once("?vc=") {
-        (base.to_string(), Some(id.to_string()))
-    } else {
-        (virtual_path.to_string(), None)
-    };
-
+    let (source_path_str, copy_id) = virtual_path
+        .rsplit_once("?vc=")
+        .map_or((virtual_path, None), |(base, id)| (base, Some(id)));
     let source_path = PathBuf::from(source_path_str);
+    if let Some(path) = edit_store::sidecar_path(&source_path, copy_id) {
+        return (source_path, path);
+    }
 
     let sidecar_filename = if let Some(id) = copy_id {
         format!(
@@ -636,7 +647,7 @@ fn update_rotational_disk_flag(path: &str, app_handle: &AppHandle) {
     }
 }
 
-fn modified_secs(metadata: std::io::Result<fs::Metadata>, path: &Path) -> u64 {
+pub(crate) fn modified_secs(metadata: std::io::Result<fs::Metadata>, path: &Path) -> u64 {
     let metadata = match metadata {
         Ok(m) if m.file_type().is_symlink() => fs::metadata(path),
         other => other,
@@ -650,12 +661,11 @@ fn modified_secs(metadata: std::io::Result<fs::Metadata>, path: &Path) -> u64 {
 
 struct ListedImage {
     path: PathBuf,
-    file_name: String,
     modified: u64,
 }
 
 #[allow(clippy::too_many_arguments)]
-fn build_image_file(
+pub(crate) fn build_image_file(
     app_handle: &AppHandle,
     settings: &AppSettings,
     source_path: &Path,
@@ -721,6 +731,14 @@ fn collect_image_files<E: Send>(
 ) -> Vec<ImageFile> {
     let settings = load_settings(app_handle.clone()).unwrap_or_default();
 
+    let legacy_sources: HashSet<_> = edit_store::root()
+        .into_iter()
+        .flat_map(|root| {
+            sidecars_by_path
+                .keys()
+                .map(move |path| edit_store::normalized(root, &path.to_string_lossy()))
+        })
+        .collect();
     let listed: Vec<ListedImage> = entries.into_par_iter().map(describe).collect();
     let tasks: Vec<_> = listed
         .into_iter()
@@ -736,19 +754,35 @@ fn collect_image_files<E: Send>(
             let path_str = image.path.to_string_lossy().into_owned();
             let is_cloud_placeholder = is_cloud_placeholder(&image.path);
             let sidecar_exists = sidecars.is_some();
+            let ids = if let Some(root) = edit_store::root() {
+                // Until the gallery is retired, opening a folder is also an import
+                // boundary. Only migrate images with an actual legacy record.
+                if (sidecar_exists
+                    || (!legacy_sources.is_empty()
+                        && legacy_sources.contains(&edit_store::normalized(root, &path_str))))
+                    && let Err(e) = edit_store::import_adjacent(&image.path)
+                {
+                    log::warn!("Could not import edits for {}: {e}", image.path.display());
+                }
+                std::iter::once(None)
+                    .chain(edit_store::list_copies(&image.path).into_iter().map(Some))
+                    .collect()
+            } else {
+                sidecars.unwrap_or_else(|| vec![None])
+            };
 
-            sidecars
-                .unwrap_or_else(|| vec![None])
-                .into_iter()
+            ids.into_iter()
                 .map(|copy_id| {
-                    let (virtual_path, sidecar_filename) = match copy_id {
-                        Some(id) => (
-                            format!("{}?vc={}", path_str, id),
-                            format!("{}.{}.rrdata", image.file_name, id),
-                        ),
-                        None => (path_str.clone(), format!("{}.rrdata", image.file_name)),
+                    let virtual_path = match copy_id {
+                        Some(id) => format!("{path_str}?vc={id}"),
+                        None => path_str.clone(),
                     };
-                    let sidecar_path = image.path.with_file_name(sidecar_filename);
+                    let (_, sidecar_path) = parse_virtual_path(&virtual_path);
+                    let exists = if edit_store::root().is_some() {
+                        sidecar_path.exists()
+                    } else {
+                        sidecar_exists
+                    };
 
                     build_image_file(
                         app_handle,
@@ -756,7 +790,7 @@ fn collect_image_files<E: Send>(
                         &image.path,
                         virtual_path,
                         &sidecar_path,
-                        sidecar_exists,
+                        exists,
                         image.modified,
                         is_cloud_placeholder,
                     )
@@ -793,18 +827,17 @@ pub async fn list_images_in_dir(
                     .or_default()
                     .push(copy_id.map(str::to_string));
             } else if is_supported_image_file(&file_name) {
-                images.push((entry, file_name));
+                images.push(entry);
             }
         }
 
         Ok(collect_image_files(
             images,
-            |(entry, file_name)| {
+            |entry| {
                 let path = entry.path();
                 ListedImage {
                     modified: modified_secs(entry.metadata(), &path),
                     path,
-                    file_name,
                 }
             },
             sidecars_by_path,
@@ -850,7 +883,6 @@ pub async fn list_images_recursive(
                     entry.metadata().map_err(std::io::Error::from),
                     entry.path(),
                 ),
-                file_name: entry.file_name().to_string_lossy().into_owned(),
                 path: entry.into_path(),
             },
             sidecars_by_path,
@@ -984,6 +1016,9 @@ fn sync_album_path_changes(
     deletions: Option<&HashSet<String>>,
     folder_rename: Option<(&str, &str)>,
 ) {
+    #[cfg(not(target_os = "android"))]
+    crate::history::sync_paths(renames, deletions, folder_rename);
+
     if let Ok(mut tree) = get_albums(app_handle.clone()) {
         let mut changed = false;
 
@@ -1085,6 +1120,12 @@ pub async fn get_album_images(
             .filter_map(|virtual_path| {
                 let (source_path, sidecar_path) = parse_virtual_path(&virtual_path);
                 let metadata = fs::metadata(&source_path).ok()?;
+                if edit_store::root().is_some()
+                    && !sidecar_path.exists()
+                    && let Err(e) = edit_store::import_adjacent(&source_path)
+                {
+                    log::warn!("Could not import edits for {}: {e}", source_path.display());
+                }
                 let modified = modified_secs(Ok(metadata), &source_path);
                 let is_cloud_placeholder = is_cloud_placeholder(&source_path);
 
@@ -1423,10 +1464,58 @@ pub fn read_file_mapped(path: &Path) -> Result<Mmap, ReadFileError> {
     Ok(mmap)
 }
 
+fn write_new_edit(path: &Path, contents: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
+    ensure_edit_parent(path)?;
+    let mut tmp = tempfile::NamedTempFile::new_in(
+        path.parent()
+            .ok_or_else(|| std::io::Error::other("Missing edit directory"))?,
+    )?;
+    tmp.write_all(contents)?;
+    sync_file(tmp.as_file())?;
+    tmp.persist_noclobber(path).map_err(|e| e.error)?;
+    Ok(())
+}
+
+fn ensure_edit_parent(path: &Path) -> std::io::Result<()> {
+    let Some(root) = edit_store::root() else {
+        return Ok(());
+    };
+    let edits = root.join("edits");
+    let parent = path
+        .parent()
+        .filter(|p| p.parent() == Some(edits.as_path()))
+        .ok_or_else(|| {
+            std::io::Error::new(
+                std::io::ErrorKind::PermissionDenied,
+                "Not a central edit path",
+            )
+        })?;
+    #[cfg(not(target_os = "android"))]
+    {
+        crate::storage_location_core::validate_local_path(path).map_err(std::io::Error::other)?;
+        if !edits.try_exists()? {
+            crate::storage_location::ensure_data_subdirectory(root, "edits")
+                .map_err(std::io::Error::other)?;
+        }
+    }
+    match fs::create_dir(parent) {
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists && parent.is_dir() => Ok(()),
+        result => result,
+    }
+}
+
 pub fn write_file_atomic(path: &Path, contents: &[u8]) -> std::io::Result<()> {
     #[cfg(not(target_os = "android"))]
     let _write = crate::storage_location::data_write_guard().map_err(std::io::Error::other)?;
     use std::io::Write;
+
+    if path
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("rrdata"))
+    {
+        ensure_edit_parent(path)?;
+    }
 
     let dir = path
         .parent()
@@ -2261,6 +2350,12 @@ fn emit_thumbnail_generated(
     rating: u8,
     is_edited: bool,
 ) {
+    #[cfg(not(target_os = "android"))]
+    crate::history::on_thumbnail_generated(
+        path,
+        Path::new(small_thumbnail_path),
+        Path::new(medium_thumbnail_path),
+    );
     let _ = app_handle.emit(
         "thumbnail-generated",
         serde_json::json!({
@@ -2364,12 +2459,51 @@ pub fn delete_folder(path: String, app_handle: AppHandle) -> Result<(), String> 
     Ok(())
 }
 
+fn prepare_edit_transfer(source: &Path, dest: &Path) -> Result<(), String> {
+    let Some(target) = edit_store::sidecar_path(dest, None) else {
+        return Ok(());
+    };
+    edit_store::import_adjacent(source)?;
+    if Some(&target) != edit_store::sidecar_path(source, None).as_ref()
+        && (target.try_exists().map_err(|e| e.to_string())?
+            || !edit_store::list_copies(dest).is_empty())
+    {
+        return Err(format!("Destination already has edits: {}", dest.display()));
+    }
+    Ok(())
+}
+
+// Explicit physical copies keep their own central records, never adjacent files.
+fn copy_edit_records(source: &Path, dest: &Path) -> Result<(), String> {
+    if edit_store::root().is_none() {
+        return Ok(());
+    }
+    let copy = |from: &Path, to: &Path| -> Result<(), String> {
+        let bytes = fs::read(from).map_err(|e| e.to_string())?;
+        write_new_edit(to, &bytes).map_err(|e| e.to_string())
+    };
+    let from = exif_processing::get_primary_sidecar_path(source);
+    if from.try_exists().map_err(|e| e.to_string())? {
+        copy(&from, &exif_processing::get_primary_sidecar_path(dest))?;
+    }
+    for id in edit_store::list_copies(source) {
+        if let (Some(from), Some(to)) = (
+            edit_store::sidecar_path(source, Some(&id)),
+            edit_store::sidecar_path(dest, Some(&id)),
+        ) {
+            copy(&from, &to)?;
+        }
+    }
+    Ok(())
+}
+
 #[tauri::command]
 pub fn duplicate_file(
     path: String,
     target_album_id: Option<String>,
     app_handle: AppHandle,
 ) -> Result<String, String> {
+    edit_store::require_legacy_mode()?;
     #[cfg(not(target_os = "android"))]
     let _write = crate::storage_location::data_write_guard()?;
     let (source_path, source_sidecar_path) = parse_virtual_path(&path);
@@ -2435,6 +2569,9 @@ pub fn duplicate_file(
 
 fn find_all_associated_files(source_image_path: &Path) -> Result<Vec<PathBuf>, String> {
     let mut associated_files = vec![source_image_path.to_path_buf()];
+    if edit_store::root().is_some() {
+        return Ok(associated_files);
+    }
 
     let mut rrexif_name = source_image_path
         .file_name()
@@ -2562,8 +2699,10 @@ pub async fn copy_files(
     }
 
     for (source, dest) in operations_to_perform {
+        prepare_edit_transfer(&source, &dest)?;
         fs::copy(&source, &dest)
             .map_err(|e| format!("Copy failed for {}: {}", source.display(), e))?;
+        copy_edit_records(&source, &dest)?;
     }
 
     Ok(())
@@ -2636,6 +2775,31 @@ pub async fn move_files(
             source_image_path.to_string_lossy().into_owned(),
             dest_image_path.to_string_lossy().into_owned(),
         );
+    }
+
+    if edit_store::root().is_some() {
+        renames.clear();
+        for (source, dest, is_remote) in operations_to_perform {
+            let result = if is_remote {
+                prepare_edit_transfer(&source, &dest)
+                    .and_then(|()| fs::copy(&source, &dest).map_err(|e| e.to_string()))
+                    .and_then(|_| copy_edit_records(&source, &dest))
+            } else {
+                move_with_edits(&source, &dest, true)
+            };
+            if let Err(e) = result {
+                sync_album_path_changes(&app_handle, Some(&renames), None, None);
+                return Err(e);
+            }
+            if !is_remote {
+                renames.insert(
+                    source.to_string_lossy().into_owned(),
+                    dest.to_string_lossy().into_owned(),
+                );
+            }
+        }
+        sync_album_path_changes(&app_handle, Some(&renames), None, None);
+        return Ok(());
     }
 
     for (source, dest, is_remote) in operations_to_perform {
@@ -3263,9 +3427,16 @@ pub async fn load_metadata(path: String, app_handle: AppHandle) -> Result<ImageM
         let enable_xmp_sync = settings.enable_xmp_sync.unwrap_or(false);
 
         let (source_path, sidecar_path) = parse_virtual_path(&path);
+        // Direct opens may bypass both the gallery scan and history_add.
+        if edit_store::root().is_some() && !sidecar_path.exists() && source_path.is_file() {
+            edit_store::import_adjacent(&source_path)?;
+        }
         let mut metadata = crate::exif_processing::load_sidecar(&sidecar_path);
 
-        if enable_xmp_sync && sync_metadata_from_xmp(&source_path, &mut metadata) {
+        if enable_xmp_sync
+            && (edit_store::root().is_none() || !sidecar_path.exists())
+            && sync_metadata_from_xmp(&source_path, &mut metadata)
+        {
             let _ =
                 crate::exif_processing::update_sidecar(&sidecar_path, &source_path, |current| {
                     sync_metadata_from_xmp(&source_path, current);
@@ -3283,10 +3454,10 @@ pub async fn load_metadata(path: String, app_handle: AppHandle) -> Result<ImageM
             );
         }
 
-        metadata
+        Ok(metadata)
     })
     .await
-    .map_err(|e| format!("Task failed: {}", e))
+    .map_err(|e| format!("Task failed: {}", e))?
 }
 
 fn get_presets_path(app_handle: &AppHandle) -> Result<std::path::PathBuf, String> {
@@ -3573,6 +3744,7 @@ pub fn save_community_preset(
 
 #[tauri::command]
 pub fn clear_all_sidecars(root_path: String) -> Result<usize, String> {
+    edit_store::require_legacy_mode()?;
     #[cfg(not(target_os = "android"))]
     let _write = crate::storage_location::data_write_guard()?;
     if !Path::new(&root_path).exists() {
@@ -3607,20 +3779,23 @@ pub fn clear_thumbnail_cache(app_handle: AppHandle) -> Result<(), String> {
         .path()
         .app_cache_dir()
         .map_err(|e| e.to_string())?;
-    let thumb_cache_dir = cache_dir.join("thumbnails");
-
-    if thumb_cache_dir.exists() {
-        fs::remove_dir_all(&thumb_cache_dir)
-            .map_err(|e| format!("Failed to remove thumbnail cache: {}", e))?;
-    }
+    remove_cached_thumbnails(&cache_dir)?;
 
     #[cfg(not(target_os = "android"))]
     crate::storage::cache_subdirectory(&app_handle, "thumbnails")?;
     #[cfg(target_os = "android")]
-    fs::create_dir_all(&thumb_cache_dir)
+    fs::create_dir_all(cache_dir.join("thumbnails"))
         .map_err(|e| format!("Failed to recreate thumbnail cache directory: {}", e))?;
     crate::storage::reset_thumbnail_estimate();
 
+    Ok(())
+}
+
+pub(crate) fn remove_cached_thumbnails(cache_dir: &Path) -> Result<(), String> {
+    let path = cache_dir.join("thumbnails");
+    if path.exists() {
+        fs::remove_dir_all(path).map_err(|e| format!("Failed to remove thumbnail cache: {e}"))?;
+    }
     Ok(())
 }
 
@@ -3756,6 +3931,9 @@ pub fn delete_files_from_disk(paths: Vec<String>, app_handle: AppHandle) -> Resu
 }
 
 fn deletion_stem_for(filename: &str) -> Option<&str> {
+    if edit_store::root().is_some() && !is_supported_image_file(filename) {
+        return None;
+    }
     let image_filename = if filename.ends_with(".rrdata") {
         let without_rrdata = filename.trim_end_matches(".rrdata");
         if let Some(dot_pos) = without_rrdata.rfind('.') {
@@ -4057,6 +4235,20 @@ pub async fn import_files(
                     ));
                 }
 
+                if edit_store::root().is_some() {
+                    if settings.delete_after_import {
+                        move_with_edits(&source_path, &dest_file_path, true)?;
+                        let renames = HashMap::from([(
+                            source_path.to_string_lossy().into_owned(),
+                            dest_file_path.to_string_lossy().into_owned(),
+                        )]);
+                        sync_album_path_changes(&app_handle, Some(&renames), None, None);
+                        return Ok(());
+                    }
+                    prepare_edit_transfer(&source_path, &dest_file_path)?;
+                    fs::copy(&source_path, &dest_file_path).map_err(|e| e.to_string())?;
+                    return copy_edit_records(&source_path, &dest_file_path);
+                }
                 fs::copy(&source_path, &dest_file_path).map_err(|e| e.to_string())?;
                 if source_sidecar.exists()
                     && let Some(dest_str) = dest_file_path.to_str()
@@ -4171,6 +4363,40 @@ pub fn generate_filename_from_template(
     result
 }
 
+fn move_with_edits(old: &Path, new: &Path, allow_copy: bool) -> Result<(), String> {
+    if old == new {
+        return Ok(());
+    }
+    prepare_edit_transfer(old, new)?;
+    if new.try_exists().map_err(|e| e.to_string())? {
+        return Err(format!("File already exists: {}", new.display()));
+    }
+    match fs::rename(old, new) {
+        Ok(()) => {
+            if let Err(e) = edit_store::rekey(old, new) {
+                fs::rename(new, old).map_err(|rollback| {
+                    format!("{e}; could not restore {}: {rollback}", old.display())
+                })?;
+                return Err(e);
+            }
+        }
+        Err(e) if allow_copy && e.kind() == std::io::ErrorKind::CrossesDevices => {
+            fs::copy(old, new).map_err(|e| e.to_string())?;
+            if let Err(e) = edit_store::rekey(old, new) {
+                let _ = fs::remove_file(new);
+                return Err(e);
+            }
+            if let Err(e) = fs::remove_file(old) {
+                edit_store::rekey(new, old)?;
+                let _ = fs::remove_file(new);
+                return Err(e.to_string());
+            }
+        }
+        Err(e) => return Err(e.to_string()),
+    }
+    Ok(())
+}
+
 #[tauri::command]
 pub fn rename_files(
     paths: Vec<String>,
@@ -4242,6 +4468,9 @@ pub fn rename_files(
 
     let mut sidecar_operations: Vec<(PathBuf, PathBuf)> = Vec::new();
     for (original_path, new_path) in &operations {
+        if edit_store::root().is_some() {
+            break;
+        }
         let parent = original_path
             .parent()
             .ok_or("Could not get parent directory")?;
@@ -4279,7 +4508,12 @@ pub fn rename_files(
     operations.extend(sidecar_operations);
 
     for (old_path, new_path) in operations {
-        if let Err(e) = fs::rename(&old_path, &new_path) {
+        if edit_store::root().is_some() {
+            if let Err(e) = move_with_edits(&old_path, &new_path, false) {
+                sync_album_path_changes(&app_handle, Some(&renames), None, None);
+                return Err(e);
+            }
+        } else if let Err(e) = fs::rename(&old_path, &new_path) {
             log::warn!(
                 "Failed to rename {} to {}: {}",
                 old_path.display(),
@@ -4321,7 +4555,20 @@ pub fn create_virtual_copy(
 ) -> Result<String, String> {
     #[cfg(not(target_os = "android"))]
     let _write = crate::storage_location::data_write_guard()?;
-    let (source_path, source_sidecar_path) = parse_virtual_path(&source_virtual_path);
+    let new_virtual_path = create_copy_record(&source_virtual_path)?;
+    #[cfg(not(target_os = "android"))]
+    crate::history::on_copy_created(&app_handle, &new_virtual_path);
+    if let Some(album_id) = target_album_id {
+        let _ = add_to_album(album_id, vec![new_virtual_path.clone()], app_handle);
+    }
+    Ok(new_virtual_path)
+}
+
+fn create_copy_record(source_virtual_path: &str) -> Result<String, String> {
+    let (source_path, source_sidecar_path) = parse_virtual_path(source_virtual_path);
+    if edit_store::root().is_some() {
+        edit_store::import_adjacent(&source_path)?;
+    }
 
     let new_copy_id = Uuid::new_v4().to_string()[..6].to_string();
     let new_virtual_path = format!("{}?vc={}", source_path.to_string_lossy(), new_copy_id);
@@ -4333,7 +4580,19 @@ pub fn create_virtual_copy(
     {
         let _layout = crate::exif_processing::SIDECAR_LAYOUT_LOCK.lock().unwrap();
 
-        if source_sidecar_path.exists() {
+        if edit_store::root().is_some() {
+            let bytes = match fs::read(&source_sidecar_path) {
+                Ok(bytes) => bytes,
+                Err(e)
+                    if e.kind() == std::io::ErrorKind::NotFound
+                        && !source_virtual_path.contains("?vc=") =>
+                {
+                    default_json.as_bytes().to_vec()
+                }
+                Err(e) => return Err(e.to_string()),
+            };
+            write_new_edit(&new_sidecar_path, &bytes).map_err(|e| e.to_string())?;
+        } else if source_sidecar_path.exists() {
             fs::copy(&source_sidecar_path, &new_sidecar_path)
                 .map_err(|e| format!("Failed to copy sidecar file: {}", e))?;
         } else {
@@ -4356,10 +4615,6 @@ pub fn create_virtual_copy(
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
             Err(e) => return Err(e.to_string()),
         }
-    }
-
-    if let Some(album_id) = target_album_id {
-        let _ = add_to_album(album_id, vec![new_virtual_path.clone()], app_handle);
     }
 
     Ok(new_virtual_path)
@@ -4518,6 +4773,9 @@ pub fn sync_metadata_from_xmp(source_path: &Path, metadata: &mut ImageMetadata) 
 }
 
 pub fn sync_metadata_to_xmp(source_path: &Path, metadata: &ImageMetadata, create_if_missing: bool) {
+    if edit_store::root().is_some() {
+        return;
+    }
     let xmp_path = source_path.with_extension("xmp");
     let xmp_path_upper = source_path.with_extension("XMP");
 
@@ -4619,5 +4877,124 @@ pub fn sync_metadata_to_xmp(source_path: &Path, metadata: &ImageMetadata, create
         }
 
         let _ = fs::write(&xmp_file, content);
+    }
+}
+
+#[cfg(all(test, not(target_os = "android")))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn central_gallery_edits() {
+        // Only the child sets the OnceLock. Other unit tests retain legacy paths.
+        const CHILD: &str = "RAPIDRAW_TEST_CENTRAL_GALLERY";
+        if std::env::var_os(CHILD).is_none() {
+            let status = std::process::Command::new(std::env::current_exe().unwrap())
+                .env(CHILD, "1")
+                .args([
+                    "--exact",
+                    std::thread::current().name().unwrap(),
+                    "--nocapture",
+                ])
+                .status()
+                .unwrap();
+            assert!(status.success());
+            return;
+        }
+
+        let tmp = tempfile::tempdir().unwrap();
+        #[cfg(unix)]
+        let base = tmp.path().canonicalize().unwrap();
+        #[cfg(not(unix))]
+        let base = tmp.path().to_path_buf();
+        let root = base.join("data");
+        let photos = base.join("photos");
+        fs::create_dir(&photos).unwrap();
+        let source = photos.join("a.jpg");
+        let legacy = photos.join("a.jpg.rrdata");
+        let copy = photos.join("a.jpg.abc123.rrdata");
+        let exif = photos.join("a.jpg.rrexif");
+        let xmp = photos.join("a.xmp");
+        let old = serde_json::to_vec(&ImageMetadata {
+            rating: 3,
+            ..Default::default()
+        })
+        .unwrap();
+        fs::write(&source, b"image").unwrap();
+        fs::write(&legacy, &old).unwrap();
+        fs::write(&copy, &old).unwrap();
+        fs::write(&exif, br#"{"Make":"test"}"#).unwrap();
+        fs::write(&xmp, r#"xmp:Rating="4""#).unwrap();
+        let snapshot = || {
+            fs::read_dir(&photos)
+                .unwrap()
+                .map(|entry| {
+                    let file = entry.unwrap();
+                    (
+                        file.file_name(),
+                        (
+                            fs::read(file.path()).unwrap(),
+                            file.metadata().unwrap().modified().unwrap(),
+                        ),
+                    )
+                })
+                .collect::<HashMap<_, _>>()
+        };
+        let before = snapshot();
+        assert_eq!(parse_virtual_path(source.to_str().unwrap()).1, legacy);
+        edit_store::init(root.clone());
+        let main = parse_virtual_path(source.to_str().unwrap()).1;
+        assert_eq!(main, exif_processing::get_primary_sidecar_path(&source));
+        assert!(!main.exists());
+        assert_eq!(
+            exif_processing::read_rrexif_sidecar(&source).unwrap()["Make"],
+            "test"
+        );
+        assert!(!root.exists());
+        let mut from_xmp = ImageMetadata::default();
+        assert!(sync_metadata_from_xmp(&source, &mut from_xmp));
+        assert_eq!(from_xmp.rating, 4);
+        sync_metadata_to_xmp(&source, &ImageMetadata::default(), true);
+        assert!(exif_processing::update_sidecar(&legacy, &source, |_| {}).is_err());
+        std::thread::scope(|scope| {
+            for _ in 0..4 {
+                scope.spawn(|| edit_store::import_adjacent(&source).unwrap());
+            }
+        });
+        let saved = exif_processing::update_sidecar(&main, &source, |m| {
+            assert_eq!(m.rating, 3);
+            m.rating = 5;
+        })
+        .unwrap();
+        assert_eq!(saved.rating, 5);
+        let created = create_copy_record(source.to_str().unwrap()).unwrap();
+        let created_path = parse_virtual_path(&created).1;
+        assert_eq!(exif_processing::load_sidecar(&created_path).rating, 5);
+        assert!(created_path.starts_with(root.join("edits")));
+        let vc = parse_virtual_path(&format!("{}?vc=abc123", source.display())).1;
+        assert_eq!(exif_processing::load_sidecar(&vc).rating, 3);
+        assert!(write_new_edit(&vc, b"collision").is_err());
+        exif_processing::update_sidecar(&main, &source, |m| m.rating = 0).unwrap();
+        edit_store::import_adjacent(&source).unwrap();
+        assert!(main.exists());
+        assert_eq!(exif_processing::load_sidecar(&main).rating, 0);
+        assert_eq!(snapshot(), before);
+
+        let new = photos.join("b.jpg");
+        move_with_edits(&source, &new, false).unwrap();
+        assert_eq!(edit_store::list_copies(&new).len(), 2);
+        assert!(edit_store::list_copies(&new).contains(&"abc123".to_string()));
+        assert_eq!(fs::read(&legacy).unwrap(), old);
+        assert!(copy.exists() && exif.exists() && xmp.exists());
+        let conflict = photos.join("c.jpg");
+        let target = exif_processing::get_primary_sidecar_path(&conflict);
+        write_new_edit(&target, &old).unwrap();
+        assert!(move_with_edits(&new, &conflict, false).is_err());
+        assert!(new.exists() && !conflict.exists());
+        assert_eq!(fs::read(target).unwrap(), old);
+        let broken = photos.join("broken.jpg.rrdata");
+        fs::write(&broken, b"bad").unwrap();
+        exif_processing::load_sidecar(&broken);
+        assert_eq!(fs::read(broken).unwrap(), b"bad");
     }
 }

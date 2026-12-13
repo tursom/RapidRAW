@@ -496,6 +496,11 @@ impl Queue {
         if let Some(path) = &self.journal_path {
             let mut pending: Vec<String> = self.pending.iter().cloned().collect();
             pending.extend(self.reserved.iter().cloned());
+            if let Some(root) = crate::edit_store::root() {
+                for path in &mut pending {
+                    *path = crate::edit_store::to_stored_path(root, path);
+                }
+            }
             let journal = Journal {
                 pending,
                 paused: self.status.paused,
@@ -664,7 +669,13 @@ pub fn start_worker(app_handle: AppHandle) {
             let mut queue = queue();
             queue.admit()?;
             queue.journal_path = Some(journal_path);
-            queue.pending.extend(journal.pending);
+            queue
+                .pending
+                .extend(journal.pending.into_iter().filter_map(|p| {
+                    crate::edit_store::from_stored_path(&dir, &p)
+                        .map_err(|e| log::warn!("Ignoring invalid AI job path: {e}"))
+                        .ok()
+                }));
             queue.status.paused = journal.paused && !queue.pending.is_empty();
             queue.release_admission_if_idle();
             Ok(())

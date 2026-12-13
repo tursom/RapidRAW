@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::Duration;
 
+use crate::edit_store;
 use crate::file_management;
 use crate::formats::is_raw_file;
 use crate::image_processing::{ImageFlag, ImageMetadata};
@@ -304,6 +305,11 @@ fn read_sidecar(sidecar_path: &Path) -> std::io::Result<(ImageMetadata, bool)> {
             Ok((meta, healed))
         }
         Err(e) => {
+            if edit_store::root().is_some() {
+                // A gallery scan (including a legacy tag scan) must not rename
+                // unreadable records, nor should an update overwrite one.
+                return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, e));
+            }
             quarantine_sidecar(sidecar_path, &e);
             Ok((ImageMetadata::default(), false))
         }
@@ -322,6 +328,7 @@ pub fn load_sidecar(sidecar_path: &Path) -> ImageMetadata {
     });
 
     if healed
+        && edit_store::root().is_none()
         && let Ok(_guard) = sidecar_lock_stripe(sidecar_path).try_lock()
         && let Ok((current, true)) = read_sidecar(sidecar_path)
         && write_sidecar_json(sidecar_path, &current).is_ok()
@@ -362,7 +369,12 @@ fn write_sidecar(
 ) -> std::io::Result<()> {
     if is_default_sidecar(sidecar_path, source_path, metadata) {
         let _layout = SIDECAR_LAYOUT_LOCK.lock().unwrap();
-        if !has_virtual_copy_sidecars(source_path) {
+        // A reset must take precedence over any read-only legacy edits on the
+        // next import, even if there are no virtual copies.
+        let legacy = edit_store::root().is_some()
+            && (adjacent_primary_path(source_path).try_exists()?
+                || file_management::resolve_xmp_path(source_path).is_some());
+        if !legacy && !has_virtual_copy_sidecars(source_path) {
             return match fs::remove_file(sidecar_path) {
                 Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
                 _ => Ok(()),
@@ -378,10 +390,29 @@ pub fn update_sidecar(
     source_path: &Path,
     update: impl FnOnce(&mut ImageMetadata),
 ) -> std::io::Result<ImageMetadata> {
+    #[cfg(not(target_os = "android"))]
+    let _write = if edit_store::root().is_some() {
+        Some(crate::storage_location::data_write_guard().map_err(std::io::Error::other)?)
+    } else {
+        None
+    };
+    if let Some(primary) = edit_store::sidecar_path(source_path, None) {
+        // Older bulk tag commands pass paths from a directory walk directly.
+        if sidecar_path.parent() != primary.parent() {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::PermissionDenied,
+                "Cannot update adjacent edits in history mode",
+            ));
+        }
+        if !sidecar_path.try_exists()? {
+            edit_store::import_adjacent(source_path).map_err(std::io::Error::other)?;
+        }
+    }
     let _guard = lock_sidecar(sidecar_path);
     let (mut metadata, _) = read_sidecar(sidecar_path)?;
     update(&mut metadata);
-    if crate::immich::is_placeholder(source_path)
+    if edit_store::root().is_none()
+        && crate::immich::is_placeholder(source_path)
         && let Some(parent) = sidecar_path.parent()
     {
         fs::create_dir_all(parent)?;
@@ -391,6 +422,9 @@ pub fn update_sidecar(
 }
 
 fn has_virtual_copy_sidecars(source_path: &Path) -> bool {
+    if edit_store::root().is_some() {
+        return !edit_store::list_copies(source_path).is_empty();
+    }
     let (Some(parent), Some(file_name)) = (source_path.parent(), source_path.file_name()) else {
         return true;
     };
@@ -2086,6 +2120,10 @@ fn update_riff_size(image_bytes: &mut [u8]) {
 }
 
 pub fn get_primary_sidecar_path(image_path: &Path) -> PathBuf {
+    edit_store::sidecar_path(image_path, None).unwrap_or_else(|| adjacent_primary_path(image_path))
+}
+
+fn adjacent_primary_path(image_path: &Path) -> PathBuf {
     let mut filename = image_path.file_name().unwrap_or_default().to_os_string();
     filename.push(".rrdata");
     image_path.with_file_name(filename)
@@ -2133,7 +2171,9 @@ pub fn read_rrexif_sidecar(image_path: &Path) -> Option<HashMap<String, String>>
         && let Ok(map) = serde_json::from_str::<HashMap<String, String>>(&content)
     {
         save_exif_to_rrcache(image_path, map.clone());
-        let _ = fs::remove_file(&legacy);
+        if edit_store::root().is_none() {
+            let _ = fs::remove_file(&legacy);
+        }
         return Some(map);
     }
 
@@ -2179,7 +2219,7 @@ pub fn read_exif_data(path: &str, file_bytes: &[u8]) -> HashMap<String, String> 
     let exif_map = read_exif_data_from_bytes(path, file_bytes);
     if !exif_map.is_empty() {
         let primary = get_primary_sidecar_path(source_path);
-        if primary.exists() {
+        if edit_store::root().is_none() && primary.exists() {
             let _ = update_primary_metadata(source_path, |metadata| {
                 metadata.exif = Some(exif_map.clone());
             });
@@ -2203,7 +2243,7 @@ pub fn persist_exif_if_missing(source_path: &Path, source_path_str: &str, file_b
 
     let primary = get_primary_sidecar_path(source_path);
 
-    if primary.exists() {
+    if edit_store::root().is_none() && primary.exists() {
         let _ = update_primary_metadata(source_path, |metadata| {
             metadata.exif.get_or_insert(exif_map);
         });

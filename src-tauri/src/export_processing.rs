@@ -1781,6 +1781,9 @@ pub(crate) async fn export_images_impl(
 
                 let state = app_handle_clone.state::<AppState>();
                 let (source_path, sidecar_path) = parse_virtual_path(&image_path_str);
+                if crate::edit_store::root().is_some() && !sidecar_path.exists() {
+                    crate::edit_store::import_adjacent(&source_path)?;
+                }
                 let source_path_str = source_path.to_string_lossy().to_string();
                 tauri::async_runtime::block_on(crate::immich::ensure_local(
                     &app_handle_clone,

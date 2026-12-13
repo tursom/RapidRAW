@@ -34,6 +34,7 @@ struct Session {
 static SESSION: Lazy<RwLock<Option<Arc<Session>>>> = Lazy::new(|| RwLock::new(None));
 
 fn session(app_handle: &AppHandle) -> Result<Arc<Session>, String> {
+    crate::edit_store::require_legacy_mode()?;
     if let Some(session) = SESSION.read().unwrap().as_ref() {
         return Ok(session.clone());
     }

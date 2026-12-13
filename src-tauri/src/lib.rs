@@ -38,6 +38,7 @@ mod camera_tethering;
 mod clone_heal;
 mod culling;
 mod edit_in;
+mod edit_store;
 mod effect_maps;
 mod exif_processing;
 mod export_processing;
@@ -51,6 +52,8 @@ mod gpu_processing;
 mod guided_perspective;
 mod hdr_deghosting;
 mod highlight_reconstruction;
+#[cfg(not(target_os = "android"))]
+mod history;
 mod image_loader;
 mod image_preload;
 mod image_processing;
@@ -1871,6 +1874,7 @@ async fn save_hdr(
     first_path_str: String,
     state: tauri::State<'_, AppState>,
 ) -> Result<String, String> {
+    edit_store::require_legacy_mode()?;
     #[cfg(not(target_os = "android"))]
     let _write = storage_location::data_write_guard()?;
     let hdr_image = state.hdr_result.lock().unwrap().take().ok_or_else(|| {
@@ -1919,7 +1923,11 @@ async fn save_hdr(
 }
 
 #[tauri::command]
-async fn save_collage(base64_data: String, first_path_str: String) -> Result<String, String> {
+async fn save_collage(
+    base64_data: String,
+    first_path_str: String,
+    app_handle: tauri::AppHandle,
+) -> Result<String, String> {
     #[cfg(not(target_os = "android"))]
     let _write = storage_location::data_write_guard()?;
     let data_url_prefix = "data:image/png;base64,";
@@ -1932,22 +1940,31 @@ async fn save_collage(base64_data: String, first_path_str: String) -> Result<Str
         .decode(encoded_data)
         .map_err(|e| format!("Failed to decode base64: {}", e))?;
 
-    let (first_path, _) = parse_virtual_path(&first_path_str);
-    let parent_dir = first_path
-        .parent()
-        .ok_or_else(|| "Could not determine parent directory of the first image.".to_string())?;
-    let stem = first_path
-        .file_stem()
-        .and_then(|s| s.to_str())
-        .unwrap_or("collage");
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = first_path_str;
+        history::save_collage(app_handle, decoded_bytes).await
+    }
+    #[cfg(target_os = "android")]
+    {
+        let _ = app_handle;
+        let (first_path, _) = parse_virtual_path(&first_path_str);
+        let parent_dir = first_path.parent().ok_or_else(|| {
+            "Could not determine parent directory of the first image.".to_string()
+        })?;
+        let stem = first_path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("collage");
 
-    let output_filename = format!("{}_Collage.png", stem);
-    let output_path = parent_dir.join(output_filename);
+        let output_filename = format!("{}_Collage.png", stem);
+        let output_path = parent_dir.join(output_filename);
 
-    fs::write(&output_path, &decoded_bytes)
-        .map_err(|e| format!("Failed to save collage image: {}", e))?;
+        fs::write(&output_path, &decoded_bytes)
+            .map_err(|e| format!("Failed to save collage image: {}", e))?;
 
-    Ok(output_path.to_string_lossy().to_string())
+        Ok(output_path.to_string_lossy().to_string())
+    }
 }
 
 #[tauri::command]
@@ -2493,6 +2510,10 @@ pub fn run() {
         .plugin(tauri_plugin_http::init())
         .plugin(PinchZoomDisablePlugin)
         .on_window_event(|window, event| match event {
+            #[cfg(not(target_os = "android"))]
+            tauri::WindowEvent::Focused(true) if window.label() == "main" => {
+                history::recheck_missing();
+            }
             tauri::WindowEvent::Resized(size) => {
                 gpu_processing::resize_display(window, *size);
                 if window.label() == viewer_window::VIEWER_LABEL {
@@ -2549,13 +2570,15 @@ pub fn run() {
             #[cfg(not(target_os = "android"))]
             {
                 lut_processing::initialize_data_directory(app_handle.path().app_data_dir()?);
+                edit_store::init(app_handle.path().app_data_dir()?);
+                history::initialize(&app_handle)?;
                 storage::authorize_thumbnail_directory(&app_handle)?;
                 if !is_headless {
                     storage::initialize_temporary_directory(&app_handle)?;
                 }
             }
 
-            if !is_headless {
+            if !is_headless && edit_store::root().is_none() {
                 crate::immich::start(&app_handle);
             }
 
@@ -2965,6 +2988,22 @@ pub fn run() {
             get_log_file_path,
             frontend_log,
             save_collage,
+            #[cfg(not(target_os = "android"))]
+            history::history_load,
+            #[cfg(not(target_os = "android"))]
+            history::history_add,
+            #[cfg(not(target_os = "android"))]
+            history::history_remove,
+            #[cfg(not(target_os = "android"))]
+            history::history_set_active,
+            #[cfg(not(target_os = "android"))]
+            history::history_relocate,
+            #[cfg(not(target_os = "android"))]
+            history::validation::history_revalidate,
+            #[cfg(not(target_os = "android"))]
+            history::imports::import_image_bytes,
+            #[cfg(not(target_os = "android"))]
+            history::imports::open_imported_folder,
             merge_hdr,
             save_hdr,
             lut_processing::load_and_parse_lut,
@@ -3172,6 +3211,8 @@ pub fn run() {
                         return;
                     }
                     api.prevent_exit();
+                    #[cfg(not(target_os = "android"))]
+                    history::flush_on_exit();
                     let code = resolve_exit_code(code, process_exit_code());
 
                     #[cfg(target_os = "macos")]
@@ -3186,6 +3227,8 @@ pub fn run() {
                         storage_process_lock::release_for_restart();
                         return;
                     }
+                    #[cfg(not(target_os = "android"))]
+                    history::flush_on_exit();
                     let code = process_exit_code();
 
                     #[cfg(target_os = "macos")]
