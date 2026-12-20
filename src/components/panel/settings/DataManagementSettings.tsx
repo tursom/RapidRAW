@@ -7,6 +7,7 @@ import Text from '../../ui/Text';
 import { TextColors, TextVariants, TextWeights } from '../../../types/typography';
 import { AppSettings, Invokes } from '../../ui/AppProperties';
 import { useUIStore } from '../../../store/useUIStore';
+import { useSettingsStore } from '../../../store/useSettingsStore';
 import { formatBytes } from '../../../utils/formatBytes';
 import { DEFAULT_IMMICH_SETTINGS } from '../../immich/immichApi';
 import { useImmichStore } from '../../immich/useImmichStore';
@@ -251,6 +252,7 @@ export default function DataManagementSettings({
 }: DataManagementSettingsProps) {
   const { t } = useTranslation();
   const [usage, setUsage] = useState<StorageUsage | null>(null);
+  const desktop = useSettingsStore((s) => ['windows', 'macos', 'linux'].includes(s.osPlatform));
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [busy, setBusy] = useState<Record<string, boolean>>({});
   const [statuses, setStatuses] = useState<Record<string, Status>>({});
@@ -417,6 +419,25 @@ export default function DataManagementSettings({
   return (
     <div className="space-y-8">
       <StorageLocationSettings />
+      {desktop && (
+        <Row
+          title={t('intake.folderTitle')}
+          description={t('intake.folderDescription')}
+          status={statuses.imported}
+          action={
+            <ActionButton
+              icon={<FolderOpen size={13} />}
+              onClick={() =>
+                void invoke('open_imported_folder').catch(() =>
+                  showStatus('imported', { text: t('intake.openError'), error: true }),
+                )
+              }
+            >
+              {t('intake.openFolder')}
+            </ActionButton>
+          }
+        />
+      )}
       <div>
         <div className="flex items-start justify-between gap-4 mb-3">
           <div>

@@ -29,6 +29,7 @@ interface KeyboardShortcutsProps {
   handleGoHome(): void;
   handleImageSelect(path: string, openInEditor?: boolean): void;
   handlePasteFiles(str: string): void;
+  handleIntakePaste(): void;
   handleZoomChange(zoomValue: number, fitToWindow?: boolean): void;
 }
 
@@ -40,8 +41,11 @@ export const useKeyboardShortcuts = ({
   handleGoHome,
   handleImageSelect,
   handlePasteFiles,
+  handleIntakePaste,
   handleZoomChange,
 }: KeyboardShortcutsProps) => {
+  const keybinds = useSettingsStore((s) => s.appSettings?.keybinds);
+  const osPlatform = useSettingsStore((s) => s.osPlatform);
   const {
     handleRotate,
     handleAutoStraighten,
@@ -82,8 +86,6 @@ export const useKeyboardShortcuts = ({
     type ShortcutState = ReturnType<typeof getStoreState>;
 
     const comboMap = new Map<string, string>();
-    const { appSettings, osPlatform } = useSettingsStore.getState();
-    const keybinds = appSettings?.keybinds;
 
     for (const def of KEYBIND_DEFINITIONS) {
       const combo = getEffectiveCombo(def, keybinds, osPlatform);
@@ -131,9 +133,10 @@ export const useKeyboardShortcuts = ({
       },
       paste_adjustments: {
         shouldFire: () => true,
-        execute: (e: any) => {
+        execute: (e: KeyboardEvent) => {
           e.preventDefault();
-          handlePasteAdjustments();
+          if (osPlatform === 'android') handlePasteAdjustments();
+          else if (!e.repeat) handleIntakePaste();
         },
       },
       copy_image_path: {
@@ -819,6 +822,9 @@ export const useKeyboardShortcuts = ({
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [
+    keybinds,
+    osPlatform,
+    handleIntakePaste,
     handleBackToLibrary,
     handleDeleteSelected,
     handleDeleteRejected,

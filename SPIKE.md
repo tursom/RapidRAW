@@ -2,7 +2,7 @@
 
 **验收结论：阶段 1 暂不通过。** Linux 完整构建及窗口验证、Windows 构建和 Chrome/Edge 部分用例已实测；macOS 及下文列出的 Windows 剩余用例待补。
 
-按用户验收意见，任务 10（输入入口）必须等待阶段 1 补完；任务 1–6、7.5、8、9 可继续。本阶段的独立输入实验没有完成任务 1–6。后续任务 1 已另补正式应用的 Windows 性能记录，见 [BASELINE.md](BASELINE.md)；macOS、移动硬盘等缺项仍待补，不能据此宣布跨平台基线或阶段 1 已通过。任务 10 继续禁止开始。
+**进度更新（2026-12-20）：**用户允许在补测完成前继续[任务 10 开发](spike/history/TASK10.md)。下文“禁止开始”是当时的排期限制，不再限制分支开发；并未补齐阶段 1 真机验收或确定 macOS 浏览器拖入方案。`13818add` 的[三端探针构建](https://github.com/tursom/RapidRAW/actions/runs/50572202778)已通过并核对产物，不能当作正式应用构建或输入实测。任务 1 的 Windows 性能记录见 [BASELINE.md](BASELINE.md)，macOS、移动硬盘等缺项仍待补。
 
 用户已选择 **macOS 留待人工补测**。人工验证步骤和待填表见 [macOS 补测交接](spike/intake/evidence/macos/README.md)；当前 macOS 结果仍为未测，不再等待远程主机信息。
 

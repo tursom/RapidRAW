@@ -78,6 +78,7 @@ tauri-plugin-http = "2.8.0"
 tauri-plugin-store = "2.5.0"
 
 [target.'cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))'.dependencies]
+clipboard-rs = "=0.3.5"
 dirs = "7.0"
 rfd = { version = "0.16", default-features = false, features = ["gtk3", "common-controls-v6"] }
 trash = "5.2.6"
@@ -87,6 +88,8 @@ reqwest = { version = "0.13", default-features = false, features = ["json", "mul
 tauri-plugin-clerk = "0.1.1"
 
 [target.'cfg(target_os = "windows")'.dependencies]
+clipboard-win = "=5.4.3"
+webview2-com = "=0.39.1"
 windows = { version = "0.62", features = ["Win32_Graphics_Dxgi", "Win32_System_Threading"] }
 windows-native-keyring-store = "1"
 
@@ -97,6 +100,7 @@ gphoto2 = { git = "https://github.com/CyberTimon/libgphoto2-rs", optional = true
 apple-native-keyring-store = { version = "1", features = ["keychain"] }
 objc = "0.2"
 objc2 = "0.6"
+objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "NSPasteboard", "NSPasteboardItem"] }
 objc2-foundation = { version = "0.3.2", features = [
     "NSData",
     "NSDictionary",

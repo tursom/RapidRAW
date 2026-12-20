@@ -29,6 +29,10 @@ import { isHistoryMode } from '../utils/appMode';
 import { notifyPresetAiSaveCompleted } from '../utils/presetAiNotifications';
 import { registerDataFlusher, trackDataWrite } from '../utils/pendingDataWrites';
 
+// All menu, toolbar and shortcut hook instances share the same system clipboard.
+let pendingCopy = Promise.resolve();
+export const pendingAdjustmentCopy = () => pendingCopy;
+
 export const debouncedSetHistory = debounce((newAdj: Adjustments, label?: string) => {
   useEditorStore.getState().pushHistory(newAdj, label);
 }, 500);
@@ -517,44 +521,57 @@ export function useEditorActions() {
     [setAdjustments],
   );
 
-  const handleCopyAdjustments = useCallback(async (pathOrEvent?: string | any) => {
-    const pathOverride = typeof pathOrEvent === 'string' ? pathOrEvent : undefined;
-    const { selectedImage, adjustments } = useEditorStore.getState();
-    const { libraryActivePath, multiSelectedPaths } = useLibraryStore.getState();
-    let sourceAdjustments: any = null;
+  const handleCopyAdjustments = useCallback(
+    (pathOrEvent?: unknown) => {
+      const pathOverride = typeof pathOrEvent === 'string' ? pathOrEvent : undefined;
+      const { selectedImage, adjustments } = useEditorStore.getState();
+      const { libraryActivePath, multiSelectedPaths } = useLibraryStore.getState();
+      let sourceAdjustments: any = null;
 
-    const editingPath = useUIStore.getState().activeView === 'editor' ? selectedImage?.path : undefined;
-    const pathToCopyFrom =
-      pathOverride || editingPath || libraryActivePath || multiSelectedPaths[0] || selectedImage?.path;
+      const editingPath = useUIStore.getState().activeView === 'editor' ? selectedImage?.path : undefined;
+      const pathToCopyFrom =
+        pathOverride || editingPath || libraryActivePath || multiSelectedPaths[0] || selectedImage?.path;
 
-    if (selectedImage && pathToCopyFrom === selectedImage.path) {
-      sourceAdjustments = adjustments;
-    } else if (pathToCopyFrom) {
-      try {
-        const meta: any = await invoke(Invokes.LoadMetadata, { path: pathToCopyFrom });
-        if (meta?.adjustments && !meta.adjustments.is_null) {
-          sourceAdjustments = normalizeLoadedAdjustments(meta.adjustments);
-        } else {
-          sourceAdjustments = INITIAL_ADJUSTMENTS;
+      // Capture the target and adjustment snapshot at the click, before waiting
+      // for a previous copy (including its asynchronous marker write).
+      const copy = async () => {
+        if (selectedImage && pathToCopyFrom === selectedImage.path) {
+          sourceAdjustments = adjustments;
+        } else if (pathToCopyFrom) {
+          try {
+            const meta: any = await invoke(Invokes.LoadMetadata, { path: pathToCopyFrom });
+            if (meta?.adjustments && !meta.adjustments.is_null) {
+              sourceAdjustments = normalizeLoadedAdjustments(meta.adjustments);
+            } else {
+              sourceAdjustments = INITIAL_ADJUSTMENTS;
+            }
+          } catch (err) {
+            toast.error(`Failed to load metadata for copying: ${err}`);
+            return;
+          }
         }
-      } catch (err) {
-        toast.error(`Failed to load metadata for copying: ${err}`);
-        return;
-      }
-    }
 
-    if (!sourceAdjustments) return;
+        if (!sourceAdjustments) return;
 
-    const adjustmentsToCopy: any = {};
+        const adjustmentsToCopy: any = {};
 
-    for (const key of COPYABLE_ADJUSTMENT_KEYS) {
-      if (Object.prototype.hasOwnProperty.call(sourceAdjustments, key)) {
-        adjustmentsToCopy[key] = structuredClone(sourceAdjustments[key]);
-      }
-    }
-    useEditorStore.getState().setEditor({ copiedAdjustments: adjustmentsToCopy });
-    useProcessStore.getState().setProcess({ isCopied: true });
-  }, []);
+        for (const key of COPYABLE_ADJUSTMENT_KEYS) {
+          if (Object.prototype.hasOwnProperty.call(sourceAdjustments, key)) {
+            adjustmentsToCopy[key] = structuredClone(sourceAdjustments[key]);
+          }
+        }
+        useEditorStore.getState().setEditor({ copiedAdjustments: adjustmentsToCopy });
+        useProcessStore.getState().setProcess({ isCopied: true });
+        if (isHistoryMode()) await invoke('write_adjustments_marker');
+      };
+      if (!isHistoryMode()) return copy();
+      pendingCopy = pendingCopy.then(copy).catch(() => {
+        toast.error(t('intake.markerFailed'));
+      });
+      return pendingCopy;
+    },
+    [t],
+  );
 
   const handlePasteAdjustments = useCallback(
     (paths?: string[]) => {

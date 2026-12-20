@@ -37,6 +37,8 @@ mod cache_utils;
 mod camera_tethering;
 mod clone_heal;
 mod culling;
+#[cfg(windows)]
+mod drop_paths;
 mod edit_in;
 mod edit_store;
 mod effect_maps;
@@ -59,6 +61,8 @@ mod image_preload;
 mod image_processing;
 mod immich;
 mod inpainting;
+#[cfg(any(windows, target_os = "macos", target_os = "linux"))]
+mod intake_clipboard;
 mod launch_request;
 mod lens_blur;
 mod lens_correction;
@@ -2514,6 +2518,8 @@ pub fn run() {
         .on_window_event(|window, event| match event {
             #[cfg(not(target_os = "android"))]
             tauri::WindowEvent::Focused(true) if window.label() == "main" => {
+                #[cfg(any(windows, target_os = "macos", target_os = "linux"))]
+                intake_clipboard::on_focus();
                 history::recheck_missing();
             }
             tauri::WindowEvent::Resized(size) => {
@@ -2730,6 +2736,10 @@ pub fn run() {
             let mut window_builder =
                 tauri::WebviewWindowBuilder::from_config(app.handle(), &main_window_cfg)
                     .unwrap();
+            #[cfg(windows)]
+            {
+                window_builder = window_builder.disable_drag_drop_handler();
+            }
 
             #[cfg(not(target_os = "android"))]
             {
@@ -3006,6 +3016,14 @@ pub fn run() {
             history::imports::import_image_bytes,
             #[cfg(not(target_os = "android"))]
             history::imports::open_imported_folder,
+            #[cfg(not(target_os = "android"))]
+            history::intake_paths,
+            #[cfg(windows)]
+            drop_paths::register_drop_paths,
+            #[cfg(any(windows, target_os = "macos", target_os = "linux"))]
+            intake_clipboard::read_system_clipboard,
+            #[cfg(any(windows, target_os = "macos", target_os = "linux"))]
+            intake_clipboard::write_adjustments_marker,
             merge_hdr,
             save_hdr,
             lut_processing::load_and_parse_lut,

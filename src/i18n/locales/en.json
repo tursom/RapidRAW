@@ -1,4 +1,19 @@
 {
+  "intake": {
+    "drop": "Release to open images",
+    "pasteShortcut": "Paste images, files or adjustments",
+    "folder": "Folders aren't supported. Drop image files instead.",
+    "unsupported": "Skipped unsupported items. Use image files, not links.",
+    "dropFailed": "Could not open the dropped item. Check the format and size or try pasting the image.",
+    "empty": "No image or copied adjustments to paste.",
+    "busy": "The clipboard is busy. Try again shortly.",
+    "failed": "Could not read the image from the clipboard. No adjustments were applied.",
+    "markerFailed": "Could not update the system clipboard. Use Paste Adjustments in the bottom bar.",
+    "folderTitle": "Web images folder",
+    "folderDescription": "Pasted and dropped web images are stored here. Pasted PNGs can be much larger than the originals. Removing an image from the filmstrip does not delete it. Delete unwanted files manually.",
+    "openFolder": "Open web images folder",
+    "openError": "Could not open the web images folder."
+  },
   "historyStrip": {
     "remove": "Remove from filmstrip",
     "removed": "Removed from the filmstrip. Images and edits were kept.",

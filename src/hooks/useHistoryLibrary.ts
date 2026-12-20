@@ -152,6 +152,34 @@ export function useHistoryLibrary(selectImage: (path: string, open?: boolean) =>
     [activate, enqueue, install, selectImage],
   );
 
+  const openIntakePaths = useCallback(
+    (paths: string[]) => {
+      if (!paths.length) return;
+      const request = ++generation.current;
+      return enqueue(async () => {
+        const { lastPath, folders, unsupported } = await invoke<{
+          lastPath: string | null;
+          folders: number;
+          unsupported: number;
+        }>('intake_paths', { paths });
+        if (unsupported) toast.info(t('intake.unsupported'));
+        if (!lastPath) {
+          if (folders) toast.info(t('intake.folder'));
+          return;
+        }
+        const index = await loadHistory();
+        if (request !== generation.current && !useLibraryStore.getState().isHistoryMode) return;
+        install(index);
+        if (request === generation.current) {
+          // Never carry a previous multi-selection into a new external open.
+          useLibraryStore.getState().setLibrary({ multiSelectedPaths: [lastPath] });
+          await activate(lastPath);
+        }
+      });
+    },
+    [activate, enqueue, install],
+  );
+
   const initializeHistory = useCallback(async () => {
     if (!isDesktop(useSettingsStore.getState().osPlatform)) return false;
     const index = await loadHistory().catch(reportError);
@@ -243,5 +271,12 @@ export function useHistoryLibrary(selectImage: (path: string, open?: boolean) =>
     };
   }, [desktop]);
 
-  return { initializeHistory, refreshHistory, handleImageSelect, handleBackToLibrary, handleRemoveFromHistory };
+  return {
+    initializeHistory,
+    refreshHistory,
+    handleImageSelect,
+    handleBackToLibrary,
+    handleRemoveFromHistory,
+    openIntakePaths,
+  };
 }

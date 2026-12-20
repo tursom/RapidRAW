@@ -64,6 +64,7 @@ import { useSortedLibrary } from './hooks/useSortedLibrary';
 import { useImagePreloader } from './hooks/useImagePreloader';
 import { useAppNavigation } from './hooks/useAppNavigation';
 import { useHistoryLibrary } from './hooks/useHistoryLibrary';
+import { useImageIntake } from './hooks/useImageIntake';
 import { useExternalEditSession } from './hooks/useExternalEditSession';
 import ExternalEditBar from './components/ui/ExternalEditBar';
 import { Status } from './components/ui/ExportImportProperties';
@@ -373,8 +374,15 @@ function App() {
     refs: navigationRefs,
   });
 
-  const { initializeHistory, refreshHistory, handleImageSelect, handleBackToLibrary, handleRemoveFromHistory } =
-    useHistoryLibrary(selectImage, backToGallery);
+  const {
+    initializeHistory,
+    refreshHistory,
+    handleImageSelect,
+    handleBackToLibrary,
+    handleRemoveFromHistory,
+    openIntakePaths,
+  } = useHistoryLibrary(selectImage, backToGallery);
+  const { dropHint, handleIntakePaste } = useImageIntake(openIntakePaths, handlePasteAdjustments);
 
   useAppInitialization({
     initializeHistory,
@@ -513,6 +521,7 @@ function App() {
   useAndroidBackHandler();
 
   useKeyboardShortcuts({
+    handleIntakePaste,
     sortedImageList,
     handleBackToLibrary,
     handleDeleteSelected,
@@ -1127,6 +1136,14 @@ function App() {
           handleRenameAlbumItem={handleRenameAlbumItem}
         />
         <StorageLocationModal />
+        {dropHint && (
+          <div
+            role="status"
+            className="pointer-events-none fixed inset-2.5 z-[10000] flex items-center justify-center rounded-xl border-2 border-dashed border-white bg-black/72 text-xl font-semibold text-white"
+          >
+            {dropHint}
+          </div>
+        )}
         <ToastContainer
           position="bottom-right"
           autoClose={5000}

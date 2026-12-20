@@ -8,9 +8,9 @@ use tauri::AppHandle;
 use tauri::ipc::{InvokeBody, Request};
 
 static IMPORT: Mutex<()> = Mutex::new(());
-const MAX_BYTES: usize = 128 * 1024 * 1024;
-const MAX_EDGE: u32 = 32_768;
-const MAX_PIXELS: u64 = 64_000_000;
+pub(crate) const MAX_BYTES: usize = 128 * 1024 * 1024;
+pub(crate) const MAX_EDGE: u32 = 32_768;
+pub(crate) const MAX_PIXELS: u64 = 64_000_000;
 
 fn check_length(len: usize) -> Result<(), String> {
     if len > MAX_BYTES {
@@ -26,9 +26,8 @@ pub(crate) fn check_base64_length(len: usize) -> Result<(), String> {
     Ok(())
 }
 
-fn store(root: &Path, bytes: &[u8]) -> Result<String, String> {
+fn decode_image(bytes: &[u8]) -> Result<&'static str, String> {
     check_length(bytes.len())?;
-    let _permit = data_write_guard()?;
     let mut reader = image::ImageReader::new(Cursor::new(bytes))
         .with_guessed_format()
         .map_err(|e| e.to_string())?;
@@ -38,7 +37,6 @@ fn store(root: &Path, bytes: &[u8]) -> Result<String, String> {
         .iter()
         .find(|ext| crate::formats::NON_RAW_EXTENSIONS.contains(ext))
         .ok_or("Unsupported image format")?;
-    let _lock = IMPORT.lock().map_err(|_| "Import lock poisoned")?;
     let mut limits = image::Limits::default();
     limits.max_image_width = Some(MAX_EDGE);
     limits.max_image_height = Some(MAX_EDGE);
@@ -54,6 +52,42 @@ fn store(root: &Path, bytes: &[u8]) -> Result<String, String> {
         .map_err(|e| e.to_string())?;
     decoder.set_limits(limits).map_err(|e| e.to_string())?;
     image::DynamicImage::from_decoder(decoder).map_err(|e| e.to_string())?;
+    Ok(ext)
+}
+
+// Hold verified bytes across the clipboard revision check. A stale sample is
+// dropped without writing; a stable one does not need a second large decode.
+#[derive(Debug, PartialEq)]
+pub(crate) struct ValidatedPng(Vec<u8>);
+
+impl ValidatedPng {
+    pub(crate) fn new(bytes: Vec<u8>) -> Option<Self> {
+        if !bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+            return None;
+        }
+        let _lock = IMPORT.lock().ok()?;
+        (decode_image(&bytes).ok()? == "png").then_some(Self(bytes))
+    }
+
+    pub(crate) fn store(self) -> Result<String, String> {
+        let _permit = data_write_guard()?;
+        let _lock = IMPORT.lock().map_err(|_| "Import lock poisoned")?;
+        persist(root()?, &self.0, "png")
+    }
+
+    #[cfg(test)]
+    pub(crate) fn bytes(&self) -> &[u8] {
+        &self.0
+    }
+}
+
+fn store(root: &Path, bytes: &[u8]) -> Result<String, String> {
+    let _permit = data_write_guard()?;
+    let _lock = IMPORT.lock().map_err(|_| "Import lock poisoned")?;
+    persist(root, bytes, decode_image(bytes)?)
+}
+
+fn persist(root: &Path, bytes: &[u8], ext: &str) -> Result<String, String> {
     let hash = blake3::hash(bytes).to_hex();
     let suffix = format!("-{}.{}", &hash[..16], ext);
     let dir = directory(root, Some("imported"))?;

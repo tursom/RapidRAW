@@ -230,6 +230,62 @@ fn validate_source(path: &str) -> Result<(), String> {
     Ok(())
 }
 
+#[derive(Default, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct IntakeResult {
+    last_path: Option<String>,
+    folders: usize,
+    unsupported: usize,
+}
+
+fn intake_files(paths: Vec<String>) -> (Vec<String>, IntakeResult) {
+    let mut result = IntakeResult::default();
+    let files = paths
+        .into_iter()
+        .filter(|path| {
+            // External input names physical files, never virtual-copy identifiers.
+            if validate_source(path).is_ok() {
+                return true;
+            }
+            if Path::new(path).is_dir() {
+                result.folders += 1;
+            } else {
+                result.unsupported += 1;
+            }
+            false
+        })
+        .collect();
+    (files, result)
+}
+
+#[tauri::command]
+pub(crate) async fn intake_paths(
+    window: tauri::WebviewWindow,
+    app_handle: AppHandle,
+    paths: Vec<String>,
+) -> Result<IntakeResult, String> {
+    if window.label() != "main" {
+        return Err("Image intake is limited to the main window".into());
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        let (paths, mut result) = intake_files(paths);
+        if let Some(last) = paths.last() {
+            let root = root()?;
+            let key = normalized(root, last);
+            // add restores copies and resolves moved originals. Its final entry can
+            // be a copy, or a different source if the last path was a duplicate.
+            let added = add(&app_handle, paths)?;
+            result.last_path = added
+                .into_iter()
+                .find(|item| normalized(root, &item.path) == key)
+                .map(|item| item.path);
+        }
+        Ok(result)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 fn add(app: &AppHandle, paths: Vec<String>) -> Result<Vec<Item>, String> {
     let root = root()?;
     let _permit = data_write_guard()?;

@@ -7,6 +7,34 @@ fn item(root: &Path, path: &str) -> Item {
 }
 
 #[test]
+fn intake_keeps_order_ignores_folders_and_rejects_unsupported_paths() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("目录.jpg");
+    fs::create_dir(&dir).unwrap();
+    let path = |name: &str| tmp.path().join(name).to_string_lossy().into_owned();
+    let jpg = path("图 1.JPG");
+    let raw = path("2.NEF");
+    let text = path("3.txt");
+    for p in [&jpg, &raw, &text] {
+        fs::write(p, b"path filtering only").unwrap();
+    }
+    let folder = dir.to_string_lossy().into_owned();
+    let (files, counts) = intake_files(vec![
+        jpg.clone(),
+        folder.clone(),
+        raw.clone(),
+        text,
+        path("absent.jpg"),
+        jpg.clone(),
+    ]);
+    assert_eq!(files, [jpg.clone(), raw, jpg]);
+    assert_eq!((counts.folders, counts.unsupported), (1, 2));
+    let (files, counts) = intake_files(vec![folder]);
+    assert!(files.is_empty() && counts.last_path.is_none());
+    assert_eq!((counts.folders, counts.unsupported), (1, 0));
+}
+
+#[test]
 fn virtual_source_uses_the_last_separator() {
     let base = "/photos/?vc=folder/name?vc=literal.jpg";
     let path = format!("{base}?vc=abcdef");
