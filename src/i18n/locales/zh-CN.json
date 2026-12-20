@@ -4,6 +4,7 @@
     "removed": "已从快捷条移除，图片和编辑记录都还在。",
     "notFound": "所选图片不在快捷条中。",
     "error": "无法更新快捷条：{{error}}",
+    "partialRename": "批量重命名已中断，已改名的文件保留新名称。原因：{{error}}",
     "imported": "网页图片",
     "edited": "已编辑",
     "missing": "原图缺失"

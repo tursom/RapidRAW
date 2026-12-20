@@ -4,6 +4,7 @@
     "removed": "Removed from the filmstrip. Images and edits were kept.",
     "notFound": "These images are not in the filmstrip.",
     "error": "Could not update the filmstrip: {{error}}",
+    "partialRename": "Renaming stopped. Files already renamed kept their new names. {{error}}",
     "imported": "Web image",
     "edited": "Edited",
     "missing": "Original missing"

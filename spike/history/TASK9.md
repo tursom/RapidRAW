@@ -1,6 +1,6 @@
 # Task 9: desktop history filmstrip
 
-Branch `task9/history-filmstrip`, based on `7802a5e4`. Uses the Task 8 backend without changing it.
+Branch `task9/history-filmstrip`, based on `7802a5e4`. The initial integration (`08577da3`) used the Task 8 backend unchanged. The review fixes below also update desktop metadata and partial rename handling in Rust.
 
 ## Integration
 
@@ -25,8 +25,26 @@ Passed: Vite build (large chunk warning), runtime checks for 17 locales, Chromiu
 
 Prettier passed for changed code. ESLint passed on `Filmstrip.tsx`, `useHistoryLibrary.ts` and the smoke test; comparison of touched existing TS/TSX files against the base with the ESLint API showed no increase per file, but pre-existing diagnostics remain. `tsc --noEmit` is not clean (57 diagnostics on the base, 43 after changes, including existing settings animation types and dynamically built color translation keys). Full CI was not run.
 
+## Review fixes (9-01 through 9-04)
+
+- **9-01:** `pendingDataWrites.ts`, `useEditorActions.ts`, `useImageProcessing.ts`, `useFileOperations.ts` and `useAppContextMenus.ts` use an edits-only save barrier before desktop renames and virtual copies. It drains pending adjustments and auto-sync, retries previous failures once, and rejects the operation if a save still fails. It does not trigger workspace or preset saves.
+- **9-02:** `file_management.rs` returns `{ message, renamed }` on partial failure, after syncing completed moves. `useFileOperations.ts` applies only those source mappings to the selection and active image (including virtual copy suffixes), refreshes the list, and reports the partial result. Completed moves are not rolled back. Other failures remain strings; success remains an ordered path array.
+- **9-03:** `file_management.rs` and `history.rs` publish successfully saved ratings, flags and tags to the index without waiting for a thumbnail event. `useLibraryActions.ts` orders desktop metadata writes; `useHistoryLibrary.ts` waits for them and discards snapshots that raced a new write. `history/tests.rs` checks a virtual copy against its original, stale validation, loading, persistence and clearing labels.
+- **9-04:** `useHistoryLibrary.ts` uses the requested active path during removal, not the previous image still displayed during a cache query. `useAppNavigation.ts` drops superseded cache replies.
+
+Additional Linux checks from the repository root:
+
+```sh
+node spike/storage-location/pending-writes.test.mjs
+CARGO_PROFILE_DEV_DEBUG=0 cargo test --offline --locked --manifest-path src-tauri/Cargo.toml --lib -j 8
+cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+CARGO_PROFILE_DEV_DEBUG=0 cargo clippy --offline --locked --manifest-path src-tauri/Cargo.toml --lib --tests -j 8 -- -D warnings -A clippy::needless_range_loop
+```
+
+Passed: 79 Rust tests, the pending-write contracts, formatting, Clippy with the existing range-loop allowance, Vite production build, 17 locales, and two consecutive Chromium runs of `filmstrip.mjs` with the four regression scenarios. Chromium uses simulated IPC failures, delayed replies and synthetic images; the Rust storage roundtrip uses real temporary files. No additional ESLint diagnostics on the touched scripts and hooks (61 before and after); TypeScript still reports 43 diagnostics with the same files and error codes as `08577da3`.
+
 ## Still to verify
 
 Use disposable copies on Windows and macOS. Check cold and warm native restart, thumbnail pixels and generation counts after edits/cache cleanup, fast switching and real keyboard events. Snapshot source directories and central edits before/after local, imported and virtual-copy removal, rename, re-add, frame and collage saves. Confirm the two outputs live under `history/imported/`. Test Android separately. No native or hardware acceptance is claimed here.
 
-Task 10 adds drop/paste; use the explicit reopen path when the source is already present. Task 11 replaces the temporary return to gallery after the last removal with the dedicated empty state. Task 12 handles unavailable originals and relocation; this change only renders their badge.
+Also verify real disk write failures and a batch rename interrupted by a locked file on the target platforms. Task 10 adds drop/paste; use the explicit reopen path when the source is already present. Task 11 replaces the temporary return to gallery after the last removal with the dedicated empty state. Task 12 handles unavailable originals and relocation; this change only renders their badge.

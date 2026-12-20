@@ -198,6 +198,8 @@ export function useAppNavigation({ clearThumbnailQueue, refs }: AppNavigationPro
         : false;
 
       if (generation !== imageSelectGeneration) return;
+      const library = useLibraryStore.getState();
+      if (library.isHistoryMode && library.libraryActivePath !== path) return;
 
       const hasDifferentResolution =
         cached &&

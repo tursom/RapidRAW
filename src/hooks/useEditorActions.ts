@@ -60,7 +60,7 @@ export const debouncedSave = debounce((path: string, adjustmentsToSave: Adjustme
 
 registerDataFlusher(() => {
   if (isHistoryMode()) return debouncedSave.flush();
-});
+}, 'edits');
 
 const AUTO_ADJUST_MODE_ICONS: Record<AutoAdjustMode, any> = {
   [AutoAdjustMode.Subtle]: SignalLow,

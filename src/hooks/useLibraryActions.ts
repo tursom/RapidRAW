@@ -18,7 +18,22 @@ import { useSettingsStore } from '../store/useSettingsStore';
 import { computeSortedLibrary } from './useSortedLibrary';
 import { expandGroupedPaths } from '../utils/imageGrouping';
 import { getImageFlag } from '../utils/imageFlags';
+import { registerDataFlusher } from '../utils/pendingDataWrites';
 import FilterExitToast from '../components/ui/FilterExitToast';
+
+// Keyboard and menu actions use separate hook instances. Keep their sidecar
+// changes ordered and let history reads wait for the latest committed batch.
+let metadataWrites = Promise.resolve();
+export const pendingMetadataWrites = () => metadataWrites;
+registerDataFlusher(pendingMetadataWrites, 'edits');
+
+function writeMetadata(command: Invokes, args: Record<string, unknown>) {
+  if (useSettingsStore.getState().osPlatform === 'android') return invoke<void>(command, args);
+  const write = metadataWrites.then(() => invoke<void>(command, args));
+  // The caller reports errors. A failed batch must not prevent later writes.
+  metadataWrites = write.catch(() => {});
+  return write;
+}
 
 const resolveTargetPaths = (paths?: string[]) => {
   const { multiSelectedPaths, imageList } = useLibraryStore.getState();
@@ -124,9 +139,9 @@ const restoreMetadata = (snapshot: Map<string, MetadataSnapshot>) => {
   });
 
   (async () => {
-    for (const [rating, paths] of ratingGroups) await invoke(Invokes.SetRatingForPaths, { paths, rating });
-    for (const [flag, paths] of flagGroups) await invoke(Invokes.SetFlagForPaths, { paths, flag });
-    for (const [color, paths] of colorGroups) await invoke(Invokes.SetColorLabelForPaths, { paths, color });
+    for (const [rating, paths] of ratingGroups) await writeMetadata(Invokes.SetRatingForPaths, { paths, rating });
+    for (const [flag, paths] of flagGroups) await writeMetadata(Invokes.SetFlagForPaths, { paths, flag });
+    for (const [color, paths] of colorGroups) await writeMetadata(Invokes.SetColorLabelForPaths, { paths, color });
   })().catch((err) => {
     console.error(err);
     toast.error(`Failed to undo: ${err}`);
@@ -236,7 +251,7 @@ export function useLibraryActions(handleImageSelect?: (path: string, openInEdito
       }),
     );
 
-    invoke(Invokes.SetRatingForPaths, { paths: pathsToRate, rating: finalRating }).catch((err) => {
+    writeMetadata(Invokes.SetRatingForPaths, { paths: pathsToRate, rating: finalRating }).catch((err) => {
       console.error(err);
       toast.error(`Failed to apply rating: ${err}`);
     });
@@ -252,7 +267,7 @@ export function useLibraryActions(handleImageSelect?: (path: string, openInEdito
       })),
     );
 
-    invoke(Invokes.SetFlagForPaths, { paths: expandedPaths, flag }).catch((err) => {
+    writeMetadata(Invokes.SetFlagForPaths, { paths: expandedPaths, flag }).catch((err) => {
       console.error(err);
       toast.error(`Failed to update flag: ${err}`);
     });
@@ -287,7 +302,7 @@ export function useLibraryActions(handleImageSelect?: (path: string, openInEdito
     const finalColor = color !== null && color === currentColor ? null : color;
 
     try {
-      await invoke(Invokes.SetColorLabelForPaths, { paths: pathsToUpdate, color: finalColor });
+      await writeMetadata(Invokes.SetColorLabelForPaths, { paths: pathsToUpdate, color: finalColor });
       const pathSet = new Set(pathsToUpdate);
       applyWithAutoAdvance(pathsToUpdate, true, () =>
         setLibrary((state) => ({

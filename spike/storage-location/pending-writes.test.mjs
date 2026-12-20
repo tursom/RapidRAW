@@ -55,7 +55,23 @@ let futureHistoryFlushed = false;
 const removeHistory = registerDataFlusher(() => {
   futureHistoryFlushed = true;
 });
+let editsFlushed = false;
+const removeEdits = registerDataFlusher(() => {
+  editsFlushed = true;
+}, 'edits');
+await trackDataWrite('presets', Promise.reject(new Error('preset failure'))).catch(() => {});
+await flushPendingDataWrites('edits');
+assert.equal(editsFlushed, true);
+assert.equal(futureHistoryFlushed, false, 'editing a file should not save unrelated data');
+await assert.rejects(flushPendingDataWrites(), /preset failure/);
+await trackDataWrite('presets', Promise.resolve());
+await trackDataWrite('auto-sync:a.jpg', Promise.reject(new Error('sync failure'))).catch(() => {});
+await assert.rejects(flushPendingDataWrites('edits'), /sync failure/);
+await trackDataWrite('auto-sync:a.jpg', Promise.resolve());
+editsFlushed = false;
 await flushPendingDataWrites();
+assert.equal(editsFlushed, true, 'migration must still include edits');
+removeEdits();
 assert.equal(futureHistoryFlushed, true);
 removeHistory();
 console.log(

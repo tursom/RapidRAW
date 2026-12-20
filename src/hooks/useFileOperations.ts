@@ -10,12 +10,30 @@ import { JobKind, useProcessStore } from '../store/useProcessStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { ImageFlag, Invokes } from '../components/ui/AppProperties';
 import { Status } from '../components/ui/ExportImportProperties';
-import { debouncedSave } from './useEditorActions';
+import { flushPendingDataWrites } from '../utils/pendingDataWrites';
 
 const isDesktop = () => useSettingsStore.getState().osPlatform !== 'android';
 
 // Only strip a trailing copy ID: Unix filenames can contain a literal "?vc=".
 const sourcePath = (path: string) => path.replace(/\?vc=[a-f\d]{6}$/i, '');
+
+interface PartialRename {
+  message: string;
+  renamed: Record<string, string>;
+}
+
+function isPartialRename(error: unknown): error is PartialRename {
+  return (
+    !!error &&
+    typeof error === 'object' &&
+    'message' in error &&
+    typeof error.message === 'string' &&
+    'renamed' in error &&
+    !!error.renamed &&
+    typeof error.renamed === 'object' &&
+    Object.values(error.renamed).every((path) => typeof path === 'string')
+  );
+}
 
 function canRenameFiles(paths: string[]) {
   if (!isDesktop()) return true;
@@ -264,7 +282,7 @@ export function useFileOperations(
           const oldPath = folderActionTarget;
           const trimmedNewName = newName.trim();
 
-          if (isDesktop()) await debouncedSave.flush();
+          if (isDesktop()) await flushPendingDataWrites('edits');
           await invoke(Invokes.RenameFolder, { path: oldPath, newName: trimmedNewName });
 
           const parentDir = getParentDir(oldPath);
@@ -318,27 +336,31 @@ export function useFileOperations(
 
       if (renameTargetPaths.length > 0 && nameTemplate && canRenameFiles(renameTargetPaths)) {
         try {
-          if (isDesktop()) await debouncedSave.flush();
-          const newPaths: Array<string> = await invoke(Invokes.RenameFiles, {
+          if (isDesktop()) await flushPendingDataWrites('edits');
+          const result = await invoke<string[]>(Invokes.RenameFiles, {
             nameTemplate,
             paths: renameTargetPaths,
+          }).catch((error: unknown) => {
+            if (isDesktop() && isPartialRename(error)) return error;
+            throw error;
           });
 
-          if (isDesktop()) {
-            // rename_files returns one path per input, including its original VC suffix.
-            // Other copies of that source move too, even if they weren't selected.
-            const renamed = new Map<string, string>();
-            renameTargetPaths.forEach((path, index) => {
-              if (newPaths[index]) renamed.set(sourcePath(path), sourcePath(newPaths[index]));
-            });
+          if (!Array.isArray(result) || isDesktop()) {
+            // On partial failure only the committed sources moved. All their copies
+            // moved too, even when only the original was selected (or vice versa).
+            const renamed = Array.isArray(result)
+              ? new Map(renameTargetPaths.map((path, i) => [sourcePath(path), sourcePath(result[i])]))
+              : new Map(Object.entries(result.renamed));
             await refreshAfterRename((path) => {
               const source = sourcePath(path);
               const next = renamed.get(source);
               return next ? next + path.slice(source.length) : path;
             });
+            if (!Array.isArray(result)) toast.error(t('historyStrip.partialRename', { error: result.message }));
             return;
           }
 
+          const newPaths = result;
           await refreshImageList();
 
           if (selectedImage && renameTargetPaths.includes(selectedImage.path)) {
@@ -369,7 +391,7 @@ export function useFileOperations(
         setUI({ renameTargetPaths: [] });
       }
     },
-    [refreshImageList, handleImageSelect, handleBackToLibrary, refreshAfterRename],
+    [refreshImageList, handleImageSelect, handleBackToLibrary, refreshAfterRename, t],
   );
 
   const handleRenameFiles = useCallback((paths: Array<string>) => {

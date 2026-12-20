@@ -509,7 +509,7 @@ export function useImageProcessing(
         queueDirtyAdjustments();
         // This flusher may run after the debounce's own flusher in the registry.
         return debouncedSave.flush();
-      }),
+      }, 'edits'),
     [queueDirtyAdjustments],
   );
 

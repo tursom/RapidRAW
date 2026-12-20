@@ -146,6 +146,34 @@ fn history_storage_roundtrip() {
     assert_eq!(validation::apply_check(&old, &old).unwrap(), None);
     assert!(access(|s| Ok(s.pending.is_none())).unwrap());
     assert_eq!(read(|idx| idx.items[0].image.rating).unwrap(), 4);
+    // Metadata-only writes have no thumbnail event. A fresh history_load and a
+    // cold reload must both see the updated copy without touching its original.
+    let before = read(|idx| idx.items[1].clone()).unwrap();
+    files::save_metadata_for_paths(std::slice::from_ref(&copy), &Default::default(), |m| {
+        m.rating = 5;
+        m.flag = Some(crate::image_processing::ImageFlag::Pick);
+        m.tags = Some(vec!["color:red".into()]);
+    })
+    .unwrap();
+    assert_eq!(validation::apply_check(&before, &before).unwrap(), None);
+    let current = tauri::async_runtime::block_on(history_load()).unwrap();
+    assert_eq!(current.items[0].image.rating, 4);
+    let updated = &current.items[1].image;
+    assert_eq!(updated.rating, 5);
+    assert_eq!(updated.flag, Some(crate::image_processing::ImageFlag::Pick));
+    assert_eq!(updated.tags, Some(vec!["color:red".into()]));
+    flush().unwrap();
+    assert_eq!(&Index::read(&root).unwrap().items[1].image, updated);
+    files::save_metadata_for_paths(std::slice::from_ref(&copy), &Default::default(), |m| {
+        m.flag = None;
+        m.tags = None;
+    })
+    .unwrap();
+    flush().unwrap();
+    let cleared = Index::read(&root).unwrap();
+    assert_eq!(cleared.items[1].image.rating, 5);
+    assert_eq!(cleared.items[1].image.flag, None);
+    assert_eq!(cleared.items[1].image.tags, None);
     let cache = root.join("caches");
     fs::create_dir_all(cache.join("thumbnails")).unwrap();
     fs::write(cache.join("thumbnails/disposable.jpg"), b"cache").unwrap();

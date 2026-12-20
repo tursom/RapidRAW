@@ -3345,22 +3345,68 @@ fn update_metadata_for_paths(
     paths: &[String],
     app_handle: &AppHandle,
     update: impl Fn(&mut ImageMetadata) + Sync,
-) {
+) -> Result<(), String> {
     let settings = load_settings(app_handle.clone()).unwrap_or_default();
+    save_metadata_for_paths(paths, &settings, update)
+}
+
+pub(crate) fn save_metadata_for_paths(
+    paths: &[String],
+    settings: &AppSettings,
+    update: impl Fn(&mut ImageMetadata) + Sync,
+) -> Result<(), String> {
+    #[cfg(not(target_os = "android"))]
+    let _write = crate::storage_location::data_write_guard()?;
     let enable_xmp_sync = settings.enable_xmp_sync.unwrap_or(false);
     let create_xmp_if_missing = settings.create_xmp_if_missing.unwrap_or(false);
 
-    paths.par_iter().for_each(|path| {
+    let save = |path: &str| {
         let (source_path, sidecar_path) = parse_virtual_path(path);
 
         match crate::exif_processing::update_sidecar(&sidecar_path, &source_path, &update) {
-            Ok(metadata) if enable_xmp_sync => {
-                sync_metadata_to_xmp(&source_path, &metadata, create_xmp_if_missing);
+            Ok(metadata) => {
+                if enable_xmp_sync {
+                    sync_metadata_to_xmp(&source_path, &metadata, create_xmp_if_missing);
+                }
+                Some(metadata)
             }
-            Ok(_) => {}
-            Err(e) => log::error!("Failed to update sidecar for {}: {}", path, e),
+            Err(e) => {
+                log::error!("Failed to update sidecar for {}: {}", path, e);
+                None
+            }
         }
+    };
+
+    #[cfg(not(target_os = "android"))]
+    if let Some(root) = edit_store::root() {
+        let failed = std::sync::atomic::AtomicBool::new(false);
+        let updates = paths
+            .par_iter()
+            .filter_map(|path| {
+                let Some(metadata) = save(path) else {
+                    failed.store(true, Ordering::Relaxed);
+                    return None;
+                };
+                Some((
+                    edit_store::normalized(root, path),
+                    crate::history::MetadataUpdate {
+                        rating: metadata.rating,
+                        flag: metadata.flag,
+                        tags: metadata.tags,
+                    },
+                ))
+            })
+            .collect::<HashMap<_, _>>();
+        crate::history::sync_metadata(updates)?;
+        if failed.load(Ordering::Relaxed) {
+            return Err("Could not save metadata for one or more images".into());
+        }
+        return Ok(());
+    }
+    paths.par_iter().for_each(|path| {
+        save(path);
     });
+    Ok(())
 }
 
 #[tauri::command]
@@ -3382,9 +3428,7 @@ pub fn set_color_label_for_paths(
         if !tags.is_empty() {
             metadata.tags = Some(tags);
         }
-    });
-
-    Ok(())
+    })
 }
 
 #[tauri::command]
@@ -3398,9 +3442,7 @@ pub fn set_rating_for_paths(
         if rating > 0 && metadata.flag == Some(ImageFlag::Reject) {
             metadata.flag = None;
         }
-    });
-
-    Ok(())
+    })
 }
 
 #[tauri::command]
@@ -3411,9 +3453,7 @@ pub fn set_flag_for_paths(
 ) -> Result<(), String> {
     update_metadata_for_paths(&paths, &app_handle, |metadata| {
         metadata.flag = flag;
-    });
-
-    Ok(())
+    })
 }
 
 #[tauri::command]
@@ -4403,7 +4443,7 @@ pub fn rename_files(
     paths: Vec<String>,
     name_template: String,
     app_handle: AppHandle,
-) -> Result<Vec<String>, String> {
+) -> Result<Vec<String>, Value> {
     #[cfg(not(target_os = "android"))]
     let _write = crate::storage_location::data_write_guard()?;
     if paths.is_empty() {
@@ -4425,7 +4465,7 @@ pub fn rename_files(
     for (i, original_path) in original_paths.iter().enumerate() {
         let original_path = original_path.clone();
         if !original_path.exists() {
-            return Err(format!("File not found: {}", original_path.display()));
+            return Err(format!("File not found: {}", original_path.display()).into());
         }
 
         let parent = original_path
@@ -4452,7 +4492,8 @@ pub fn rename_files(
             return Err(format!(
                 "A file with the name {} already exists.",
                 new_path.display()
-            ));
+            )
+            .into());
         }
 
         if operations.iter().any(|(other_original, other_new)| {
@@ -4461,7 +4502,8 @@ pub fn rename_files(
             return Err(format!(
                 "More than one file would be renamed to {}.",
                 new_path.display()
-            ));
+            )
+            .into());
         }
 
         operations.push((original_path, new_path));
@@ -4512,7 +4554,11 @@ pub fn rename_files(
         if edit_store::root().is_some() {
             if let Err(e) = move_with_edits(&old_path, &new_path, false) {
                 sync_album_path_changes(&app_handle, Some(&renames), None, None);
-                return Err(e);
+                if renames.is_empty() {
+                    return Err(e.into());
+                }
+                // The completed moves and their edit records are already committed.
+                return Err(serde_json::json!({ "message": e, "renamed": renames }));
             }
         } else if let Err(e) = fs::rename(&old_path, &new_path) {
             log::warn!(

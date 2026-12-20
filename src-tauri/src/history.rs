@@ -15,6 +15,7 @@ use tauri::{AppHandle, Emitter, Manager};
 
 use crate::edit_store::{self, normalized};
 use crate::file_management::{self as files, parse_virtual_path};
+use crate::image_processing::ImageFlag;
 use crate::storage_location::{self, DataWriteGuard, data_write_guard};
 use crate::storage_location_core::validate_local_path;
 pub(crate) use imports::save_collage;
@@ -152,6 +153,47 @@ pub(crate) async fn history_load() -> Result<Index, String> {
     let mut index = read(Clone::clone)?;
     index.items = index.items.into_iter().map(|i| i.for_ui(root)).collect();
     Ok(index)
+}
+
+pub(crate) struct MetadataUpdate {
+    pub rating: u8,
+    pub flag: Option<ImageFlag>,
+    pub tags: Option<Vec<String>>,
+}
+
+// Rating, flag and color writes do not generate thumbnails. Publish their successful
+// sidecar writes before returning to the caller, not on the next startup validation.
+pub(crate) fn sync_metadata(mut updates: HashMap<String, MetadataUpdate>) -> Result<(), String> {
+    if updates.is_empty() {
+        return Ok(());
+    }
+    let root = root()?;
+    let permit = data_write_guard()?;
+    access(|state| {
+        let mut changed = false;
+        for item in &mut state.index.items {
+            let Some(update) = updates.remove(&normalized(root, &item.path)) else {
+                continue;
+            };
+            let image = &mut item.image;
+            if image.rating != update.rating
+                || image.flag != update.flag
+                || image.tags != update.tags
+            {
+                image.rating = update.rating;
+                image.flag = update.flag;
+                image.tags = update.tags;
+                changed = true;
+            }
+            if updates.is_empty() {
+                break;
+            }
+        }
+        if changed {
+            state.mark_dirty(permit);
+        }
+        Ok(())
+    })
 }
 
 #[tauri::command]

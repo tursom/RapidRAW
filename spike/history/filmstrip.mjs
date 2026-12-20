@@ -53,7 +53,39 @@ try {
               filterCriteria: { rating: 5 },
             };
           case 'history_load':
-            return { items, lastActivePath };
+            return structuredClone({ items, lastActivePath });
+          case 'save_metadata_and_update_thumbnail':
+            if (window.failSave) return Promise.reject('Test disk unavailable');
+            break;
+          case 'rename_files': {
+            const first = args.paths[0];
+            const path = '/renamed.jpg';
+            items = items.map((i) => (i.path === first ? entry(path) : i));
+            if (lastActivePath === first) lastActivePath = path;
+            if (args.paths.length > 1)
+              return Promise.reject({ message: 'Second destination reserved', renamed: { [first]: path } });
+            return [path];
+          }
+          case 'is_image_cached':
+            if (window.delayCache && args.path === '/b.jpg') {
+              return new Promise((resolve) => {
+                window.releaseCache = () => resolve(false);
+              });
+            }
+            return false;
+          case 'set_rating_for_paths':
+            return new Promise((resolve) => {
+              window.releaseRating = () => {
+                for (const i of items) if (args.paths.includes(i.path)) i.image.rating = args.rating;
+                resolve();
+              };
+            });
+          case 'set_flag_for_paths':
+            for (const i of items) if (args.paths.includes(i.path)) i.image.flag = args.flag;
+            break;
+          case 'set_color_label_for_paths':
+            for (const i of items) if (args.paths.includes(i.path)) i.image.tags = [`color:${args.color}`];
+            break;
           case 'create_virtual_copy': {
             const path = args.sourceVirtualPath + '?vc=abcdef';
             hasCopy = true;
@@ -174,10 +206,23 @@ try {
     assert.equal(result.selected, result.paths.at(-1));
     await page.getByRole('button', { name: 'Done', exact: true }).waitFor({ state: 'hidden' });
   }
-  await page.evaluate(() => {
-    window.processStore.getState().setProcess({ initialFileToOpen: '/new.jpg' });
-  });
+  // 9-03: an external open must not install a snapshot from before pending metadata writes.
+  const rated = (await snapshot()).selected;
+  await page.keyboard.press('5');
+  await page.keyboard.press('Shift+KeyP');
+  await page.keyboard.press('Shift+Digit1');
+  await page.evaluate(() => window.processStore.getState().setProcess({ initialFileToOpen: '/new.jpg' }));
+  await page.waitForFunction(() => window.calls.some((c) => c.cmd === 'history_add' && c.args.paths[0] === '/new.jpg'));
+  await page.evaluate(() => window.releaseRating());
   await page.waitForFunction(() => window.editor.getState().selectedImage?.path === '/new.jpg');
+  assert.deepEqual(
+    await page.evaluate((path) => {
+      const { imageList, imageRatings } = window.lib.getState();
+      const image = imageList.find((i) => i.path === path);
+      return [imageRatings[path], image.flag, image.tags];
+    }, rated),
+    [5, 'pick', ['color:red']],
+  );
   await page.evaluate(async () => {
     const open = window.ui.getState().imageSelectHandler;
     await Promise.all([open('/z.jpg'), open('/b.jpg'), open('/new.jpg')]);
@@ -185,6 +230,80 @@ try {
   });
   assert.equal((await snapshot()).selected, '/new.jpg');
   assert(!(await snapshot()).paths.includes('/a.jpg'));
+
+  // Leave room beside the last thumbnail for the intentional failure notifications.
+  await page.setViewportSize({ width: 2100, height: 900 });
+  const rename = async (label) => {
+    await current.click({ button: 'right' });
+    await option(label).click();
+    const input = page.locator('[role="dialog"] input[type="text"]').last();
+    await input.fill('renamed-{original_filename}');
+    await input.press('Enter');
+    await input.waitFor({ state: 'hidden' });
+  };
+  // 9-01: the debounce logs and swallows its own rejection. The write barrier must not.
+  await page.evaluate(async () => {
+    const { debouncedSave } = await import('/src/hooks/useEditorActions.ts');
+    window.failSave = true;
+    debouncedSave('/new.jpg', window.editor.getState().adjustments);
+    await debouncedSave.flush();
+    window.failureStart = window.calls.length;
+  });
+  await rename('Rename Image');
+  await current.click({ button: 'right' });
+  await option('Virtual Copy').click();
+  await option('Remove from filmstrip').waitFor({ state: 'hidden' });
+  const failedCommands = await page.evaluate(() => window.calls.slice(window.failureStart).map((c) => c.cmd));
+  assert(!failedCommands.some((cmd) => cmd === 'rename_files' || cmd === 'create_virtual_copy'));
+  assert.equal(failedCommands.filter((cmd) => cmd === 'save_metadata_and_update_thumbnail').length, 2);
+
+  // 9-02: recover, then move only the first file. The second keeps its path and selection.
+  await page.evaluate(() => {
+    window.failSave = false;
+    window.lib.getState().setLibrary({ multiSelectedPaths: ['/new.jpg', '/b.jpg'] });
+  });
+  await rename('Rename 2 Images');
+  await page.waitForFunction(() => window.editor.getState().selectedImage?.path === '/renamed.jpg');
+  await page.getByText(/Renaming stopped.*Second destination reserved/).waitFor();
+  assert.deepEqual(await page.evaluate(() => window.lib.getState().multiSelectedPaths), ['/renamed.jpg', '/b.jpg']);
+  assert(!(await snapshot()).paths.includes('/new.jpg'));
+  assert.equal((await snapshot()).paths.at(-1), '/renamed.jpg');
+  await page.evaluate(async () => {
+    const { flushPendingDataWrites } = await import('/src/utils/pendingDataWrites.ts');
+    await flushPendingDataWrites('edits');
+  });
+  const saves = await page.evaluate(() =>
+    window.calls.slice(window.failureStart).filter((c) => c.cmd === 'save_metadata_and_update_thumbnail'),
+  );
+  assert.deepEqual(
+    saves.map((c) => c.args.path),
+    ['/new.jpg', '/new.jpg', '/new.jpg'],
+  );
+
+  // 9-04: return to a cached image, then remove it before is_image_cached resolves.
+  await page.evaluate(async () => {
+    window.lib.getState().setLibrary({ multiSelectedPaths: [] });
+    await window.ui.getState().imageSelectHandler('/b.jpg');
+  });
+  await page.waitForFunction(
+    () => window.editor.getState().selectedImage?.path === '/b.jpg' && window.editor.getState().selectedImage.isReady,
+  );
+  await page.evaluate(() =>
+    window.editor.getState().setEditor({ finalPreviewUrl: document.createElement('canvas').toDataURL() }),
+  );
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await page.evaluate(async () => {
+    await window.ui.getState().imageSelectHandler('/renamed.jpg');
+    window.delayCache = true;
+    await window.ui.getState().imageSelectHandler('/b.jpg');
+  });
+  await page.waitForFunction(() => !!window.releaseCache);
+  await page.keyboard.press('Delete');
+  await page.waitForFunction(() => !window.lib.getState().imageList.some((i) => i.path === '/b.jpg'));
+  await page.evaluate(() => window.releaseCache());
+  await page.waitForFunction(() => window.editor.getState().selectedImage?.path === '/z.jpg');
+  assert.deepEqual(await page.evaluate(() => window.lib.getState().multiSelectedPaths), ['/z.jpg']);
+
   await page.evaluate(() => {
     window.settings.setState({ osPlatform: 'macos' });
     window.lib.getState().setLibrary({
@@ -195,13 +314,13 @@ try {
     });
   });
   await page.keyboard.press('Meta+Backspace');
-  await page.waitForFunction(() => window.editor.getState().selectedImage?.path === '/z.jpg');
+  await page.waitForFunction(() => window.lib.getState().imageList.length === 1);
   assert.deepEqual((await snapshot()).paths, ['/z.jpg']);
   await page.keyboard.press('Delete');
   await page.waitForFunction(() => !window.editor.getState().selectedImage);
   assert(!(await snapshot()).requests.some(({ cmd }) => cmd.startsWith('delete')));
   assert.deepEqual(errors, []);
-  console.log('Filmstrip restore, thumbnail updates, menus, copies, frame, collage, repeated opens and removal passed');
+  console.log('Filmstrip smoke test and regressions 9-01 through 9-04 passed');
 } finally {
   await browser.close();
   await vite.close();

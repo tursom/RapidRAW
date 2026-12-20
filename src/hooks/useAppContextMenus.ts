@@ -86,6 +86,7 @@ import {
   useEditorActions,
 } from './useEditorActions';
 import { useLibraryActions } from './useLibraryActions';
+import { flushPendingDataWrites } from '../utils/pendingDataWrites';
 import { transferFiles } from './useFileOperations';
 import { globalImageCache } from '../utils/ImageLRUCache';
 import {
@@ -641,7 +642,7 @@ export function useAppContextMenus(latestProps: UseAppContextMenusProps) {
       const handleCreateVirtualCopy = async () => {
         if (!isSingleSelection || historyMode !== isHistoryMenu()) return;
         try {
-          if (!isAndroid) await debouncedSave.flush();
+          if (!isAndroid) await flushPendingDataWrites('edits');
           const targetAlbumId = historyMode ? null : activeAlbumId || null;
           const newPath = await invoke<string>(Invokes.CreateVirtualCopy, {
             sourceVirtualPath: path,

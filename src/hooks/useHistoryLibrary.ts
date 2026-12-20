@@ -8,7 +8,7 @@ import { useEditorStore } from '../store/useEditorStore';
 import { useLibraryStore } from '../store/useLibraryStore';
 import { useProcessStore } from '../store/useProcessStore';
 import { useSettingsStore } from '../store/useSettingsStore';
-import { clearLibrarySelection } from './useLibraryActions';
+import { clearLibrarySelection, pendingMetadataWrites } from './useLibraryActions';
 
 interface HistoryItem {
   path: string;
@@ -23,6 +23,17 @@ interface HistoryItem {
 interface HistoryIndex {
   items: HistoryItem[];
   lastActivePath: string | null;
+}
+
+async function loadHistory(): Promise<HistoryIndex> {
+  // A rating/flag action can start while the previous snapshot is in transit.
+  // Never overwrite an optimistic edit with that older snapshot.
+  for (;;) {
+    const writes = pendingMetadataWrites();
+    await writes;
+    const index = await invoke<HistoryIndex>('history_load');
+    if (writes === pendingMetadataWrites()) return index;
+  }
 }
 
 type Gallery = Pick<
@@ -131,7 +142,7 @@ export function useHistoryLibrary(selectImage: (path: string, open?: boolean) =>
           const item = copy ? variants.find((entry) => entry.path.toLowerCase().endsWith(copy)) : variants[0];
           if (!item) throw new Error(path);
           path = item.path;
-          const index = await invoke<HistoryIndex>('history_load');
+          const index = await loadHistory();
           if (request !== generation.current && !useLibraryStore.getState().isHistoryMode) return;
           install(index);
         }
@@ -143,7 +154,7 @@ export function useHistoryLibrary(selectImage: (path: string, open?: boolean) =>
 
   const initializeHistory = useCallback(async () => {
     if (!isDesktop(useSettingsStore.getState().osPlatform)) return false;
-    const index = await invoke<HistoryIndex>('history_load').catch(reportError);
+    const index = await loadHistory().catch(reportError);
     if (!index?.items.length) return false;
     const { initialFileToOpen, externalEditSession } = useProcessStore.getState();
     if (
@@ -165,7 +176,7 @@ export function useHistoryLibrary(selectImage: (path: string, open?: boolean) =>
   const refreshHistory = useCallback(
     () =>
       enqueue(async () => {
-        const index = await invoke<HistoryIndex>('history_load');
+        const index = await loadHistory();
         if (useLibraryStore.getState().isHistoryMode) install(index);
       }),
     [enqueue, install],
@@ -176,7 +187,7 @@ export function useHistoryLibrary(selectImage: (path: string, open?: boolean) =>
       if (!paths.length || !isDesktop(useSettingsStore.getState().osPlatform)) return;
       return enqueue(async () => {
         const state = useLibraryStore.getState();
-        const list = state.isHistoryMode ? state.imageList : (await invoke<HistoryIndex>('history_load')).items;
+        const list = state.isHistoryMode ? state.imageList : (await loadHistory()).items;
         const removed = new Set(paths);
         if (!list.some((item) => removed.has(item.path))) {
           toast.info(t('historyStrip.notFound'));
@@ -184,9 +195,13 @@ export function useHistoryLibrary(selectImage: (path: string, open?: boolean) =>
         }
         await invoke('history_remove', { paths });
         toast.info(t('historyStrip.removed'));
-        const { imageList, imageRatings, isHistoryMode, multiSelectedPaths, setLibrary } = useLibraryStore.getState();
+        const { imageList, imageRatings, isHistoryMode, multiSelectedPaths, libraryActivePath, setLibrary } =
+          useLibraryStore.getState();
         if (!isHistoryMode) return;
-        const active = useEditorStore.getState().selectedImage?.path;
+        // activate sets the requested path before waiting for the backend cache.
+        // The editor can still show the previous photo. Activating a replacement
+        // supersedes that in-flight selection, even when the replacement is already displayed.
+        const active = libraryActivePath ?? useEditorStore.getState().selectedImage?.path;
         const remaining = imageList.filter((image) => !removed.has(image.path));
         const ratings = { ...imageRatings };
         for (const path of paths) delete ratings[path];
