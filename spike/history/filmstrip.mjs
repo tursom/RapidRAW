@@ -318,6 +318,10 @@ try {
   assert.deepEqual((await snapshot()).paths, ['/z.jpg']);
   await page.keyboard.press('Delete');
   await page.waitForFunction(() => !window.editor.getState().selectedImage);
+  await page.getByRole('button', { name: 'Open images', exact: true }).waitFor();
+  assert(
+    await page.evaluate(() => window.ui.getState().activeView === 'editor' && window.lib.getState().isHistoryMode),
+  );
   assert(!(await snapshot()).requests.some(({ cmd }) => cmd.startsWith('delete')));
   assert.deepEqual(errors, []);
   console.log('Filmstrip smoke test and regressions 9-01 through 9-04 passed');

@@ -1,3 +1,5 @@
+import { isHistoryMode } from './appMode';
+
 export interface KeybindDefinition {
   action: string;
   description: string;
@@ -9,6 +11,20 @@ export interface KeybindDefinition {
 export interface KeybindSection {
   id: KeybindDefinition['section'];
   label: string;
+}
+
+// Other actions in the library section also work on the history strip.
+const LIBRARY_ONLY_ACTIONS = new Set([
+  'open_image',
+  'copy_files',
+  'paste_files',
+  'toggle_folder_tree',
+  'toggle_library_exif',
+  'focus_search',
+]);
+
+export function isShortcutAvailable(action: string): boolean {
+  return !isHistoryMode() || !LIBRARY_ONLY_ACTIONS.has(action);
 }
 
 export const KEYBIND_SECTIONS: KeybindSection[] = [

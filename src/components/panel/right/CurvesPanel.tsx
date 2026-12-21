@@ -12,8 +12,8 @@ import { useEditorActions } from '../../../hooks/useEditorActions';
 import { useEditorStore } from '../../../store/useEditorStore';
 import { useSettingsStore } from '../../../store/useSettingsStore';
 import { useUIStore } from '../../../store/useUIStore';
-import { TextColors, TextVariants, TextWeights } from '../../../types/typography';
-import { getActiveTools, isToolActive } from '../../../utils/adjustments';
+import { TextVariants } from '../../../types/typography';
+import { getActiveTools, INITIAL_ADJUSTMENTS, isToolActive } from '../../../utils/adjustments';
 
 export default function CurvesPanel() {
   const { t } = useTranslation();
@@ -23,7 +23,7 @@ export default function CurvesPanel() {
   const theme = useSettingsStore((state) => state.theme);
   const { adjustments, selectedImage, setEditor } = useEditorStore(
     useShallow((state) => ({
-      adjustments: state.adjustments,
+      adjustments: state.selectedImage ? state.adjustments : INITIAL_ADJUSTMENTS,
       selectedImage: state.selectedImage,
       setEditor: state.setEditor,
     })),
@@ -42,11 +42,13 @@ export default function CurvesPanel() {
     <div className="flex flex-col h-full min-h-0">
       <div
         className="p-3 flex justify-between items-center shrink-0 border-b border-surface"
-        onContextMenu={(event) => handleSectionContextMenu(event, 'curves')}
+        onContextMenu={selectedImage ? (event) => handleSectionContextMenu(event, 'curves') : undefined}
       >
         <div className="flex items-center gap-2">
           <Text variant={TextVariants.title}>{t('editor.adjustments.sections.curves')}</Text>
-          <VisibilityToggle isVisible={isContentVisible} onToggle={() => handleToggleVisibility('curves')} />
+          {selectedImage && (
+            <VisibilityToggle isVisible={isContentVisible} onToggle={() => handleToggleVisibility('curves')} />
+          )}
         </div>
         <div className="flex items-center gap-1">
           <button
@@ -72,30 +74,25 @@ export default function CurvesPanel() {
         </div>
       </div>
       <div className="grow min-h-0 overflow-y-auto p-3">
-        {selectedImage ? (
-          <div className={clsx('transition-opacity duration-300', !isContentVisible && HIDDEN_CONTENT_CLASS)}>
-            <AdjustmentSection
-              sectionName="curves"
-              activeTools={activeTools}
-              onToggleTool={handleToggleVisibility}
-              adjustments={adjustments}
-              setAdjustments={setAdjustments}
-              theme={theme}
-              onDragStateChange={onDragStateChange}
-            />
-          </div>
-        ) : (
-          <div className="flex items-center justify-center h-full">
-            <Text
-              variant={TextVariants.heading}
-              color={TextColors.secondary}
-              weight={TextWeights.normal}
-              className="text-center"
-            >
-              {t('editor.ai.noImageSelected')}
-            </Text>
-          </div>
-        )}
+        <div
+          inert={!selectedImage?.isReady}
+          className={clsx(
+            'transition-opacity duration-300',
+            !isContentVisible && HIDDEN_CONTENT_CLASS,
+            !selectedImage && 'opacity-50',
+          )}
+        >
+          <AdjustmentSection
+            key={selectedImage ? 'image' : 'empty'}
+            sectionName="curves"
+            activeTools={activeTools}
+            onToggleTool={handleToggleVisibility}
+            adjustments={adjustments}
+            setAdjustments={setAdjustments}
+            theme={theme}
+            onDragStateChange={selectedImage ? onDragStateChange : undefined}
+          />
+        </div>
       </div>
     </div>
   );

@@ -17,6 +17,7 @@ import { getImageFlag } from '../../utils/imageFlags';
 import { ImageFile, Orientation, Panel, ThumbnailAspectRatio } from '../ui/AppProperties';
 
 interface EditorViewProps {
+  emptyState: React.ReactNode;
   transformWrapperRef: RefObject<any>;
   isResizing: boolean;
   layoutMode: 'compact' | 'wide' | 'full';
@@ -43,6 +44,7 @@ interface EditorViewProps {
 }
 
 export default function EditorView({
+  emptyState,
   transformWrapperRef,
   isResizing,
   layoutMode,
@@ -100,13 +102,15 @@ export default function EditorView({
     })),
   );
 
-  const editorNode = (
+  const editorNode = selectedImage ? (
     <Editor
       onBackToLibrary={handleBackToLibrary}
       onContextMenu={handleEditorContextMenu}
       onImageSelect={handleImageClick}
       transformWrapperRef={transformWrapperRef}
     />
+  ) : (
+    emptyState
   );
 
   const editorBottomBarComponent = (
@@ -119,7 +123,7 @@ export default function EditorView({
       isFilmstripVisible={uiVisibility.filmstrip}
       isLoading={isViewLoading}
       isPasted={isPasted}
-      isPasteDisabled={useEditorStore.getState().copiedAdjustments === null}
+      isPasteDisabled={!selectedImage || useEditorStore.getState().copiedAdjustments === null}
       isRatingDisabled={!selectedImage}
       isResizing={isResizing}
       multiSelectedPaths={multiSelectedPaths}
@@ -138,7 +142,7 @@ export default function EditorView({
       selectedImage={selectedImage ?? undefined}
       showFilmstrip={layoutMode !== 'compact'}
       layoutMode={layoutMode}
-      showZoomControls={!isAndroid}
+      showZoomControls={!isAndroid && !!selectedImage}
       thumbnailAspectRatio={thumbnailAspectRatio}
       totalImages={sortedImageList.length}
     />
@@ -208,7 +212,9 @@ export default function EditorView({
 
   return (
     <div className={clsx('flex grow h-full min-h-0', layoutMode === 'compact' ? 'flex-col gap-2' : 'flex-col')}>
-      <div className={clsx('flex-1 flex flex-col min-w-0', layoutMode === 'compact' && 'min-h-0')}>{editorNode}</div>
+      <div className={clsx('flex-1 flex flex-col min-w-0', (layoutMode === 'compact' || !selectedImage) && 'min-h-0')}>
+        {editorNode}
+      </div>
       {layoutMode === 'compact' ? editorMobilePanelNode : editorBottomBarNode}
     </div>
   );

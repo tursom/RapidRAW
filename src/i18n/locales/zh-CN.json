@@ -1,5 +1,9 @@
 {
   "intake": {
+    "start": "把图片拖到这里开始",
+    "pasteHint": "也可以直接按 {{shortcut}} 粘贴图片",
+    "openImages": "打开图片",
+    "openFailed": "无法打开图片：{{error}}",
     "drop": "松开以打开图片",
     "pasteShortcut": "粘贴图片、文件或调整参数",
     "folder": "不支持拖入文件夹，请拖入图片。",
@@ -15,6 +19,7 @@
     "openError": "无法打开网页图片文件夹。"
   },
   "historyStrip": {
+    "empty": "打开过的图片会出现在这里",
     "remove": "从快捷条移除",
     "removed": "已从快捷条移除，图片和编辑记录都还在。",
     "notFound": "所选图片不在快捷条中。",
@@ -971,6 +976,7 @@
       },
       "status": {
         "empty": "尚未保存预设。创建您自己的预设、从文件导入或探索社区预设。",
+        "emptyEditor": "尚未保存预设。修好一张图后点 + 保存，或导入预设文件。",
         "getCommunity": "获取社区预设",
         "loading": "加载预设中..."
       },

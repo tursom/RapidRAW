@@ -21,6 +21,9 @@ import Text from '../../ui/Text';
 import { TextColors, TextVariants, TextWeights } from '../../../types/typography';
 import { useLibraryStore } from '../../../store/useLibraryStore';
 import { useSettingsStore } from '../../../store/useSettingsStore';
+import { useUIStore } from '../../../store/useUIStore';
+import WorkspaceActions from '../../../window/WorkspaceActions';
+import { isHistoryMode } from '../../../utils/appMode';
 import { findGroupVariants, getVariantLabel } from '../../../utils/imageGrouping';
 
 const COMPARE_MODES = [
@@ -147,7 +150,12 @@ const EditorToolbar = memo(
     const [displayedResolution, setDisplayedResolution] = useState('');
 
     const imageList = useLibraryStore((s) => s.imageList);
-    const groupingMode: GroupingMode = useSettingsStore((s) => s.appSettings?.grouping) ?? 'off';
+    const desktop = useSettingsStore((s) => isHistoryMode(s.osPlatform));
+    const decorated = useSettingsStore((s) => s.appSettings?.decorations);
+    const showActions = useUIStore(
+      (s) => desktop && s.activeView === 'editor' && !s.isFullScreen && (decorated || s.isWindowFullScreen),
+    );
+    const groupingMode: GroupingMode = useSettingsStore((s) => (desktop ? 'off' : s.appSettings?.grouping)) ?? 'off';
 
     const variantOptions = useMemo(() => {
       if (groupingMode === 'off' || !onImageSelect) return [];
@@ -263,17 +271,24 @@ const EditorToolbar = memo(
     const isExpanded = isInfoHovered && (hasExif || isLoading);
 
     return (
-      <div className="relative shrink-0 flex items-center justify-between px-3 h-12 gap-3 z-40">
-        <div className="flex items-center gap-2 shrink-0 z-40">
-          <button
-            className="bg-surface text-text-primary p-2 rounded-full hover:bg-card-active transition-colors shrink-0"
-            onClick={onBackToLibrary}
-            onKeyDown={handleButtonKeyDown}
-            data-tooltip={t('editor.toolbar.tooltips.backToLibrary')}
-            data-bench-id="back-to-library"
-          >
-            <ArrowLeft size={20} />
-          </button>
+      <div
+        className={clsx(
+          'relative shrink-0 flex items-center justify-between h-12 z-40',
+          desktop ? '@container/tools' : 'px-3 gap-3',
+        )}
+      >
+        <div className={clsx('flex items-center gap-2 shrink-0 z-40', desktop && '@max-[540px]/tools:hidden')}>
+          {!desktop && (
+            <button
+              className="bg-surface text-text-primary p-2 rounded-full hover:bg-card-active transition-colors shrink-0"
+              onClick={onBackToLibrary}
+              onKeyDown={handleButtonKeyDown}
+              data-tooltip={t('editor.toolbar.tooltips.backToLibrary')}
+              data-bench-id="back-to-library"
+            >
+              <ArrowLeft size={20} />
+            </button>
+          )}
 
           <div className="hidden 2xl:flex items-center gap-2" aria-hidden="true">
             <div className="p-2 invisible pointer-events-none">
@@ -291,7 +306,12 @@ const EditorToolbar = memo(
           </div>
         </div>
 
-        <div className="flex-1 flex justify-center min-w-0 relative h-full">
+        <div
+          className={clsx(
+            'flex-1 flex justify-center min-w-0 relative h-full',
+            desktop && '@max-[350px]/tools:invisible',
+          )}
+        >
           <div
             className={clsx(
               'bg-surface flex flex-col items-center overflow-hidden transition-all duration-200 ease-out pt-2',
@@ -485,7 +505,13 @@ const EditorToolbar = memo(
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 z-40">
+        <div
+          className={clsx(
+            'flex items-center gap-2 shrink-0 z-40',
+            desktop &&
+              '@max-[350px]/tools:gap-0.5 @max-[350px]/tools:[&>div]:gap-0.5 @max-[350px]/tools:[&_button[data-tooltip]]:p-1! @max-[350px]/tools:[&_[data-workspace-actions]]:px-0',
+          )}
+        >
           <div className="relative flex items-center gap-2" ref={historyButtonRef}>
             <button
               className="bg-surface text-text-primary p-2 rounded-full hover:bg-card-active transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
@@ -553,6 +579,7 @@ const EditorToolbar = memo(
               <Maximize size={20} />
             </div>
           </button>
+          {showActions && <WorkspaceActions />}
         </div>
       </div>
     );

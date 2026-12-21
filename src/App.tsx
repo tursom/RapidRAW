@@ -17,6 +17,9 @@ import {
 import clsx from 'clsx';
 
 import TitleBar from './window/TitleBar';
+import WorkspaceActions from './window/WorkspaceActions';
+import EmptyEditor from './components/views/EmptyEditor';
+import CommunityPage from './components/panel/CommunityPage';
 import FolderTree from './components/panel/right/FolderTree';
 import SettingsPanel from './components/panel/SettingsPanel';
 import ExportPanel from './components/panel/right/ExportPanel';
@@ -79,7 +82,6 @@ import './i18n';
 
 import {
   Invokes,
-  ImageFile,
   LibraryViewMode,
   Panel,
   PanelRegion,
@@ -271,14 +273,8 @@ function App() {
   const { requestThumbnails, clearThumbnailQueue, markGenerated } = useThumbnails();
 
   const transformWrapperRef = useRef<any>(null);
-  const preloadedDataRef = useRef<{
-    trees?: Promise<any>;
-    images?: Promise<ImageFile[]>;
-    rootPaths?: string[];
-    currentPath?: string;
-  }>({});
-
   const isAndroid = osPlatform === 'android';
+  const historyMode = isHistoryMode(osPlatform) && (!!osPlatform || !!appSettings);
   const COMPACT_EDITOR_MAX_WIDTH = 900;
   const ANDROID_COMPACT_MAX_WIDTH = 600;
   const ANDROID_FULL_MIN_WIDTH = 1000;
@@ -347,7 +343,6 @@ function App() {
   const navigationRefs = useMemo(
     () => ({
       transformWrapperRef,
-      preloadedDataRef,
       cachedEditStateRef,
       selectedImagePathRef,
       isBackendReadyRef,
@@ -361,7 +356,7 @@ function App() {
 
   const {
     handleGoHome,
-    handleBackToLibrary: backToGallery,
+    handleBackToLibrary,
     handleImageSelect: selectImage,
     handleSelectSubfolder,
     handleSelectAlbum,
@@ -378,15 +373,14 @@ function App() {
     initializeHistory,
     refreshHistory,
     handleImageSelect,
-    handleBackToLibrary,
+    historyReady,
     handleRemoveFromHistory,
     openIntakePaths,
-  } = useHistoryLibrary(selectImage, backToGallery);
+  } = useHistoryLibrary(selectImage, handleBackToLibrary);
   const { dropHint, handleIntakePaste } = useImageIntake(openIntakePaths, handlePasteAdjustments);
 
   useAppInitialization({
     initializeHistory,
-    preloadedDataRef,
     thumbnailSize,
     setThumbnailSize,
     thumbnailAspectRatio,
@@ -448,16 +442,6 @@ function App() {
       }
     }
   }, [currentFolderPath, handleSelectSubfolder, handleSelectAlbum, refreshHistory]);
-
-  // Returning to the transitional gallery must also pick up renames and copies made in the editor.
-  const historyActive = useLibraryStore((state) => state.isHistoryMode);
-  const wasHistoryActive = useRef(false);
-  useEffect(() => {
-    if (wasHistoryActive.current && !historyActive && currentFolderPath && activeView === 'library') {
-      void handleLibraryRefresh();
-    }
-    wasHistoryActive.current = historyActive;
-  }, [historyActive, currentFolderPath, activeView, handleLibraryRefresh]);
 
   const {
     executeDelete,
@@ -766,6 +750,7 @@ function App() {
 
   const renderAppPanel = useCallback(
     (panelId: Panel, asModal = false) => {
+      if (historyMode && (panelId === Panel.FolderTree || panelId === Panel.Tethering)) return null;
       switch (panelId) {
         case Panel.FolderTree:
           return (
@@ -826,6 +811,9 @@ function App() {
       }
     },
     [
+      historyMode,
+      handleLibraryRefresh,
+      handleImageSelect,
       isResizing,
       handleFolderTreeContextMenu,
       handleAlbumTreeContextMenu,
@@ -849,7 +837,10 @@ function App() {
   );
 
   const hasRoots = rootPaths && rootPaths.length > 0;
-  const hasMainContent = hasRoots || (activeView === 'editor' && !!selectedImage);
+  const hasMainContent = historyMode || hasRoots || (activeView === 'editor' && !!selectedImage);
+  const showEditor = activeView === 'editor' && (historyMode || !!selectedImage);
+  const showTitleBar = historyMode && !appSettings?.decorations && !isWindowFullScreen && !isFullScreen;
+  const showWorkspaceActions = historyMode && !showTitleBar && (!showEditor || !selectedImage || isFullScreen);
 
   const shouldHideFolderTree = useCompactPanels || useWidePanels;
   const isWgpuActive =
@@ -939,6 +930,19 @@ function App() {
   const collapsedRightWidth = shouldHideCollapsedPanels ? 0 : useWidePanels ? 58 : 48;
   const effectiveLeftWidth = uiVisibility.leftPanel ? leftPanelWidth : collapsedLeftWidth;
   const effectiveRightWidth = uiVisibility.rightPanel ? rightPanelWidth : collapsedRightWidth;
+  const settingsPanel = isSettingsOpen && appSettings && (
+    <div className="absolute inset-0 z-50 flex bg-bg-secondary rounded-lg">
+      <div className="w-full h-full flex flex-col p-4 lg:p-8 overflow-y-auto custom-scrollbar">
+        <SettingsPanel
+          appSettings={appSettings}
+          onBack={() => setUI({ isSettingsOpen: false })}
+          onLibraryRefresh={handleLibraryRefresh}
+          onSettingsChange={handleSettingsChange}
+          rootPaths={rootPaths}
+        />
+      </div>
+    </div>
+  );
 
   return (
     <>
@@ -965,12 +969,13 @@ function App() {
               isFullScreen ? 'max-h-0 opacity-0 pointer-events-none' : 'max-h-15 opacity-100',
             )}
           >
-            {appSettings?.decorations || (!isWindowFullScreen && <TitleBar />)}
+            {showTitleBar && <TitleBar />}
           </div>
         )}
         <div
           className={clsx(
             'flex-1 flex flex-col min-h-0',
+            historyMode && 'relative',
             isLayoutReady && hasMainContent && !isInstantTransition && 'transition-all duration-300 ease-in-out',
             [hasMainContent && (isFullScreen ? 'p-0 gap-0' : 'p-2 gap-2')],
           )}
@@ -982,7 +987,7 @@ function App() {
             collisionDetection={pointerWithin}
             measuring={DND_MEASURING}
           >
-            <div className="flex flex-row grow h-full min-h-0">
+            <div className="flex flex-row grow h-full min-h-0" inert={historyMode && isSettingsOpen}>
               {!shouldHideFolderTree && hasMainContent && (
                 <SidePanelArea
                   side="left"
@@ -996,6 +1001,16 @@ function App() {
                 />
               )}
               <div className="relative flex-1 flex flex-col min-w-0">
+                {showWorkspaceActions && (
+                  <div
+                    className={clsx(
+                      'flex justify-end shrink-0',
+                      isFullScreen ? 'absolute right-2 top-2 z-50' : 'bg-bg-secondary rounded-lg px-2 py-1 mb-2',
+                    )}
+                  >
+                    <WorkspaceActions />
+                  </div>
+                )}
                 {selectedImage && externalEditSession && (
                   <ExternalEditBar
                     session={externalEditSession}
@@ -1006,12 +1021,14 @@ function App() {
                 )}
                 <div
                   className={clsx(
-                    'flex-1 flex flex-col min-w-0 h-full',
-                    activeView === 'editor' && selectedImage ? 'flex' : 'hidden',
+                    'flex-1 flex-col min-w-0',
+                    isAndroid ? 'h-full' : 'min-h-0',
+                    showEditor ? 'flex' : 'hidden',
                   )}
                 >
-                  {selectedImage && (
+                  {(selectedImage || historyMode) && (
                     <EditorView
+                      emptyState={historyReady ? <EmptyEditor openPaths={openIntakePaths} /> : null}
                       transformWrapperRef={transformWrapperRef}
                       isResizing={isResizing}
                       layoutMode={layoutMode}
@@ -1038,54 +1055,52 @@ function App() {
                     />
                   )}
                 </div>
-                <div
-                  className={clsx(
-                    'flex-1 flex flex-col min-w-0 h-full',
-                    activeView === 'editor' && selectedImage ? 'hidden' : 'flex',
-                  )}
-                >
-                  <LibraryView
-                    sortedImageList={sortedImageList}
-                    groupBadgeInfo={groupBadgeInfo}
-                    thumbnailSize={thumbnailSize}
-                    thumbnailAspectRatio={thumbnailAspectRatio}
-                    libraryViewMode={libraryViewMode}
-                    isAndroid={isAndroid}
-                    layoutMode={layoutMode}
-                    setThumbnailSize={setThumbnailSize}
-                    setThumbnailAspectRatio={setThumbnailAspectRatio}
-                    setLibraryViewMode={setLibraryViewMode}
-                    handleClearSelection={handleClearSelection}
-                    handleLibraryImageSingleClick={handleLibraryImageSingleClick}
-                    handleImageSelect={handleImageSelect}
-                    handleRate={handleRate}
-                    handleThumbnailContextMenu={handleThumbnailContextMenu}
-                    handleMainLibraryContextMenu={handleMainLibraryContextMenu}
-                    handleContinueSession={handleContinueSession}
-                    handleGoHome={handleGoHome}
-                    handleOpenFolder={handleOpenFolder}
-                    handleNavigateToFolder={(path) => handleSelectSubfolder(path, false, undefined, true)}
-                    handleImportClick={handleImportClick}
-                    handleLibraryRefresh={handleLibraryRefresh}
-                    handleCopyAdjustments={handleCopyAdjustments}
-                    handlePasteAdjustments={handlePasteAdjustments}
-                    handleResetAdjustments={handleResetAdjustments}
-                    requestThumbnails={requestThumbnails}
+                {historyMode && activeView === 'community' && (
+                  <CommunityPage
+                    onBackToLibrary={() => setUI({ activeView: 'editor' })}
+                    imageList={sortedImageList}
+                    currentFolderPath={null}
+                    supportedTypes={null}
                   />
-                </div>
-                {isSettingsOpen && appSettings && hasRoots && (
-                  <div className="absolute inset-0 z-50 flex bg-bg-secondary rounded-lg">
-                    <div className="w-full h-full flex flex-col p-4 lg:p-8 overflow-y-auto custom-scrollbar">
-                      <SettingsPanel
-                        appSettings={appSettings}
-                        onBack={() => setUI({ isSettingsOpen: false })}
-                        onLibraryRefresh={handleLibraryRefresh}
-                        onSettingsChange={handleSettingsChange}
-                        rootPaths={rootPaths}
-                      />
-                    </div>
+                )}
+                {isAndroid && (
+                  <div
+                    className={clsx(
+                      'flex-1 flex flex-col min-w-0 h-full',
+                      activeView === 'editor' && selectedImage ? 'hidden' : 'flex',
+                    )}
+                  >
+                    <LibraryView
+                      sortedImageList={sortedImageList}
+                      groupBadgeInfo={groupBadgeInfo}
+                      thumbnailSize={thumbnailSize}
+                      thumbnailAspectRatio={thumbnailAspectRatio}
+                      libraryViewMode={libraryViewMode}
+                      isAndroid={isAndroid}
+                      layoutMode={layoutMode}
+                      setThumbnailSize={setThumbnailSize}
+                      setThumbnailAspectRatio={setThumbnailAspectRatio}
+                      setLibraryViewMode={setLibraryViewMode}
+                      handleClearSelection={handleClearSelection}
+                      handleLibraryImageSingleClick={handleLibraryImageSingleClick}
+                      handleImageSelect={handleImageSelect}
+                      handleRate={handleRate}
+                      handleThumbnailContextMenu={handleThumbnailContextMenu}
+                      handleMainLibraryContextMenu={handleMainLibraryContextMenu}
+                      handleContinueSession={handleContinueSession}
+                      handleGoHome={handleGoHome}
+                      handleOpenFolder={handleOpenFolder}
+                      handleNavigateToFolder={(path) => handleSelectSubfolder(path, false, undefined, true)}
+                      handleImportClick={handleImportClick}
+                      handleLibraryRefresh={handleLibraryRefresh}
+                      handleCopyAdjustments={handleCopyAdjustments}
+                      handlePasteAdjustments={handlePasteAdjustments}
+                      handleResetAdjustments={handleResetAdjustments}
+                      requestThumbnails={requestThumbnails}
+                    />
                   </div>
                 )}
+                {isAndroid && hasRoots && settingsPanel}
               </div>
               {!useCompactPanels && hasMainContent && (
                 <SidePanelArea
@@ -1110,9 +1125,10 @@ function App() {
               {activeImageDragItem ? <ImageDragOverlayNode activeItem={activeImageDragItem} /> : null}
             </DragOverlay>
           </DndContext>
+          {historyMode && settingsPanel}
         </div>
         <AppPanelModal
-          panel={isHistoryMode(osPlatform) && layoutMode === 'full' ? panelModal : null}
+          panel={historyMode && selectedImage && layoutMode === 'full' ? panelModal : null}
           onClose={closePanelModal}
           renderPanel={renderAppPanel}
         />

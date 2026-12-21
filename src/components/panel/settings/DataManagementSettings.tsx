@@ -8,6 +8,7 @@ import { TextColors, TextVariants, TextWeights } from '../../../types/typography
 import { AppSettings, Invokes } from '../../ui/AppProperties';
 import { useUIStore } from '../../../store/useUIStore';
 import { useSettingsStore } from '../../../store/useSettingsStore';
+import { isHistoryMode } from '../../../utils/appMode';
 import { formatBytes } from '../../../utils/formatBytes';
 import { DEFAULT_IMMICH_SETTINGS } from '../../immich/immichApi';
 import { useImmichStore } from '../../immich/useImmichStore';
@@ -213,9 +214,11 @@ function Row({
           <Text variant={TextVariants.label} color={TextColors.primary} weight={TextWeights.medium}>
             {title}
           </Text>
-          <Text variant={TextVariants.small} className="mt-0.5">
-            {description}
-          </Text>
+          {description && (
+            <Text variant={TextVariants.small} className="mt-0.5">
+              {description}
+            </Text>
+          )}
         </div>
         {size !== undefined && (
           <Text
@@ -252,7 +255,9 @@ export default function DataManagementSettings({
 }: DataManagementSettingsProps) {
   const { t } = useTranslation();
   const [usage, setUsage] = useState<StorageUsage | null>(null);
-  const desktop = useSettingsStore((s) => ['windows', 'macos', 'linux'].includes(s.osPlatform));
+  const osPlatform = useSettingsStore((s) => s.osPlatform);
+  const desktop = ['windows', 'macos', 'linux'].includes(osPlatform);
+  const showLibrarySettings = !isHistoryMode(osPlatform);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [busy, setBusy] = useState<Record<string, boolean>>({});
   const [statuses, setStatuses] = useState<Record<string, Status>>({});
@@ -408,13 +413,10 @@ export default function DataManagementSettings({
     setTimeout(refreshUsage, 1000);
   };
 
-  const total = usage ? storageItems.reduce((sum, { key }) => sum + usage[key], 0) : 0;
+  const showImmich = showLibrarySettings && (!!appSettings?.immich?.serverUrl?.trim() || (usage?.immich ?? 0) > 0);
+  const visibleItems = storageItems.filter(({ key }) => key !== 'immich' || showImmich);
+  const total = usage ? visibleItems.reduce((sum, { key }) => sum + usage[key], 0) : 0;
   const sizeOf = (key: StorageKey) => (usage ? formatBytes(usage[key], t, 1) : '…');
-
-  const immichConfigured = !!appSettings?.immich?.serverUrl?.trim();
-  const visibleItems = storageItems.filter(
-    ({ key }) => key !== 'immich' || immichConfigured || (usage?.immich ?? 0) > 0,
-  );
 
   return (
     <div className="space-y-8">
@@ -460,7 +462,7 @@ export default function DataManagementSettings({
         <div className="flex h-2 w-full gap-0.5 rounded-full overflow-hidden bg-bg-primary">
           {usage &&
             total > 0 &&
-            storageItems
+            visibleItems
               .filter(({ key }) => usage[key] > 0)
               .map(({ key, color }) => (
                 <div
@@ -500,7 +502,9 @@ export default function DataManagementSettings({
                   )
                 }
                 color={color}
-                description={t(`settings.data.storage.${key}Desc` as const)}
+                description={
+                  !showLibrarySettings && key === 'metadata' ? null : t(`settings.data.storage.${key}Desc` as const)
+                }
                 size={
                   limitGb !== undefined && usage ? `${sizeOf(key)} / ${limitGb} ${t('export.bytes.gb')}` : sizeOf(key)
                 }
@@ -522,51 +526,57 @@ export default function DataManagementSettings({
       </div>
 
       <div>
-        <Text variant={TextVariants.heading} className="mb-2">
-          {t('settings.data.libraryAndWorkspace')}
-        </Text>
+        {showLibrarySettings && (
+          <Text variant={TextVariants.heading} className="mb-2">
+            {t('settings.data.libraryAndWorkspace')}
+          </Text>
+        )}
         <div className="divide-y divide-border-color">
-          <Row
-            title={t('settings.data.deleteEdits')}
-            description={
-              rootPaths.length > 0 ? (
-                <span data-tooltip={rootPaths.join('\n')}>{t('settings.data.deleteEditsDesc')}</span>
-              ) : (
-                t('settings.data.noFolders')
-              )
-            }
-            status={statuses.sidecars}
-            action={
-              <ActionButton
-                danger
-                busy={busy.sidecars}
-                disabled={rootPaths.length === 0}
-                icon={<Trash2 size={13} />}
-                onClick={clearSidecars}
-              >
-                {t('settings.data.delete')}
-              </ActionButton>
-            }
-          />
-          {(['aiTags', 'allTags'] as const).map((key) => (
-            <Row
-              key={key}
-              title={t(`settings.data.${key}` as const)}
-              description={t(`settings.data.${key}Desc` as const)}
-              status={statuses[key]}
-              action={
-                <ActionButton
-                  danger
-                  busy={busy[key]}
-                  disabled={rootPaths.length === 0}
-                  icon={<Trash2 size={13} />}
-                  onClick={() => clearTags(key)}
-                >
-                  {t('settings.data.clear')}
-                </ActionButton>
-              }
-            />
-          ))}
+          {showLibrarySettings && (
+            <>
+              <Row
+                title={t('settings.data.deleteEdits')}
+                description={
+                  rootPaths.length > 0 ? (
+                    <span data-tooltip={rootPaths.join('\n')}>{t('settings.data.deleteEditsDesc')}</span>
+                  ) : (
+                    t('settings.data.noFolders')
+                  )
+                }
+                status={statuses.sidecars}
+                action={
+                  <ActionButton
+                    danger
+                    busy={busy.sidecars}
+                    disabled={rootPaths.length === 0}
+                    icon={<Trash2 size={13} />}
+                    onClick={clearSidecars}
+                  >
+                    {t('settings.data.delete')}
+                  </ActionButton>
+                }
+              />
+              {(['aiTags', 'allTags'] as const).map((key) => (
+                <Row
+                  key={key}
+                  title={t(`settings.data.${key}` as const)}
+                  description={t(`settings.data.${key}Desc` as const)}
+                  status={statuses[key]}
+                  action={
+                    <ActionButton
+                      danger
+                      busy={busy[key]}
+                      disabled={rootPaths.length === 0}
+                      icon={<Trash2 size={13} />}
+                      onClick={() => clearTags(key)}
+                    >
+                      {t('settings.data.clear')}
+                    </ActionButton>
+                  }
+                />
+              ))}
+            </>
+          )}
           <Row
             title={t('settings.data.resetLayoutTitle')}
             description={t('settings.data.resetLayoutDesc')}

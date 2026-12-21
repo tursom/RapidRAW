@@ -59,7 +59,7 @@ interface DroppableFolderItemProps {
 interface DraggablePresetItemProps {
   isGeneratingPreviews: boolean;
   staticPlaceholder?: boolean;
-  onApply(preset: any): void;
+  onApply?(preset: Preset): void;
   onContextMenu(event: any, preset: any): void;
   preset: any;
   previewUrl: string;
@@ -331,7 +331,7 @@ function DraggablePresetItem({
 
   const style = {
     borderRadius: '10px',
-    opacity: isDragging ? 0.4 : 1,
+    opacity: isDragging ? 0.4 : onApply ? 1 : 0.5,
     outline: isOver ? '2px solid var(--color-primary)' : '2px solid transparent',
     outlineOffset: '-2px',
     touchAction: 'none',
@@ -339,7 +339,7 @@ function DraggablePresetItem({
 
   return (
     <div
-      onClick={() => onApply(preset)}
+      onClick={onApply ? () => onApply(preset) : undefined}
       onContextMenu={(e: any) => onContextMenu(e, { preset })}
       ref={setCombinedRef}
       style={style}
@@ -348,7 +348,7 @@ function DraggablePresetItem({
         {...listeners}
         {...attributes}
         className="cursor-grab"
-        whileTap={{ scale: isActive ? 1 : 0.98 }}
+        whileTap={{ scale: isActive || !onApply ? 1 : 0.98 }}
         transition={{ type: 'spring', stiffness: 400, damping: 17 }}
       >
         <PresetItemDisplay
@@ -509,20 +509,25 @@ export default function PresetsPanel({ onNavigateToCommunity }: PresetsPanelProp
   const [deletingItemId, setDeletingItemId] = useState<string | null>(null);
 
   const {
-    activePresetId,
+    activePresetId: appliedId,
     presetIntensity,
-    applyPreset: handleApplyPreset,
+    applyPreset,
     changeIntensity: handleIntensityChange,
   } = usePresetSession({ desktop });
   const {
-    previews,
-    isGeneratingPreviews,
+    previews: generatedPreviews,
+    isGeneratingPreviews: generating,
     registerCard,
     setScrollRoot,
     requestPreview: generateSinglePreview,
     invalidateAll,
   } = usePresetPreviews({ presets, expandedFolders, desktop });
-  const canSaveCurrent = !desktop || !!selectedImage?.isReady;
+  const canUseImage = !desktop || !!selectedImage?.isReady;
+  // A previous image's preview may still be in flight when the selection is cleared.
+  const previews = canUseImage ? generatedPreviews : {};
+  const isGeneratingPreviews = canUseImage && generating;
+  const activePresetId = canUseImage ? appliedId : null;
+  const handleApplyPreset = canUseImage ? applyPreset : undefined;
 
   const handleDragStateChange = useCallback(
     (isDragging: boolean) => {
@@ -796,7 +801,7 @@ export default function PresetsPanel({ onNavigateToCommunity }: PresetsPanelProp
         {
           icon: Save,
           label: t('editor.presets.menu.overwrite'),
-          disabled: !canSaveCurrent,
+          disabled: !canUseImage,
           onClick: async () => {
             if (desktop && !useEditorStore.getState().selectedImage?.isReady) return;
             const updated = overwritePreset(data?.id ?? null);
@@ -848,7 +853,7 @@ export default function PresetsPanel({ onNavigateToCommunity }: PresetsPanelProp
       {
         icon: Plus,
         label: t('editor.presets.menu.newPreset'),
-        disabled: !canSaveCurrent,
+        disabled: !canUseImage,
         onClick: () => {
           if (desktop && !useEditorStore.getState().selectedImage?.isReady) return;
           setConfigureModalState({ isOpen: true, preset: null });
@@ -903,8 +908,8 @@ export default function PresetsPanel({ onNavigateToCommunity }: PresetsPanelProp
               <FileDown size={18} />
             </button>
             <button
-              className="p-2 rounded-full hover:bg-surface transition-colors"
-              disabled={isLoading || !canSaveCurrent}
+              className="p-2 rounded-full hover:bg-surface transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={isLoading || !canUseImage}
               onClick={() => {
                 if (desktop && !useEditorStore.getState().selectedImage?.isReady) return;
                 setConfigureModalState({ isOpen: true, preset: null });
@@ -917,7 +922,7 @@ export default function PresetsPanel({ onNavigateToCommunity }: PresetsPanelProp
         </div>
 
         <RootDroppableArea onContextMenu={handleBackgroundContextMenu} setScrollRoot={setScrollRoot}>
-          {!selectedImage ? (
+          {!selectedImage && (!desktop || presets.length === 0) ? (
             <div className="flex items-center justify-center h-full">
               <Text
                 variant={TextVariants.heading}
@@ -925,7 +930,7 @@ export default function PresetsPanel({ onNavigateToCommunity }: PresetsPanelProp
                 weight={TextWeights.normal}
                 className="text-center"
               >
-                {t('editor.ai.noImageSelected')}
+                {desktop ? t('editor.presets.status.emptyEditor') : t('editor.ai.noImageSelected')}
               </Text>
             </div>
           ) : isLoading && presets.length === 0 ? (

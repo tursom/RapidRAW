@@ -27,6 +27,7 @@ import { isStandaloneCurvesVisible, useUIStore } from '../../../store/useUIStore
 import { useAdjustmentSectionActions } from '../../../hooks/useAdjustmentSectionActions';
 import { buildAutoAdjustModeOptions, useEditorActions } from '../../../hooks/useEditorActions';
 import { useWaveformControls } from '../../../hooks/useWaveformControls';
+import { isHistoryMode } from '../../../utils/appMode';
 
 function AdjustmentSectionContent(props: {
   sectionName: string;
@@ -47,10 +48,11 @@ export default function Controls() {
   const { handleSectionContextMenu, handleToggleVisibility } = useAdjustmentSectionActions(setAdjustments);
   const hasStandaloneCurves = useUIStore(isStandaloneCurvesVisible);
 
-  const { appSettings, theme } = useSettingsStore(
+  const { appSettings, theme, historyMode } = useSettingsStore(
     useShallow((state) => ({
       appSettings: state.appSettings,
       theme: state.theme,
+      historyMode: isHistoryMode(state.osPlatform),
     })),
   );
 
@@ -85,9 +87,11 @@ export default function Controls() {
     })),
   );
 
+  const empty = historyMode && !selectedImage;
   const activeTools = useMemo(
-    () => getActiveTools({ activeTools: activeToolsState, sectionVisibility }),
-    [activeToolsState, sectionVisibility],
+    () =>
+      empty ? INITIAL_ADJUSTMENTS.activeTools : getActiveTools({ activeTools: activeToolsState, sectionVisibility }),
+    [empty, activeToolsState, sectionVisibility],
   );
 
   const toggleWbPicker = useCallback(
@@ -146,7 +150,7 @@ export default function Controls() {
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full" inert={historyMode && !!selectedImage && !selectedImage.isReady}>
       <div className="p-3 flex justify-between items-center shrink-0 border-b border-surface">
         <Text variant={TextVariants.title}>{t('editor.adjustments.title')}</Text>
         <div className="flex items-center gap-1">
@@ -154,16 +158,17 @@ export default function Controls() {
             className="p-2 rounded-full hover:bg-surface disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             disabled={!selectedImage}
             onClick={() => handleAutoAdjustments()}
-            onContextMenu={handleAutoAdjustContextMenu}
+            onContextMenu={empty ? undefined : handleAutoAdjustContextMenu}
             data-tooltip={t('editor.adjustments.tooltips.autoAdjust')}
           >
             <PencilSparkles size={18} />
           </button>
           <button
             className={clsx(
-              'p-2 rounded-full transition-colors',
-              isWaveformVisible ? 'bg-surface hover:bg-card-active' : 'hover:bg-surface',
+              'p-2 rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed',
+              isWaveformVisible && !empty ? 'bg-surface hover:bg-card-active' : 'hover:bg-surface',
             )}
+            disabled={empty}
             onClick={onToggleWaveform}
             data-tooltip={t('editor.adjustments.tooltips.toggleAnalytics')}
           >
@@ -181,7 +186,7 @@ export default function Controls() {
       </div>
 
       <AnimatePresence initial={false}>
-        {isWaveformVisible && (
+        {isWaveformVisible && !empty && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: waveformHeight || 256, opacity: 1 }}
@@ -202,34 +207,50 @@ export default function Controls() {
       </AnimatePresence>
 
       <div className="grow overflow-y-scroll p-3 flex flex-col gap-2">
-        {selectedImage ? (
+        {selectedImage || empty ? (
           visibleSections.map((sectionName: string) => {
             const title = t(`editor.adjustments.sections.${sectionName}`);
 
             return (
-              <div className="shrink-0 group" key={sectionName}>
+              <div inert={empty} className={clsx('shrink-0 group', empty && 'opacity-50')} key={sectionName}>
                 <CollapsibleSection
                   isContentVisible={isToolActive(activeTools, sectionName)}
-                  isOpen={collapsibleSectionsState[sectionName as keyof typeof collapsibleSectionsState]}
-                  onContextMenu={(e) => handleSectionContextMenu(e, sectionName)}
+                  isOpen={
+                    empty
+                      ? sectionName === 'basic'
+                      : collapsibleSectionsState[sectionName as keyof typeof collapsibleSectionsState]
+                  }
+                  onContextMenu={empty ? undefined : (e) => handleSectionContextMenu(e, sectionName)}
                   onToggle={() => handleToggleSection(sectionName)}
                   onToggleVisibility={() => handleToggleVisibility(sectionName)}
                   title={title}
                 >
-                  <AdjustmentSectionContent
-                    sectionName={sectionName}
-                    activeTools={activeTools}
-                    onToggleTool={handleToggleVisibility}
-                    setAdjustments={setAdjustments}
-                    theme={theme}
-                    handleLutSelect={handleLutSelect}
-                    onLutHover={setLutPreviewOverride}
-                    appSettings={appSettings}
-                    asShotWhiteBalance={selectedImage.asShotWhiteBalance}
-                    isWbPickerActive={isWbPickerActive}
-                    toggleWbPicker={toggleWbPicker}
-                    onDragStateChange={onDragStateChange}
-                  />
+                  {empty ? (
+                    sectionName === 'basic' && (
+                      <AdjustmentSection
+                        sectionName={sectionName}
+                        activeTools={activeTools}
+                        adjustments={INITIAL_ADJUSTMENTS}
+                        onToggleTool={() => {}}
+                        setAdjustments={() => {}}
+                      />
+                    )
+                  ) : (
+                    <AdjustmentSectionContent
+                      sectionName={sectionName}
+                      activeTools={activeTools}
+                      onToggleTool={handleToggleVisibility}
+                      setAdjustments={setAdjustments}
+                      theme={theme}
+                      handleLutSelect={handleLutSelect}
+                      onLutHover={setLutPreviewOverride}
+                      appSettings={appSettings}
+                      asShotWhiteBalance={selectedImage?.asShotWhiteBalance}
+                      isWbPickerActive={isWbPickerActive}
+                      toggleWbPicker={toggleWbPicker}
+                      onDragStateChange={onDragStateChange}
+                    />
+                  )}
                 </CollapsibleSection>
               </div>
             );

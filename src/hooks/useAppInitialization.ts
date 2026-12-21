@@ -21,10 +21,10 @@ import {
 } from '../components/ui/AppProperties';
 import { useTranslation } from 'react-i18next';
 import { registerDataFlusher } from '../utils/pendingDataWrites';
+import { isHistoryMode } from '../utils/appMode';
 
 interface UseAppInitializationProps {
-  initializeHistory: () => Promise<boolean>;
-  preloadedDataRef: React.RefObject<any>;
+  initializeHistory: (openingFile: boolean) => Promise<void>;
   thumbnailSize: ThumbnailSize;
   setThumbnailSize: (size: ThumbnailSize) => void;
   thumbnailAspectRatio: ThumbnailAspectRatio;
@@ -51,7 +51,6 @@ const getDefaultLanguage = (i18nInstance: any): string => {
 
 export const useAppInitialization = ({
   initializeHistory,
-  preloadedDataRef,
   thumbnailSize,
   setThumbnailSize,
   thumbnailAspectRatio,
@@ -174,11 +173,31 @@ export const useAppInitialization = ({
 
   useEffect(() => {
     // frontend_ready consumes the launch request. StrictMode must not start a second restoration.
-    if (useSettingsStore.getState().osPlatform !== 'android') {
+    const desktop = isHistoryMode();
+    if (desktop) {
       if (desktopStarted.current) return;
       desktopStarted.current = true;
+      setUI({ activeView: 'editor' });
+      setLibrary({ isHistoryMode: true });
     }
-    Promise.all([invoke(Invokes.LoadSettings), invoke<boolean>(Invokes.IsTetheringSupported).catch(() => false)])
+    const notifyReady = () =>
+      invoke<{ editSession?: ExternalEditSession; openWithFile?: string }>('frontend_ready')
+        .then((launch) => {
+          if (launch?.editSession) {
+            useProcessStore.getState().setProcess({ externalEditSession: launch.editSession });
+          } else if (launch?.openWithFile) {
+            useProcessStore.getState().setProcess({ initialFileToOpen: launch.openWithFile });
+          }
+          return Boolean(launch?.editSession || launch?.openWithFile);
+        })
+        .catch((e) => {
+          console.error('Failed to notify backend of readiness:', e);
+          return false;
+        });
+    Promise.all([
+      invoke(Invokes.LoadSettings),
+      desktop ? false : invoke<boolean>(Invokes.IsTetheringSupported).catch(() => false),
+    ])
       .then(async ([settings, isTetheringSupported]: [any, boolean]) => {
         const currentPlatform = useSettingsStore.getState().osPlatform;
         const currentIsAndroid = currentPlatform === 'android';
@@ -259,24 +278,8 @@ export const useAppInitialization = ({
         setThumbnailSize(settings?.thumbnailSize ?? currentDefaultThumbnailSize);
         if (settings?.thumbnailAspectRatio) setThumbnailAspectRatio(settings.thumbnailAspectRatio);
 
-        const notifyReady = () =>
-          invoke<{ editSession?: ExternalEditSession; openWithFile?: string }>('frontend_ready')
-            .then((launch) => {
-              if (launch?.editSession) {
-                useProcessStore.getState().setProcess({ externalEditSession: launch.editSession });
-              } else if (launch?.openWithFile) {
-                useProcessStore.getState().setProcess({ initialFileToOpen: launch.openWithFile });
-              }
-              return Boolean(launch?.editSession || launch?.openWithFile);
-            })
-            .catch((e) => console.error('Failed to notify backend of readiness:', e));
-
-        // An explicit launch file takes priority. Do not probe the previous folder on a history startup.
-        if (!currentIsAndroid) {
-          const openingFile = await notifyReady();
-          const hasHistory = await initializeHistory();
-          if (openingFile || hasHistory) return;
-        }
+        // Even an empty or unreadable history must not resurrect the old folder session.
+        if (desktop) return;
 
         if (settings?.pinnedFolders && settings.pinnedFolders.length > 0) {
           try {
@@ -289,32 +292,6 @@ export const useAppInitialization = ({
           } catch (err) {
             console.error('Failed to load pinned folder trees:', err);
           }
-        }
-
-        const rootFolders = settings.rootFolders?.length
-          ? settings.rootFolders
-          : settings.lastRootPath
-            ? [settings.lastRootPath]
-            : [];
-
-        if (!currentIsAndroid && rootFolders.length > 0) {
-          const currentPath = settings.lastFolderState?.currentFolderPath || rootFolders[0];
-          const isAlbum = currentPath.startsWith('Album: ');
-          const command =
-            settings.libraryViewMode === LibraryViewMode.Recursive
-              ? Invokes.ListImagesRecursive
-              : Invokes.ListImagesInDir;
-
-          preloadedDataRef.current = {
-            rootPaths: rootFolders,
-            currentPath: currentPath,
-            trees: invoke(Invokes.GetPinnedFolderTrees, {
-              paths: rootFolders,
-              expandedFolders: settings.lastFolderState?.expandedFolders ?? rootFolders,
-              showImageCounts: settings.enableFolderImageCounts || settings.folderTreeSort?.key === 'imageCount',
-            }),
-            images: isAlbum ? undefined : invoke(command, { path: currentPath }),
-          };
         }
 
         if (settings?.lastFolderState) {
@@ -336,6 +313,9 @@ export const useAppInitialization = ({
           libraryViewMode: currentIsAndroid ? LibraryViewMode.Recursive : LibraryViewMode.Flat,
         });
       })
+      .then(async () => {
+        if (desktop) await initializeHistory(await notifyReady());
+      })
       .finally(() => {
         isInitialMount.current = false;
       });
@@ -351,7 +331,6 @@ export const useAppInitialization = ({
     setFilterCriteria,
     setEditor,
     setLibrary,
-    preloadedDataRef,
     setLibraryViewMode,
     setThumbnailSize,
     setThumbnailAspectRatio,
@@ -462,7 +441,7 @@ export const useAppInitialization = ({
   }, [currentFolderPath, expandedFolders, activeAlbumId, expandedAlbumGroups, appSettings, handleSettingsChange]);
 
   useEffect(() => {
-    if (!appSettings) return;
+    if (!appSettings || isHistoryMode()) return;
 
     const needsImageCounts = Boolean(
       appSettings.enableFolderImageCounts || appSettings.folderTreeSort?.key === 'imageCount',
