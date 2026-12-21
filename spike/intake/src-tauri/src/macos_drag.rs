@@ -258,24 +258,25 @@ fn snapshot(sender: &ProtocolObject<dyn NSDraggingInfo>) -> Result<Snapshot, Str
             }
             // Only URL text. No dataForType(), NSImage, file promise receiver,
             // network fetch or image decoding on the UI thread.
-            if names.iter().any(|name| name == "public.url") {
-                if let Some(url) = item.stringForType(unsafe { NSPasteboardTypeURL }) {
-                    source_urls.push(
-                        json!({"itemIndex": index, "value": bounded_string(&url, 4096)?,
-                        "provenance": "draggingPasteboard/public.url"}),
-                    );
-                }
+            if names.iter().any(|name| name == "public.url")
+                && let Some(url) = item.stringForType(unsafe { NSPasteboardTypeURL })
+            {
+                source_urls.push(
+                    json!({"itemIndex": index, "value": bounded_string(&url, 4096)?,
+                    "provenance": "draggingPasteboard/public.url"}),
+                );
             }
             items.push(json!({"itemIndex": index, "types": names}));
         }
     }
-    if items.is_empty() && types.iter().any(|name| name == "public.url") {
-        if let Some(url) = pasteboard.stringForType(unsafe { NSPasteboardTypeURL }) {
-            source_urls.push(
-                json!({"itemIndex": null, "value": bounded_string(&url, 4096)?,
-                "provenance": "draggingPasteboard/public.url"}),
-            );
-        }
+    if items.is_empty()
+        && types.iter().any(|name| name == "public.url")
+        && let Some(url) = pasteboard.stringForType(unsafe { NSPasteboardTypeURL })
+    {
+        source_urls.push(
+            json!({"itemIndex": null, "value": bounded_string(&url, 4096)?,
+            "provenance": "draggingPasteboard/public.url"}),
+        );
     }
     let classes = NSArray::from_slice(&[NSURL::class()]);
     let yes = NSNumber::numberWithBool(true);
@@ -440,13 +441,12 @@ unsafe extern "C-unwind" fn perform(
                     }
                     Ok(())
                 });
-                if let Err(error) = result {
-                    if expected
+                if let Err(error) = result
+                    && expected
                         .as_ref()
                         .is_some_and(|stamp| capture_is_current(address, stamp))
-                    {
-                        observation_failed(address, error);
-                    }
+                {
+                    observation_failed(address, error);
                 }
             },
         )
@@ -532,17 +532,17 @@ unsafe extern "C-unwind" fn prepare(
                 if !accepted.as_bool() {
                     let _ = observation(|| {
                         with_instance(address, |i| {
-                            if let Some((stamp, native_drop, sequence)) = &stamp {
-                                if class_policy::finish_drag_and_match_capture(
+                            if let Some((stamp, native_drop, sequence)) = &stamp
+                                && class_policy::finish_drag_and_match_capture(
                                     &capture_stamp(i),
                                     i.next_drop,
                                     &mut i.active_drag,
                                     stamp,
                                     *native_drop,
                                     *sequence,
-                                ) {
-                                    i.capture.cancel_before_drop(now(i));
-                                }
+                                )
+                            {
+                                i.capture.cancel_before_drop(now(i));
                             }
                         });
                         Ok(())
