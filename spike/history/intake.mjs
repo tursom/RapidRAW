@@ -234,10 +234,7 @@ try {
   await page.waitForFunction(() => window.count('apply_adjustments_to_paths') === 3);
   assert.equal(await count('read_system_clipboard'), beforeButton);
   await page.keyboard.press('Escape');
-  await page.evaluate(() => {
-    window.lib.getState().setLibrary({ rootPaths: ['/mock'] });
-    window.ui.getState().setUI({ isSettingsOpen: true });
-  });
+  await page.locator('[data-workspace-actions] [aria-label="Settings"]').click();
   await page.getByText('Processing', { exact: true }).first().click();
   await page.getByRole('button', { name: 'Open web images folder' }).click();
   assert.equal(await count('open_imported_folder'), 1);

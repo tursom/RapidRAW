@@ -1,5 +1,9 @@
 {
   "intake": {
+    "start": "Drop images here to get started",
+    "pasteHint": "Or press {{shortcut}} to paste an image",
+    "openImages": "Open images",
+    "openFailed": "Could not open images: {{error}}",
     "drop": "Release to open images",
     "pasteShortcut": "Paste images, files or adjustments",
     "folder": "Folders aren't supported. Drop image files instead.",
@@ -15,6 +19,7 @@
     "openError": "Could not open the web images folder."
   },
   "historyStrip": {
+    "empty": "Images you open will appear here",
     "remove": "Remove from filmstrip",
     "removed": "Removed from the filmstrip. Images and edits were kept.",
     "notFound": "These images are not in the filmstrip.",
@@ -974,6 +979,7 @@
       },
       "status": {
         "empty": "No presets saved yet. Create your own, import from a file, or explore community presets.",
+        "emptyEditor": "No presets saved yet. Edit an image and click + to save one, or import a preset file.",
         "getCommunity": "Get Community Presets",
         "loading": "Loading Presets..."
       },

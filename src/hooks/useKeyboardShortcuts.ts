@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { toast } from 'react-toastify';
 import { ImageFile, ImageFlag, Panel, ExifOverlay, LibraryViewMode } from '../components/ui/AppProperties';
-import { KEYBIND_DEFINITIONS, getEffectiveCombo, normalizeCombo } from '../utils/keyboardUtils';
+import { isHistoryMode } from '../utils/appMode';
+import { KEYBIND_DEFINITIONS, getEffectiveCombo, isShortcutAvailable, normalizeCombo } from '../utils/keyboardUtils';
 import { useEditorStore } from '../store/useEditorStore';
 import { useLibraryStore } from '../store/useLibraryStore';
 import { useSettingsStore } from '../store/useSettingsStore';
@@ -88,6 +89,8 @@ export const useKeyboardShortcuts = ({
     const comboMap = new Map<string, string>();
 
     for (const def of KEYBIND_DEFINITIONS) {
+      // Ignore old custom bindings before they can shadow an available shortcut.
+      if (!isShortcutAvailable(def.action)) continue;
       const combo = getEffectiveCombo(def, keybinds, osPlatform);
       if (combo.length > 0) {
         comboMap.set(combo.join('+'), def.action);
@@ -115,6 +118,8 @@ export const useKeyboardShortcuts = ({
       }
       return libraryActivePath ? [libraryActivePath] : [];
     };
+
+    const canOpenImagePanel = (s: ShortcutState) => !isHistoryMode(s.settings.osPlatform) || !!s.editor.selectedImage;
 
     const actions: Record<string, any> = {
       open_image: {
@@ -170,7 +175,7 @@ export const useKeyboardShortcuts = ({
             return;
           }
           s.library.setLibrary({ multiSelectedPaths: sortedListRef.current.map((f: ImageFile) => f.path) });
-          if (s.ui.activeView === 'library') {
+          if (!isHistoryMode(s.settings.osPlatform) && s.ui.activeView === 'library') {
             const lastPath = sortedListRef.current[sortedListRef.current.length - 1].path;
             s.library.setLibrary({ libraryActivePath: lastPath });
             handleImageSelect(lastPath, false);
@@ -358,21 +363,21 @@ export const useKeyboardShortcuts = ({
         },
       },
       toggle_crop_panel: {
-        shouldFire: () => true,
+        shouldFire: canOpenImagePanel,
         execute: (e: any, s: any) => {
           e.preventDefault();
           s.ui.setPanel(Panel.Crop);
         },
       },
       toggle_masks: {
-        shouldFire: () => true,
+        shouldFire: canOpenImagePanel,
         execute: (e: any, s: any) => {
           e.preventDefault();
           s.ui.setPanel(Panel.Masks);
         },
       },
       toggle_ai: {
-        shouldFire: () => true,
+        shouldFire: canOpenImagePanel,
         execute: (e: any, s: any) => {
           e.preventDefault();
           s.ui.setPanel(Panel.Ai);
@@ -386,7 +391,7 @@ export const useKeyboardShortcuts = ({
         },
       },
       toggle_metadata: {
-        shouldFire: () => true,
+        shouldFire: canOpenImagePanel,
         execute: (e: any, s: any) => {
           e.preventDefault();
           s.ui.setPanel(Panel.Metadata);
@@ -412,7 +417,7 @@ export const useKeyboardShortcuts = ({
         },
       },
       toggle_export: {
-        shouldFire: () => true,
+        shouldFire: canOpenImagePanel,
         execute: (e: any, s: any) => {
           e.preventDefault();
           s.ui.setPanel(Panel.Export);
@@ -670,8 +675,10 @@ export const useKeyboardShortcuts = ({
             cancelToolSession();
           else if (s.ui.activePanel === Panel.Crop) cancelCrop();
           else if (s.ui.isFullScreen) s.ui.toggleFullScreen();
-          else if (s.ui.activeView === 'editor') handleBackToLibrary();
-          else if (s.ui.activeView === 'library' && s.library.rootPaths?.length > 0) handleGoHome();
+          else if (!isHistoryMode(s.settings.osPlatform)) {
+            if (s.ui.activeView === 'editor') handleBackToLibrary();
+            else if (s.ui.activeView === 'library' && s.library.rootPaths?.length > 0) handleGoHome();
+          }
         },
       },
       {
@@ -721,7 +728,9 @@ export const useKeyboardShortcuts = ({
       },
       {
         match: (e: KeyboardEvent, s: any) =>
-          s.ui.activeView === 'library' && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code),
+          !isHistoryMode(s.settings.osPlatform) &&
+          s.ui.activeView === 'library' &&
+          ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code),
         execute: (e: KeyboardEvent, s: any) => {
           e.preventDefault();
           const activePath = s.library.libraryActivePath;
@@ -762,7 +771,12 @@ export const useKeyboardShortcuts = ({
     const handleKeyDown = (event: KeyboardEvent) => {
       const state = getStoreState();
 
-      if (state.library.isHistoryMode && event.code === 'Escape' && document.querySelector('[role="menu"]')) return;
+      if (
+        isHistoryMode(state.settings.osPlatform) &&
+        event.code === 'Escape' &&
+        document.querySelector('[role="menu"]')
+      )
+        return;
 
       const isModalOpen =
         (state.settings.osPlatform !== 'android' && useStorageLocationStore.getState().dialog !== null) ||
@@ -783,6 +797,14 @@ export const useKeyboardShortcuts = ({
         if (event.code === 'Escape') {
           event.preventDefault();
           state.ui.setUI({ isSettingsOpen: false });
+        }
+        return;
+      }
+
+      if (isHistoryMode(state.settings.osPlatform) && state.ui.activeView === 'community' && event.code === 'Escape') {
+        if (!event.isComposing) {
+          event.preventDefault();
+          state.ui.setUI({ activeView: 'editor' });
         }
         return;
       }

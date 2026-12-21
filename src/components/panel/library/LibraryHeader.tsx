@@ -61,16 +61,51 @@ import { useSettingsStore } from '../../../store/useSettingsStore';
 import { useUIStore } from '../../../store/useUIStore';
 import { ADVANCED_QUERY_REGEX } from '../../../hooks/useSortedLibrary';
 
-function DropdownMenu({ buttonContent, buttonTitle, children, contentClassName = 'w-56', onOpenChange }: any) {
+function DropdownMenu({
+  buttonContent,
+  buttonTitle,
+  children,
+  contentClassName = 'w-56',
+  onOpenChange,
+  toolbar = false,
+}: any) {
   const [isOpen, setIsOpen] = useState(false);
+  const [position, setPosition] = useState<{ top: number; right: number }>();
   const dropdownRef = useRef<any>(null);
   const onOpenChangeRef = useRef(onOpenChange);
   onOpenChangeRef.current = onOpenChange;
 
-  const setOpen = useCallback((open: boolean) => {
-    setIsOpen(open);
-    onOpenChangeRef.current?.(open);
-  }, []);
+  const setOpen = useCallback(
+    (open: boolean) => {
+      if (toolbar && open) {
+        const rect = dropdownRef.current.getBoundingClientRect();
+        setPosition({
+          top: rect.bottom + 6,
+          right: Math.max(8, Math.min(window.innerWidth - rect.right, window.innerWidth - 328)),
+        });
+      }
+      setIsOpen(open);
+      onOpenChangeRef.current?.(open);
+    },
+    [toolbar],
+  );
+
+  useEffect(() => {
+    if (!toolbar || !isOpen) return;
+    const close = () => setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      close();
+      dropdownRef.current?.querySelector('button')?.focus();
+    };
+    window.addEventListener('resize', close);
+    window.addEventListener('keydown', onKey, true);
+    return () => {
+      window.removeEventListener('resize', close);
+      window.removeEventListener('keydown', onKey, true);
+    };
+  }, [isOpen, toolbar, setOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -88,7 +123,11 @@ function DropdownMenu({ buttonContent, buttonTitle, children, contentClassName =
       <Button
         aria-expanded={isOpen}
         aria-haspopup="true"
-        className="h-12 w-12 bg-surface text-text-primary shadow-none p-0 flex items-center justify-center"
+        aria-label={buttonTitle}
+        className={clsx(
+          'bg-surface text-text-primary shadow-none p-0 flex items-center justify-center',
+          toolbar ? 'size-8 bg-transparent! hover:bg-surface! rounded-full' : 'h-12 w-12',
+        )}
         onClick={() => setOpen(!isOpen)}
         data-tooltip={buttonTitle}
       >
@@ -97,7 +136,12 @@ function DropdownMenu({ buttonContent, buttonTitle, children, contentClassName =
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className={`absolute right-0 mt-2 ${contentClassName} origin-top-right z-50`}
+            className={clsx(
+              toolbar ? 'fixed max-w-[calc(100vw-16px)]' : 'absolute right-0 mt-2',
+              contentClassName,
+              'origin-top-right z-50',
+            )}
+            style={position}
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
@@ -1040,7 +1084,7 @@ function JobAction({ job }: { job: Job }) {
   }
 }
 
-function JobRow({ job, onNavigateToFolder }: { job: Job; onNavigateToFolder(path: string): void }) {
+function JobRow({ job, onNavigateToFolder }: { job: Job; onNavigateToFolder?(path: string): void }) {
   const { t, i18n } = useTranslation();
   const Icon = JOB_ICONS[job.kind];
   const isActive = isJobActive(job.status);
@@ -1071,7 +1115,7 @@ function JobRow({ job, onNavigateToFolder }: { job: Job; onNavigateToFolder(path
                   toast.error(t('contextMenus.toasts.couldNotShowExplorer', { err })),
                 ),
             }
-          : job.status === JobStatus.Success && JOB_KINDS_WITH_FOLDER.includes(job.kind)
+          : onNavigateToFolder && job.status === JobStatus.Success && JOB_KINDS_WITH_FOLDER.includes(job.kind)
             ? { tooltip: t('library.jobs.openInLibrary'), run: () => onNavigateToFolder(detail) }
             : null;
   const RowElement = action ? 'button' : 'div';
@@ -1261,7 +1305,7 @@ function AiJobsSection({ unprocessedPaths }: { unprocessedPaths: string[] }) {
   );
 }
 
-export function JobsMenu({ onNavigateToFolder }: { onNavigateToFolder(path: string): void }) {
+export function JobsMenu({ onNavigateToFolder }: { onNavigateToFolder?(path: string): void }) {
   const { t, i18n } = useTranslation();
   const jobs = useProcessStore((state) => state.jobs);
   const jobsSeenAt = useProcessStore((state) => state.jobsSeenAt);
@@ -1326,6 +1370,7 @@ export function JobsMenu({ onNavigateToFolder }: { onNavigateToFolder(path: stri
   return (
     <DropdownMenu
       buttonTitle={buttonTooltip}
+      toolbar={!onNavigateToFolder}
       contentClassName="w-80"
       onOpenChange={markJobsSeen}
       buttonContent={

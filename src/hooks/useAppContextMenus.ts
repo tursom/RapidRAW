@@ -86,6 +86,7 @@ import {
   useEditorActions,
 } from './useEditorActions';
 import { useLibraryActions } from './useLibraryActions';
+import { isHistoryMode } from '../utils/appMode';
 import { flushPendingDataWrites } from '../utils/pendingDataWrites';
 import { transferFiles } from './useFileOperations';
 import { globalImageCache } from '../utils/ImageLRUCache';
@@ -96,9 +97,6 @@ import {
   removeFromImmichAlbum,
 } from '../components/immich/immichApi';
 import { useImmichStore } from '../components/immich/useImmichStore';
-
-const isHistoryMenu = () =>
-  useSettingsStore.getState().osPlatform !== 'android' && useLibraryStore.getState().isHistoryMode;
 
 export interface UseAppContextMenusProps {
   handleImageSelect: (path: string) => void;
@@ -323,7 +321,7 @@ export function useAppContextMenus(latestProps: UseAppContextMenusProps) {
 
       const canUndo = historyIndex > 0;
       const canRedo = historyIndex < history.length - 1;
-      const historyMode = isHistoryMenu();
+      const historyMode = isHistoryMode(osPlatform);
 
       const options: Array<Option> = [
         {
@@ -528,7 +526,7 @@ export function useAppContextMenus(latestProps: UseAppContextMenusProps) {
       const { multiSelectedPaths, imageList, albumTree, activeAlbumId, setLibrary } = useLibraryStore.getState();
       const { appSettings, osPlatform } = useSettingsStore.getState();
       const isAndroid = osPlatform === 'android';
-      const historyMode = isHistoryMenu();
+      const historyMode = isHistoryMode(osPlatform);
       const { activeView, setUI, setPanel } = useUIStore.getState();
       const { setProcess } = useProcessStore.getState();
 
@@ -640,7 +638,7 @@ export function useAppContextMenus(latestProps: UseAppContextMenusProps) {
       const mergeLabel = t('contextMenus.editor.mergeHdr');
 
       const handleCreateVirtualCopy = async () => {
-        if (!isSingleSelection || historyMode !== isHistoryMenu()) return;
+        if (!isSingleSelection || historyMode !== isHistoryMode()) return;
         try {
           if (!isAndroid) await flushPendingDataWrites('edits');
           const targetAlbumId = historyMode ? null : activeAlbumId || null;
@@ -654,7 +652,7 @@ export function useAppContextMenus(latestProps: UseAppContextMenusProps) {
               const sortedTree = await invoke<AlbumItem[]>(Invokes.GetAlbums);
               setLibrary({ albumTree: sortedTree });
             }
-            if (!historyMode && !isHistoryMenu()) await props.refreshImageList();
+            if (!historyMode && !isHistoryMode()) await props.refreshImageList();
           } catch (err) {
             if (isAndroid) throw err;
             console.error('Failed to refresh the library after creating a virtual copy:', err);
@@ -674,7 +672,7 @@ export function useAppContextMenus(latestProps: UseAppContextMenusProps) {
 
       const canRename = () => {
         if (isAndroid) return true;
-        if (historyMode !== isHistoryMenu()) return false;
+        if (historyMode !== isHistoryMode()) return false;
         const currentImages = useLibraryStore.getState().imageList;
         const kinds = new Map(currentImages.map((img) => [img.path, img.historyKind]));
         return finalSelection.every((p) => (historyMode ? kinds.get(p) === 'local' : kinds.get(p) !== 'imported'));
@@ -1133,7 +1131,7 @@ export function useAppContextMenus(latestProps: UseAppContextMenusProps) {
     (event: any, path: string | null, isCurrentlyPinned?: boolean) => {
       event.preventDefault();
       event.stopPropagation();
-      if (isHistoryMenu()) return;
+      if (isHistoryMode()) return;
 
       if (!path) {
         showContextMenu(event.clientX, event.clientY, [
@@ -1365,7 +1363,7 @@ export function useAppContextMenus(latestProps: UseAppContextMenusProps) {
     (event: any, item: AlbumItem | null) => {
       event.preventDefault();
       event.stopPropagation();
-      if (isHistoryMenu()) return;
+      if (isHistoryMode()) return;
 
       const { setUI } = useUIStore.getState();
       const { albumTree, setLibrary } = useLibraryStore.getState();
@@ -1593,7 +1591,7 @@ export function useAppContextMenus(latestProps: UseAppContextMenusProps) {
     (event: any) => {
       event.preventDefault();
       event.stopPropagation();
-      if (isHistoryMenu()) return;
+      if (isHistoryMode()) return;
 
       const { copiedFilePaths, setProcess } = useProcessStore.getState();
       const { currentFolderPath, activeAlbumId, imageList, setLibrary } = useLibraryStore.getState();

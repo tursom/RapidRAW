@@ -779,6 +779,7 @@ export default function Filmstrip({
     return () => ro.disconnect();
   }, []);
 
+  const { t } = useTranslation();
   const isHistoryMode = useLibraryStore((s) => s.isHistoryMode);
   const groupingMode: GroupingMode = useSettingsStore((s) =>
     isHistoryMode ? 'off' : (s.appSettings?.grouping ?? 'off'),
@@ -851,8 +852,15 @@ export default function Filmstrip({
 
   return (
     <div ref={containerRef} className="h-full w-full" onClick={onClearSelection} onContextMenu={handleContextMenu}>
-      {size.height > 0 && size.width > 0 && (
-        <FilmstripList key={String(isHistoryMode)} height={size.height} width={size.width} data={listData} />
+      {isHistoryMode && !imageList.length ? (
+        <div className="flex h-full items-center justify-center px-3 text-sm text-text-secondary">
+          {t('historyStrip.empty')}
+        </div>
+      ) : (
+        size.height > 0 &&
+        size.width > 0 && (
+          <FilmstripList key={String(isHistoryMode)} height={size.height} width={size.width} data={listData} />
+        )
       )}
     </div>
   );

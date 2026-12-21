@@ -2,6 +2,7 @@ import { useCallback, useState, useEffect, useMemo } from 'react';
 import { platform } from '@tauri-apps/plugin-os';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { Minus, Square, X } from 'lucide-react';
+import WorkspaceActions from './WorkspaceActions';
 
 const RestoreDownIcon = ({ size = 14, className = '' }) => (
   <svg
@@ -120,6 +121,7 @@ export default function TitleBar() {
         </div>
         <div data-tauri-drag-region className="flex-1 h-full" />
         <div className="flex items-center h-full z-10">
+          <WorkspaceActions />
           {isLinux && (
             <div className="flex items-center gap-2 pr-2 h-full">
               <button

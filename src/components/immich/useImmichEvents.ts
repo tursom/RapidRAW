@@ -8,6 +8,7 @@ import { useLibraryStore } from '../../store/useLibraryStore';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { flushImmichEdits, ImmichSyncStatus } from './immichApi';
 import { useImmichStore } from './useImmichStore';
+import { isHistoryMode } from '../../utils/appMode';
 
 interface DownloadEvent {
   path: string;
@@ -36,12 +37,14 @@ export function useImmichEvents(refreshLibrary: () => void) {
   const uploaded = useRef(0);
   const isConfigured = useImmichStore((state) => state.isConfigured);
   const serverUrl = useSettingsStore((state) => state.appSettings?.immich?.serverUrl);
+  const disabled = useSettingsStore((state) => isHistoryMode(state.osPlatform));
 
   useEffect(() => {
-    useImmichStore.getState().refresh();
-  }, [serverUrl]);
+    if (!disabled) useImmichStore.getState().refresh();
+  }, [disabled, serverUrl]);
 
   useEffect(() => {
+    if (disabled) return;
     const unlisteners = [
       listen<DownloadEvent>('immich-download', ({ payload }) => {
         if (payload.state === 'done') {
@@ -117,9 +120,9 @@ export function useImmichEvents(refreshLibrary: () => void) {
       clearTimeout(refreshTimer.current);
       unlisteners.forEach((unlisten) => unlisten.then((fn) => fn()));
     };
-  }, [t]);
+  }, [disabled, t]);
   useEffect(() => {
-    if (!isConfigured) return;
+    if (disabled || !isConfigured) return;
     const unlisten = getCurrentWindow().onCloseRequested(async (event) => {
       try {
         const status = await flushImmichEdits();
@@ -138,5 +141,5 @@ export function useImmichEvents(refreshLibrary: () => void) {
     return () => {
       unlisten.then((fn) => fn());
     };
-  }, [t, isConfigured]);
+  }, [disabled, t, isConfigured]);
 }

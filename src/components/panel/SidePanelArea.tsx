@@ -6,6 +6,7 @@ import { useDroppable, useDndMonitor } from '@dnd-kit/core';
 import {
   DEFAULT_PANEL_SECTION_HEIGHT,
   DEFAULT_LEFT_PANEL_SECTION_HEIGHT,
+  getDockPanels,
   getReopenedPanelWidth,
   SwitcherPlacement,
   useUIStore,
@@ -14,8 +15,6 @@ import { Panel, PanelRegion } from '../ui/AppProperties';
 import PanelSwitcher, { MobilePanelSwitcher } from './PanelSwitcher';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { isHistoryMode } from '../../utils/appMode';
-
-const isModalPanel = (panel: Panel) => panel === Panel.Metadata || panel === Panel.Export;
 
 const COLLAPSE_THRESHOLD = 200;
 
@@ -61,7 +60,7 @@ function RegionDroppableContainer({
   const historyMode = isHistoryMode(useSettingsStore((s) => s.osPlatform));
   const isFullLayout = useUIStore((s) => s.isFullLayout);
   const historyFull = historyMode && isFullLayout;
-  const visiblePanels = historyFull ? panelsInRegion.filter((panel) => !isModalPanel(panel)) : panelsInRegion;
+  const visiblePanels = getDockPanels(panelsInRegion, historyMode, isFullLayout);
   const activePanel = visiblePanels.includes(activePanels[region] as Panel)
     ? activePanels[region]
     : (visiblePanels[0] ?? null);
@@ -402,8 +401,8 @@ export default function SidePanelArea({
     }
   }, [side, setUI, historyFull]);
 
-  const topPanels = panelLayout[topRegion].filter((panel) => !historyFull || !isModalPanel(panel));
-  const bottomPanels = panelLayout[bottomRegion].filter((panel) => !historyFull || !isModalPanel(panel));
+  const topPanels = getDockPanels(panelLayout[topRegion], historyMode, isFullLayout);
+  const bottomPanels = getDockPanels(panelLayout[bottomRegion], historyMode, isFullLayout);
   const hasTop = topPanels.length > 0;
   const hasBottom = bottomPanels.length > 0;
   const useFlexibleLeftSplit = historyFull && side === 'left' && hasTop && hasBottom;

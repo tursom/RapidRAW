@@ -121,11 +121,18 @@ export const getReopenedPanelWidth = (width: number, side?: 'left' | 'right') =>
 const isModalPanel = (panel: Panel): panel is Panel.Metadata | Panel.Export =>
   panel === Panel.Metadata || panel === Panel.Export;
 
-const getDockPanels = (panels: Panel[], usePanelModals: boolean) =>
-  usePanelModals ? panels.filter((panel) => !isModalPanel(panel)) : panels;
+const isLibraryPanel = (panel: Panel) => panel === Panel.FolderTree || panel === Panel.Tethering;
+
+export const getDockPanels = (panels: Panel[], historyMode: boolean, isFullLayout: boolean) =>
+  historyMode ? panels.filter((panel) => !isLibraryPanel(panel) && !(isFullLayout && isModalPanel(panel))) : panels;
 
 const isToolPanel = (panel: Panel | null): panel is ToolSessionPanel =>
   panel === Panel.Crop || panel === Panel.Masks || panel === Panel.Ai;
+
+export const panelRequiresImage = (panel: Panel) => isToolPanel(panel) || isModalPanel(panel);
+
+const isUnavailableDesktopPanel = (panel: Panel) =>
+  isLibraryPanel(panel) || (panelRequiresImage(panel) && !useEditorStore.getState().selectedImage);
 
 const isFixedToolLayout = (state: Pick<UIState, 'isFullLayout'>) => isHistoryMode() && state.isFullLayout;
 
@@ -138,8 +145,10 @@ export function reconcileWorkspace(
   const historyMode = isHistoryMode(osPlatform);
   const fixedToolLayout = historyMode && isFullLayout;
   const allowedPanels = new Set(
-    ALL_PANELS.filter(
-      (panel) => (panel !== Panel.Curves || historyMode) && (panel !== Panel.Tethering || isTetheringSupported),
+    ALL_PANELS.filter((panel) =>
+      historyMode
+        ? !isLibraryPanel(panel)
+        : panel !== Panel.Curves && (panel !== Panel.Tethering || isTetheringSupported),
     ),
   );
 
@@ -149,13 +158,9 @@ export function reconcileWorkspace(
     leftTopHeight: historyMode ? DEFAULT_LEFT_PANEL_SECTION_HEIGHT : DEFAULT_PANEL_SECTION_HEIGHT,
     rightTopHeight: DEFAULT_PANEL_SECTION_HEIGHT,
     panelLayout: {
-      leftTop: [
-        ...(historyMode ? [Panel.Curves] : []),
-        Panel.Metadata,
-        Panel.FolderTree,
-        Panel.Export,
-        ...(isTetheringSupported ? [Panel.Tethering] : []),
-      ],
+      leftTop: historyMode
+        ? [Panel.Curves, Panel.Metadata, Panel.Export]
+        : [Panel.Metadata, Panel.FolderTree, Panel.Export, ...(isTetheringSupported ? [Panel.Tethering] : [])],
       leftBottom: fixedToolLayout ? [Panel.Crop, Panel.Masks, Panel.Ai, Panel.Presets] : [],
       rightTop: fixedToolLayout
         ? [Panel.Adjustments]
@@ -239,7 +244,7 @@ export function reconcileWorkspace(
 
   (['leftTop', 'leftBottom', 'rightTop', 'rightBottom'] as PanelRegion[]).forEach((region) => {
     const currentActive = savedWorkspace.activePanels?.[region];
-    const dockPanels = getDockPanels(sanitizedLayout[region], historyMode && isFullLayout);
+    const dockPanels = getDockPanels(sanitizedLayout[region], historyMode, isFullLayout);
     if (needsCurvesMigration && region === 'leftTop') {
       sanitizedActive[region] = Panel.Curves;
     } else if (currentActive && dockPanels.includes(currentActive)) {
@@ -285,12 +290,6 @@ export const isStandaloneCurvesVisible = (state: UIState) =>
       (isLeft ? state.leftPanelWidth : state.rightPanelWidth) >= 200
     );
   });
-
-const getPanelModalUpdate = (state: UIState, panel: Panel): Partial<UIState> | null => {
-  if (!isHistoryMode() || !state.isFullLayout || !isModalPanel(panel)) return null;
-  if (state.activeView === 'editor' && !useEditorStore.getState().selectedImage) return {};
-  return { panelModal: panel };
-};
 
 export interface UIState {
   activeView: string;
@@ -379,33 +378,10 @@ export const useUIStore = create<UIState>((set, get) => ({
   isLibraryExportPanelVisible: false,
   isSettingsOpen: false,
 
-  leftPanelWidth: DEFAULT_PANEL_WIDTH,
-  rightPanelWidth: DEFAULT_PANEL_WIDTH,
+  ...reconcileWorkspace(undefined, false),
   bottomPanelHeight: DEFAULT_BOTTOM_PANEL_HEIGHT,
-  leftTopHeight: DEFAULT_PANEL_SECTION_HEIGHT,
-  rightTopHeight: DEFAULT_PANEL_SECTION_HEIGHT,
   compactEditorPanelHeightOverride: null,
-
-  panelLayout: {
-    leftTop: [Panel.Metadata, Panel.FolderTree, Panel.Export],
-    leftBottom: [],
-    rightTop: [Panel.Adjustments, Panel.Crop, Panel.Masks, Panel.Ai, Panel.Presets],
-    rightBottom: [],
-  },
-  activePanels: {
-    leftTop: Panel.FolderTree,
-    leftBottom: null,
-    rightTop: Panel.Adjustments,
-    rightBottom: null,
-  },
   activeLayoutDragItem: null,
-
-  panelSwitcherPlacement: {
-    leftTop: 'bottom',
-    leftBottom: 'bottom',
-    rightTop: 'right',
-    rightBottom: 'right',
-  },
   setPanelSwitcherPlacement: (region, placement) =>
     set((state) =>
       isFixedToolLayout(state)
@@ -466,21 +442,29 @@ export const useUIStore = create<UIState>((set, get) => ({
 
   setUI: (updater) =>
     set((state) => {
-      const updates = typeof updater === 'function' ? updater(state) : updater;
-      if (!isHistoryMode()) return updates;
+      const patch = typeof updater === 'function' ? updater(state) : updater;
+      if (patch === state || !isHistoryMode()) return patch;
+      // Reject stale panel selections without dropping unrelated updates (e.g. a layout change).
+      const updates = { ...patch };
+      if (updates.activeView === 'library') updates.activeView = 'editor';
+      if (updates.activePanel && isUnavailableDesktopPanel(updates.activePanel)) delete updates.activePanel;
+      if (updates.renderedPanel && isUnavailableDesktopPanel(updates.renderedPanel)) delete updates.renderedPanel;
+      if (updates.panelModal && isUnavailableDesktopPanel(updates.panelModal)) updates.panelModal = null;
       const nextIsFullLayout = updates.isFullLayout ?? state.isFullLayout;
       if (!nextIsFullLayout) {
         // Compact panels render the global selection, not the full layout's regional selection.
-        return state.isFullLayout ? { ...updates, panelModal: null } : updates;
+        if (!updates.panelLayout) return state.isFullLayout ? { ...updates, panelModal: null } : updates;
+        return {
+          ...updates,
+          ...reconcileWorkspace({ ...state, ...updates }, false, undefined, false),
+          panelModal: null,
+        };
       }
       if (state.isFullLayout && !updates.panelLayout) return updates;
 
       // Initialization also writes a workspace while already full; normalize its mode as well.
       const next = { ...state, ...updates };
-      const workspace = reconcileWorkspace(
-        next,
-        Object.values(next.panelLayout).some((panels) => panels.includes(Panel.Tethering)),
-      );
+      const workspace = reconcileWorkspace(next, false);
       const activePanel =
         isToolPanel(next.activePanel) && useEditorStore.getState().selectedImage ? next.activePanel : Panel.Adjustments;
       return {
@@ -493,12 +477,11 @@ export const useUIStore = create<UIState>((set, get) => ({
       };
     }),
 
-  setLayoutDragItem: (panel) => set((state) => ({ activeLayoutDragItem: isFixedToolLayout(state) ? null : panel })),
+  setLayoutDragItem: (panel) => set({ activeLayoutDragItem: isHistoryMode() ? null : panel }),
 
   movePanel: (panel, toRegion) =>
     set((state) => {
-      if (isFixedToolLayout(state)) return state;
-      if (panel === Panel.Curves && (!isHistoryMode() || !state.isFullLayout)) return state;
+      if (isHistoryMode() || panel === Panel.Curves) return state;
       const layout = {
         leftTop: [...state.panelLayout.leftTop],
         leftBottom: [...state.panelLayout.leftBottom],
@@ -518,7 +501,7 @@ export const useUIStore = create<UIState>((set, get) => ({
       if (!layout[toRegion].includes(panel)) layout[toRegion].push(panel);
 
       if (fromRegion && active[fromRegion] === panel) {
-        active[fromRegion] = getDockPanels(layout[fromRegion], isHistoryMode() && state.isFullLayout)[0] ?? null;
+        active[fromRegion] = layout[fromRegion][0] ?? null;
       }
 
       active[toRegion] = panel;
@@ -527,14 +510,14 @@ export const useUIStore = create<UIState>((set, get) => ({
         panelLayout: layout,
         activePanels: active,
         activeLayoutDragItem: null,
-        ...(panel === Panel.Curves ? {} : { activePanel: panel, renderedPanel: panel }),
+        activePanel: panel,
+        renderedPanel: panel,
       };
     }),
 
   movePanelToIndex: (panel, toRegion, index) =>
     set((state) => {
-      if (isFixedToolLayout(state)) return state;
-      if (panel === Panel.Curves && (!isHistoryMode() || !state.isFullLayout)) return state;
+      if (isHistoryMode() || panel === Panel.Curves) return state;
       const layout = {
         leftTop: [...state.panelLayout.leftTop],
         leftBottom: [...state.panelLayout.leftBottom],
@@ -555,7 +538,7 @@ export const useUIStore = create<UIState>((set, get) => ({
       layout[toRegion].splice(clampedIndex, 0, panel);
 
       if (fromRegion && active[fromRegion] === panel) {
-        active[fromRegion] = getDockPanels(layout[fromRegion], isHistoryMode() && state.isFullLayout)[0] ?? null;
+        active[fromRegion] = layout[fromRegion][0] ?? null;
       }
       active[toRegion] = panel;
 
@@ -563,19 +546,19 @@ export const useUIStore = create<UIState>((set, get) => ({
         panelLayout: layout,
         activePanels: active,
         activeLayoutDragItem: null,
-        ...(panel === Panel.Curves ? {} : { activePanel: panel, renderedPanel: panel }),
+        activePanel: panel,
+        renderedPanel: panel,
       };
     }),
 
   setActivePanel: (region, panel) =>
     set((state) => {
       if (!panel) return state;
-      const modalUpdate = getPanelModalUpdate(state, panel);
-      if (modalUpdate !== null) return modalUpdate;
+      if (isHistoryMode() && isUnavailableDesktopPanel(panel)) return state;
       if (panel === Panel.Curves && (!isHistoryMode() || !state.isFullLayout)) return state;
       const fixedToolLayout = isFixedToolLayout(state);
+      if (fixedToolLayout && isModalPanel(panel)) return { panelModal: panel };
       if (fixedToolLayout && !state.panelLayout[region].includes(panel)) return state;
-      if (fixedToolLayout && isToolPanel(panel) && !useEditorStore.getState().selectedImage) return state;
       const globalPanel = fixedToolLayout && panel === Panel.Presets ? Panel.Adjustments : panel;
       const updates: Partial<UIState> = {
         activePanels: { ...state.activePanels, [region]: panel },
@@ -611,12 +594,6 @@ export const useUIStore = create<UIState>((set, get) => ({
   setPanel: (panelId) => {
     const state = get();
     if (!panelId) return;
-    const modalUpdate = getPanelModalUpdate(state, panelId);
-    if (modalUpdate !== null) {
-      set(modalUpdate);
-      return;
-    }
-
     if (isFixedToolLayout(state) && panelId === Panel.Adjustments) {
       // This explicit command exits a tool; interacting with Adjustments content does not.
       set({
@@ -713,13 +690,22 @@ useUIStore.subscribe((state, prev) => {
 });
 
 useEditorStore.subscribe((state, prev) => {
-  if (state.selectedImage || !prev.selectedImage) return;
+  if (state.selectedImage || !prev.selectedImage || !isHistoryMode()) return;
   const ui = useUIStore.getState();
-  if (!isFixedToolLayout(ui)) return;
-  if (!isToolPanel(ui.activePanel) && !isToolPanel(ui.activePanels.leftBottom)) return;
+  // Compact mode renders activePanel directly, but its regional selections can still be saved.
+  const activePanels = { ...ui.activePanels };
+  for (const region of Object.keys(activePanels) as PanelRegion[]) {
+    const current = activePanels[region];
+    if (current && panelRequiresImage(current)) {
+      activePanels[region] = ui.panelLayout[region].find((panel) => !panelRequiresImage(panel)) ?? null;
+    }
+  }
+  const activePanel = !ui.isFullLayout && ui.activePanel !== Panel.Adjustments ? Panel.Presets : Panel.Adjustments;
   ui.setUI({
-    activePanels: { ...ui.activePanels, leftBottom: Panel.Presets },
-    activePanel: Panel.Adjustments,
-    renderedPanel: Panel.Adjustments,
+    isFullScreen: false,
+    panelModal: null,
+    activePanels,
+    activePanel,
+    renderedPanel: activePanel,
   });
 });

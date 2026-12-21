@@ -20,8 +20,10 @@ import FlagToggles from '../ui/FlagToggles';
 import Text from '../ui/Text';
 import { useEditorStore } from '../../store/useEditorStore';
 import { useLibraryStore } from '../../store/useLibraryStore';
+import { useSettingsStore } from '../../store/useSettingsStore';
 import { useLibraryActions } from '../../hooks/useLibraryActions';
 import { getReopenedPanelWidth, useUIStore } from '../../store/useUIStore';
+import { isHistoryMode } from '../../utils/appMode';
 import { COLOR_LABELS } from '../../utils/adjustments';
 
 interface BottomBarProps {
@@ -235,6 +237,7 @@ export default function BottomBar({
   const total = totalImages ?? 0;
   const showSelectionCounter = numSelected > 1;
 
+  const historyMode = useSettingsStore((state) => isHistoryMode(state.osPlatform));
   const isFilterExpanded = Boolean(uiVisibility.quickFilter);
 
   const toggleQuickFilter = () => {
@@ -377,7 +380,7 @@ export default function BottomBar({
               multiSelectedPaths={multiSelectedPaths}
               onClearSelection={onClearSelection}
               onContextMenu={onContextMenu}
-              onEmptyAreaContextMenu={onEmptyAreaContextMenu}
+              onEmptyAreaContextMenu={historyMode ? undefined : onEmptyAreaContextMenu}
               onImageSelect={onImageSelect}
               onRequestThumbnails={onRequestThumbnails}
               selectedImage={selectedImage}
@@ -390,6 +393,7 @@ export default function BottomBar({
       <div
         className={clsx(
           'shrink-0 h-12 flex items-center justify-between px-3',
+          historyMode && 'overflow-x-auto [scrollbar-width:thin] [&>div]:shrink-0',
           !isLibraryView && 'border-t transition-colors duration-300',
           !isLibraryView && showFilmstrip && isFilmstripVisible ? 'border-surface' : 'border-transparent',
         )}
@@ -479,155 +483,160 @@ export default function BottomBar({
             </button>
           </div>
 
-          <div className="h-5 w-px bg-surface"></div>
+          {!historyMode && (
+            <>
+              <div className="h-5 w-px bg-surface"></div>
+              <div
+                className={clsx(
+                  'flex items-center transition-all duration-300',
+                  isFilterExpanded ? 'bg-surface rounded-md' : 'bg-transparent',
+                )}
+              >
+                <button
+                  className={clsx(
+                    'relative w-8 h-8 flex items-center justify-center rounded-md transition-colors shrink-0',
+                    isFilterExpanded
+                      ? 'text-text-primary'
+                      : 'text-text-secondary hover:bg-surface hover:text-text-primary',
+                  )}
+                  onClick={toggleQuickFilter}
+                  data-tooltip={t('ui.bottomBar.tooltips.quickFilter')}
+                >
+                  <Filter size={18} />
+                </button>
 
-          <div
-            className={clsx(
-              'flex items-center transition-all duration-300',
-              isFilterExpanded ? 'bg-surface rounded-md' : 'bg-transparent',
-            )}
-          >
-            <button
-              className={clsx(
-                'relative w-8 h-8 flex items-center justify-center rounded-md transition-colors shrink-0',
-                isFilterExpanded ? 'text-text-primary' : 'text-text-secondary hover:bg-surface hover:text-text-primary',
-              )}
-              onClick={toggleQuickFilter}
-              data-tooltip={t('ui.bottomBar.tooltips.quickFilter')}
-            >
-              <Filter size={18} />
-            </button>
+                <div
+                  className={clsx(
+                    'flex items-center transition-all duration-300 ease-in-out overflow-hidden',
+                    // Increased max-w so stars + flags + colors all fit without clipping
+                    isFilterExpanded ? 'max-w-xl opacity-100 pr-2 ml-1' : 'max-w-0 opacity-0 pr-0 ml-0',
+                  )}
+                >
+                  <div className="flex items-center gap-3 whitespace-nowrap">
+                    {/* 1. Star Rating Filter */}
+                    <div className="flex items-center gap-0.5">
+                      {[1, 2, 3, 4, 5].map((starValue) => {
+                        const isFilled = filterCriteria.rating > 0 && starValue <= filterCriteria.rating;
+                        return (
+                          <button
+                            key={`qf-star-${starValue}`}
+                            data-tooltip={`${starValue} ${t(ratingOp.suffixKey)}`}
+                            onClick={() =>
+                              setFilterCriteria((prev) => ({
+                                ...prev,
+                                rating: prev.rating === starValue ? 0 : starValue,
+                              }))
+                            }
+                            className="p-0.5 focus:outline-none"
+                          >
+                            <Star
+                              size={16}
+                              className={clsx(
+                                'transition-colors duration-150',
+                                isFilled ? 'text-accent fill-accent' : 'text-text-secondary hover:text-accent',
+                              )}
+                            />
+                          </button>
+                        );
+                      })}
+                      {(() => {
+                        const op = ratingOp;
+                        return (
+                          <button
+                            onClick={() => setFilterCriteria((prev) => ({ ...prev, ratingOperator: op.next }))}
+                            data-tooltip={t(op.labelKey)}
+                            className="ml-1 w-5 h-5 flex items-center justify-center rounded text-sm font-semibold text-text-secondary hover:text-text-primary focus:outline-none"
+                          >
+                            {op.symbol}
+                          </button>
+                        );
+                      })()}
+                    </div>
 
-            <div
-              className={clsx(
-                'flex items-center transition-all duration-300 ease-in-out overflow-hidden',
-                // Increased max-w so stars + flags + colors all fit without clipping
-                isFilterExpanded ? 'max-w-xl opacity-100 pr-2 ml-1' : 'max-w-0 opacity-0 pr-0 ml-0',
-              )}
-            >
-              <div className="flex items-center gap-3 whitespace-nowrap">
-                {/* 1. Star Rating Filter */}
-                <div className="flex items-center gap-0.5">
-                  {[1, 2, 3, 4, 5].map((starValue) => {
-                    const isFilled = filterCriteria.rating > 0 && starValue <= filterCriteria.rating;
-                    return (
-                      <button
-                        key={`qf-star-${starValue}`}
-                        data-tooltip={`${starValue} ${t(ratingOp.suffixKey)}`}
-                        onClick={() =>
-                          setFilterCriteria((prev) => ({
-                            ...prev,
-                            rating: prev.rating === starValue ? 0 : starValue,
-                          }))
-                        }
-                        className="p-0.5 focus:outline-none"
-                      >
-                        <Star
-                          size={16}
-                          className={clsx(
-                            'transition-colors duration-150',
-                            isFilled ? 'text-accent fill-accent' : 'text-text-secondary hover:text-accent',
-                          )}
-                        />
-                      </button>
-                    );
-                  })}
-                  {(() => {
-                    const op = ratingOp;
-                    return (
-                      <button
-                        onClick={() => setFilterCriteria((prev) => ({ ...prev, ratingOperator: op.next }))}
-                        data-tooltip={t(op.labelKey)}
-                        className="ml-1 w-5 h-5 flex items-center justify-center rounded text-sm font-semibold text-text-secondary hover:text-text-primary focus:outline-none"
-                      >
-                        {op.symbol}
-                      </button>
-                    );
-                  })()}
-                </div>
+                    <div className="h-4 w-px bg-border-color"></div>
 
-                <div className="h-4 w-px bg-border-color"></div>
+                    <div className="flex items-center gap-1.5">
+                      {(() => {
+                        const PickIcon = FLAG_ICONS[ImageFlag.Pick];
+                        const isPickedActive = filterCriteria.flagStatus === FlagStatus.Picked;
+                        return (
+                          <button
+                            className="focus:outline-none transition-transform active:scale-95 hover:scale-110"
+                            onClick={() => handleToggleFlagFilter(FlagStatus.Picked)}
+                            data-tooltip={t('library.filters.flag.picked')}
+                          >
+                            <PickIcon
+                              size={16}
+                              className={clsx(
+                                'transition-colors duration-150',
+                                isPickedActive ? 'text-accent fill-accent' : 'text-text-secondary hover:text-accent',
+                              )}
+                            />
+                          </button>
+                        );
+                      })()}
 
-                <div className="flex items-center gap-1.5">
-                  {(() => {
-                    const PickIcon = FLAG_ICONS[ImageFlag.Pick];
-                    const isPickedActive = filterCriteria.flagStatus === FlagStatus.Picked;
-                    return (
-                      <button
-                        className="focus:outline-none transition-transform active:scale-95 hover:scale-110"
-                        onClick={() => handleToggleFlagFilter(FlagStatus.Picked)}
-                        data-tooltip={t('library.filters.flag.picked')}
-                      >
-                        <PickIcon
-                          size={16}
-                          className={clsx(
-                            'transition-colors duration-150',
-                            isPickedActive ? 'text-accent fill-accent' : 'text-text-secondary hover:text-accent',
-                          )}
-                        />
-                      </button>
-                    );
-                  })()}
+                      {(() => {
+                        const RejectIcon = FLAG_ICONS[ImageFlag.Reject];
+                        const isRejectActive = filterCriteria.flagStatus === FlagStatus.Rejected;
+                        return (
+                          <button
+                            className="focus:outline-none transition-transform active:scale-95 hover:scale-110"
+                            onClick={() => handleToggleFlagFilter(FlagStatus.Rejected)}
+                            data-tooltip={t('library.filters.flag.rejected')}
+                          >
+                            <RejectIcon
+                              size={16}
+                              className={clsx(
+                                'transition-colors duration-150',
+                                isRejectActive ? 'text-accent' : 'text-text-secondary hover:text-accent',
+                              )}
+                            />
+                          </button>
+                        );
+                      })()}
+                    </div>
 
-                  {(() => {
-                    const RejectIcon = FLAG_ICONS[ImageFlag.Reject];
-                    const isRejectActive = filterCriteria.flagStatus === FlagStatus.Rejected;
-                    return (
-                      <button
-                        className="focus:outline-none transition-transform active:scale-95 hover:scale-110"
-                        onClick={() => handleToggleFlagFilter(FlagStatus.Rejected)}
-                        data-tooltip={t('library.filters.flag.rejected')}
-                      >
-                        <RejectIcon
-                          size={16}
-                          className={clsx(
-                            'transition-colors duration-150',
-                            isRejectActive ? 'text-accent' : 'text-text-secondary hover:text-accent',
-                          )}
-                        />
-                      </button>
-                    );
-                  })()}
-                </div>
+                    <div className="h-4 w-px bg-border-color"></div>
 
-                <div className="h-4 w-px bg-border-color"></div>
+                    <div className="flex items-center gap-1.5">
+                      {allColors.map((color) => {
+                        const isSelected = (filterCriteria.colors || []).includes(color.name);
 
-                <div className="flex items-center gap-1.5">
-                  {allColors.map((color) => {
-                    const isSelected = (filterCriteria.colors || []).includes(color.name);
+                        const tooltipTitle =
+                          color.name === 'none'
+                            ? t('library.header.viewOptions.noLabel')
+                            : t(`contextMenus.colors.${color.name}`, {
+                                defaultValue: color.name.charAt(0).toUpperCase() + color.name.slice(1),
+                              });
 
-                    const tooltipTitle =
-                      color.name === 'none'
-                        ? t('library.header.viewOptions.noLabel')
-                        : t(`contextMenus.colors.${color.name}`, {
-                            defaultValue: color.name.charAt(0).toUpperCase() + color.name.slice(1),
-                          });
-
-                    return (
-                      <button
-                        key={`qf-color-${color.name}`}
-                        onClick={() => {
-                          const currentColors = filterCriteria.colors || [];
-                          const newColors = currentColors.includes(color.name)
-                            ? currentColors.filter((c) => c !== color.name)
-                            : [...currentColors, color.name];
-                          setFilterCriteria((prev) => ({ ...prev, colors: newColors }));
-                        }}
-                        className={clsx(
-                          'w-4 h-4 rounded-full transition-transform hover:scale-105 flex items-center justify-center focus:outline-none',
-                          isSelected ? 'ring-2 ring-accent ring-offset-1 ring-offset-bg-primary' : '',
-                        )}
-                        style={{ backgroundColor: color.color }}
-                        data-tooltip={tooltipTitle}
-                      >
-                        {isSelected && <Check size={10} className="text-white drop-shadow-md" />}
-                      </button>
-                    );
-                  })}
+                        return (
+                          <button
+                            key={`qf-color-${color.name}`}
+                            onClick={() => {
+                              const currentColors = filterCriteria.colors || [];
+                              const newColors = currentColors.includes(color.name)
+                                ? currentColors.filter((c) => c !== color.name)
+                                : [...currentColors, color.name];
+                              setFilterCriteria((prev) => ({ ...prev, colors: newColors }));
+                            }}
+                            className={clsx(
+                              'w-4 h-4 rounded-full transition-transform hover:scale-105 flex items-center justify-center focus:outline-none',
+                              isSelected ? 'ring-2 ring-accent ring-offset-1 ring-offset-bg-primary' : '',
+                            )}
+                            style={{ backgroundColor: color.color }}
+                            data-tooltip={tooltipTitle}
+                          >
+                            {isSelected && <Check size={10} className="text-white drop-shadow-md" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
+            </>
+          )}
 
           <div
             className={clsx(

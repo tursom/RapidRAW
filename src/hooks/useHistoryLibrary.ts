@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { convertFileSrc, invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { toast } from 'react-toastify';
@@ -8,7 +8,8 @@ import { useEditorStore } from '../store/useEditorStore';
 import { useLibraryStore } from '../store/useLibraryStore';
 import { useProcessStore } from '../store/useProcessStore';
 import { useSettingsStore } from '../store/useSettingsStore';
-import { clearLibrarySelection, pendingMetadataWrites } from './useLibraryActions';
+import { isHistoryMode } from '../utils/appMode';
+import { pendingMetadataWrites } from './useLibraryActions';
 
 interface HistoryItem {
   path: string;
@@ -36,13 +37,6 @@ async function loadHistory(): Promise<HistoryIndex> {
   }
 }
 
-type Gallery = Pick<
-  ReturnType<typeof useLibraryStore.getState>,
-  'currentFolderPath' | 'activeAlbumId' | 'imageList' | 'imageRatings'
->;
-
-const isDesktop = (platform: string) => ['windows', 'macos', 'linux'].includes(platform);
-
 function reportError(error: unknown) {
   toast.error(t('historyStrip.error', { error: String(error) }));
 }
@@ -56,12 +50,11 @@ function seedThumbnails(items: HistoryItem[]) {
   const thumbnails: Record<string, string> = {};
   const mediumThumbnails: Record<string, string> = {};
   for (const item of items) {
-    if (!item.thumbnailPath || !item.previewPath) continue;
     const version = item.editHash ? `?v=${encodeURIComponent(item.editHash)}` : '';
-    thumbnails[item.path] = convertFileSrc(item.thumbnailPath.replace(/\\/g, '/')) + version;
-    mediumThumbnails[item.path] = convertFileSrc(item.previewPath.replace(/\\/g, '/')) + version;
+    if (item.thumbnailPath) thumbnails[item.path] = convertFileSrc(item.thumbnailPath.replace(/\\/g, '/')) + version;
+    if (item.previewPath) mediumThumbnails[item.path] = convertFileSrc(item.previewPath.replace(/\\/g, '/')) + version;
   }
-  if (Object.keys(thumbnails).length) {
+  if (Object.keys(thumbnails).length || Object.keys(mediumThumbnails).length) {
     useProcessStore.getState().setProcess((state) => ({
       thumbnails: { ...state.thumbnails, ...thumbnails },
       mediumThumbnails: { ...state.mediumThumbnails, ...mediumThumbnails },
@@ -69,9 +62,12 @@ function seedThumbnails(items: HistoryItem[]) {
   }
 }
 
-export function useHistoryLibrary(selectImage: (path: string, open?: boolean) => Promise<void>, back: () => void) {
-  const desktop = useSettingsStore((state) => isDesktop(state.osPlatform));
-  const gallery = useRef<Gallery | null>(null);
+export function useHistoryLibrary(
+  selectImage: (path: string, open?: boolean) => Promise<void>,
+  clearEditor: () => void,
+) {
+  const desktop = useSettingsStore((state) => !!state.osPlatform && isHistoryMode(state.osPlatform));
+  const [historyReady, setHistoryReady] = useState(false);
   const generation = useRef(0);
   const pending = useRef(Promise.resolve());
 
@@ -82,9 +78,7 @@ export function useHistoryLibrary(selectImage: (path: string, open?: boolean) =>
   }, []);
 
   const install = useCallback(({ items }: HistoryIndex) => {
-    const { isHistoryMode, currentFolderPath, activeAlbumId, imageList, imageRatings, setLibrary, multiSelectedPaths } =
-      useLibraryStore.getState();
-    if (!isHistoryMode) gallery.current = { currentFolderPath, activeAlbumId, imageList, imageRatings };
+    const { setLibrary, multiSelectedPaths } = useLibraryStore.getState();
     seedThumbnails(items);
     const ratings = Object.fromEntries(items.map(({ path, image }) => [path, image.rating]));
     setLibrary({
@@ -93,25 +87,9 @@ export function useHistoryLibrary(selectImage: (path: string, open?: boolean) =>
       activeAlbumId: null,
       imageList: items.map(toImage),
       imageRatings: ratings,
-      multiSelectedPaths: isHistoryMode ? multiSelectedPaths.filter((path) => Object.hasOwn(ratings, path)) : [],
+      multiSelectedPaths: multiSelectedPaths.filter((path) => Object.hasOwn(ratings, path)),
     });
   }, []);
-
-  const handleBackToLibrary = useCallback(() => {
-    generation.current++;
-    const { isHistoryMode, setLibrary } = useLibraryStore.getState();
-    if (isHistoryMode && gallery.current) {
-      setLibrary({
-        ...gallery.current,
-        isHistoryMode: false,
-        isViewLoading: false,
-        multiSelectedPaths: [],
-        selectionAnchorPath: null,
-      });
-      gallery.current = null;
-    }
-    back();
-  }, [back]);
 
   const activate = useCallback(
     (path: string) => {
@@ -130,9 +108,7 @@ export function useHistoryLibrary(selectImage: (path: string, open?: boolean) =>
   const handleImageSelect = useCallback(
     (path: string, open = true, reopenSource = false) => {
       const request = ++generation.current;
-      const { isHistoryMode } = useLibraryStore.getState();
-      if (!isDesktop(useSettingsStore.getState().osPlatform) || (!open && !isHistoryMode))
-        return selectImage(path, open);
+      if (!isHistoryMode()) return selectImage(path, open);
       return enqueue(async () => {
         const state = useLibraryStore.getState();
         if (reopenSource || !state.isHistoryMode || !state.imageList.some((image) => image.path === path)) {
@@ -143,7 +119,6 @@ export function useHistoryLibrary(selectImage: (path: string, open?: boolean) =>
           if (!item) throw new Error(path);
           path = item.path;
           const index = await loadHistory();
-          if (request !== generation.current && !useLibraryStore.getState().isHistoryMode) return;
           install(index);
         }
         if (request === generation.current) await activate(path);
@@ -168,7 +143,6 @@ export function useHistoryLibrary(selectImage: (path: string, open?: boolean) =>
           return;
         }
         const index = await loadHistory();
-        if (request !== generation.current && !useLibraryStore.getState().isHistoryMode) return;
         install(index);
         if (request === generation.current) {
           // Never carry a previous multi-selection into a new external open.
@@ -180,26 +154,20 @@ export function useHistoryLibrary(selectImage: (path: string, open?: boolean) =>
     [activate, enqueue, install],
   );
 
-  const initializeHistory = useCallback(async () => {
-    if (!isDesktop(useSettingsStore.getState().osPlatform)) return false;
-    const index = await loadHistory().catch(reportError);
-    if (!index?.items.length) return false;
-    const { initialFileToOpen, externalEditSession } = useProcessStore.getState();
-    if (
-      !generation.current &&
-      !initialFileToOpen &&
-      !externalEditSession &&
-      !useLibraryStore.getState().currentFolderPath
-    ) {
-      install(index);
-      const path = index.lastActivePath ?? index.items[index.items.length - 1].path;
-      requestAnimationFrame(() => {
-        if (!generation.current && useLibraryStore.getState().isHistoryMode) void handleImageSelect(path);
-      });
-    }
-    requestAnimationFrame(() => void invoke('history_revalidate').catch(reportError));
-    return true;
-  }, [handleImageSelect, install]);
+  const initializeHistory = useCallback(
+    (openingFile: boolean) =>
+      enqueue(async () => {
+        const index = await loadHistory();
+        install(index);
+        if (!index.items.length) return;
+        requestAnimationFrame(() => void invoke('history_revalidate').catch(reportError));
+        // Explicit OS opens and drops take precedence, including ones received during history_load.
+        if (openingFile || generation.current) return;
+        const last = index.items.find((item) => item.path === index.lastActivePath) ?? index.items.at(-1)!;
+        await activate(last.path);
+      }).finally(() => setHistoryReady(true)),
+    [activate, enqueue, install],
+  );
 
   const refreshHistory = useCallback(
     () =>
@@ -212,7 +180,7 @@ export function useHistoryLibrary(selectImage: (path: string, open?: boolean) =>
 
   const handleRemoveFromHistory = useCallback(
     (paths: string[]) => {
-      if (!paths.length || !isDesktop(useSettingsStore.getState().osPlatform)) return;
+      if (!paths.length || !isHistoryMode()) return;
       return enqueue(async () => {
         const state = useLibraryStore.getState();
         const list = state.isHistoryMode ? state.imageList : (await loadHistory()).items;
@@ -241,8 +209,7 @@ export function useHistoryLibrary(selectImage: (path: string, open?: boolean) =>
           selectionAnchorPath: selection[0] ?? active ?? null,
         });
         if (!remaining.length) {
-          handleBackToLibrary();
-          clearLibrarySelection();
+          clearEditor();
         } else if (active && removed.has(active)) {
           const index = imageList.findIndex((image) => image.path === active);
           const left = imageList.slice(0, index).filter((image) => !removed.has(image.path));
@@ -250,7 +217,7 @@ export function useHistoryLibrary(selectImage: (path: string, open?: boolean) =>
         }
       });
     },
-    [activate, enqueue, handleBackToLibrary],
+    [activate, enqueue, clearEditor],
   );
 
   useEffect(() => {
@@ -275,7 +242,7 @@ export function useHistoryLibrary(selectImage: (path: string, open?: boolean) =>
     initializeHistory,
     refreshHistory,
     handleImageSelect,
-    handleBackToLibrary,
+    historyReady,
     handleRemoveFromHistory,
     openIntakePaths,
   };

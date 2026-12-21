@@ -17,7 +17,13 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Panel, PanelRegion } from '../ui/AppProperties';
-import { getReopenedPanelWidth, SwitcherPlacement, useUIStore } from '../../store/useUIStore';
+import {
+  getDockPanels,
+  getReopenedPanelWidth,
+  panelRequiresImage,
+  SwitcherPlacement,
+  useUIStore,
+} from '../../store/useUIStore';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { isHistoryMode } from '../../utils/appMode';
 import { useEditorStore } from '../../store/useEditorStore';
@@ -35,7 +41,7 @@ export const PANEL_ICONS: Record<Panel, LucideIcon> = {
   [Panel.Tethering]: Camera,
 };
 
-const PANEL_TITLES: Record<Panel, string> = {
+const PANEL_TITLES = {
   [Panel.Curves]: 'editor.adjustments.sections.curves',
   [Panel.Metadata]: 'editor.switcher.tooltips.info',
   [Panel.Adjustments]: 'editor.switcher.tooltips.adjust',
@@ -46,7 +52,7 @@ const PANEL_TITLES: Record<Panel, string> = {
   [Panel.Export]: 'editor.switcher.tooltips.export',
   [Panel.FolderTree]: 'library.folders.sourcesTitle',
   [Panel.Tethering]: 'editor.switcher.tooltips.tethering',
-};
+} as const satisfies Record<Panel, string>;
 
 function PanelTab({ panel, region, side }: { panel: Panel; region: PanelRegion; side: 'left' | 'right' }) {
   const { t } = useTranslation();
@@ -60,8 +66,7 @@ function PanelTab({ panel, region, side }: { panel: Panel; region: PanelRegion; 
   const historyMode = isHistoryMode(useSettingsStore((s) => s.osPlatform));
   const isFixedLayout = historyMode && isFullLayout;
   const hasImage = useEditorStore((s) => s.selectedImage !== null);
-  const isDisabled =
-    isFixedLayout && !hasImage && (panel === Panel.Crop || panel === Panel.Masks || panel === Panel.Ai);
+  const isDisabled = historyMode && !hasImage && panelRequiresImage(panel);
 
   const isActive = activePanels[region] === panel;
   const Icon = PANEL_ICONS[panel];
@@ -90,6 +95,7 @@ function PanelTab({ panel, region, side }: { panel: Panel; region: PanelRegion; 
       {...(isFixedLayout ? {} : listeners)}
       {...(isFixedLayout ? {} : attributes)}
       disabled={isDisabled}
+      aria-label={t(PANEL_TITLES[panel])}
       className={clsx(
         'relative rounded-md transition-colors duration-200 p-2 shrink-0 disabled:opacity-50 disabled:cursor-not-allowed',
         !isFixedLayout && 'cursor-grab active:cursor-grabbing',
@@ -125,9 +131,7 @@ export default function PanelSwitcher({
   const historyMode = isHistoryMode(useSettingsStore((s) => s.osPlatform));
   const isFullLayout = useUIStore((s) => s.isFullLayout);
   const isFixedLayout = historyMode && isFullLayout;
-  const panels = panelLayout[region].filter(
-    (panel) => !historyMode || !isFullLayout || (panel !== Panel.Metadata && panel !== Panel.Export),
-  );
+  const panels = getDockPanels(panelLayout[region], historyMode, isFullLayout);
   const movePanelToIndex = useUIStore((s) => s.movePanelToIndex);
 
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
@@ -275,6 +279,9 @@ export function MobilePanelSwitcher({
   onPanelSelect: (id: Panel) => void;
   placement?: 'bottom' | 'right';
 }) {
+  const { t } = useTranslation();
+  const historyMode = isHistoryMode(useSettingsStore((s) => s.osPlatform));
+  const hasImage = useEditorStore((s) => s.selectedImage !== null);
   const MOBILE_PANELS = [
     Panel.Metadata,
     Panel.Adjustments,
@@ -303,9 +310,11 @@ export function MobilePanelSwitcher({
         return (
           <button
             key={id}
+            disabled={historyMode && !hasImage && panelRequiresImage(id)}
+            aria-label={t(PANEL_TITLES[id])}
             onClick={() => onPanelSelect(id)}
             className={clsx(
-              'p-2 rounded-md shrink-0 transition-colors',
+              'p-2 rounded-md shrink-0 transition-colors disabled:opacity-50 disabled:cursor-not-allowed',
               isActive
                 ? 'bg-surface text-text-primary'
                 : 'text-text-secondary hover:bg-surface hover:text-text-primary',

@@ -1,13 +1,31 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { toast } from 'react-toastify';
 import { useEditorStore } from '../store/useEditorStore';
 import { useLibraryStore } from '../store/useLibraryStore';
 import { useSettingsStore } from '../store/useSettingsStore';
+import { isHistoryMode } from '../utils/appMode';
 import { Invokes } from '../components/ui/AppProperties';
 import { INITIAL_ADJUSTMENTS, normalizeLoadedAdjustments } from '../utils/adjustments';
 
+// Give the restored canvas a paint before starting the full decode. A minimized
+// WebView may suspend animation frames; a bad or unavailable preview must not stall startup.
+function firstPreviewPaint(src: string) {
+  return new Promise<void>((resolve) => {
+    const preview = new Image();
+    const timeout = window.setTimeout(resolve, 250);
+    const done = () => {
+      window.clearTimeout(timeout);
+      resolve();
+    };
+    preview.onload = () => requestAnimationFrame(() => requestAnimationFrame(done));
+    preview.onerror = done;
+    preview.src = src;
+  });
+}
+
 export function useImageLoader(cachedEditStateRef: React.RefObject<any>) {
+  const firstLoad = useRef(true);
   const selectedImage = useEditorStore((s) => s.selectedImage);
   const adjustments = useEditorStore((s) => s.adjustments);
   const histogram = useEditorStore((s) => s.histogram);
@@ -97,6 +115,13 @@ export function useImageLoader(cachedEditStateRef: React.RefObject<any>) {
           if (isEffectActive) {
             console.error('Failed to load image:', err);
             toast.error(`Failed to load image: ${err}`);
+            if (isHistoryMode()) {
+              // The failed item stays on the strip and can be retried, but isn't an editable selection.
+              const library = useLibraryStore.getState();
+              if (library.libraryActivePath === selectedImage.path) {
+                setLibrary({ libraryActivePath: null, selectionAnchorPath: null, multiSelectedPaths: [] });
+              }
+            }
             setEditor({ selectedImage: null });
           }
         } finally {
@@ -107,8 +132,11 @@ export function useImageLoader(cachedEditStateRef: React.RefObject<any>) {
       };
 
       const loadAll = async () => {
-        await loadMetadataEarly();
+        const preview = firstLoad.current && isHistoryMode() && selectedImage.thumbnailUrl;
+        if (preview) await Promise.all([loadMetadataEarly(), firstPreviewPaint(preview)]);
+        else await loadMetadataEarly();
         if (isEffectActive) {
+          firstLoad.current = false;
           await loadFullImageData();
         }
       };

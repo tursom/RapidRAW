@@ -14,13 +14,13 @@ import { globalImageCache } from '../utils/ImageLRUCache';
 import { debouncedSave, debouncedSetHistory } from './useEditorActions';
 import { clearLibrarySelection } from './useLibraryActions';
 import { computeSortedLibrary } from './useSortedLibrary';
+import { isHistoryMode } from '../utils/appMode';
 import { getImmichAlbumImages, isImmichAlbumId } from '../components/immich/immichApi';
 
 export interface AppNavigationProps {
   clearThumbnailQueue: () => void;
   refs: {
     transformWrapperRef: React.RefObject<any>;
-    preloadedDataRef: React.RefObject<any>;
     cachedEditStateRef: React.RefObject<any>;
     selectedImagePathRef: React.RefObject<string | null>;
     isBackendReadyRef: React.RefObject<boolean>;
@@ -105,7 +105,6 @@ const loadExifForImages = async (
 export function useAppNavigation({ clearThumbnailQueue, refs }: AppNavigationProps) {
   const {
     transformWrapperRef,
-    preloadedDataRef,
     cachedEditStateRef,
     selectedImagePathRef,
     isBackendReadyRef,
@@ -116,6 +115,7 @@ export function useAppNavigation({ clearThumbnailQueue, refs }: AppNavigationPro
   } = refs;
 
   const handleGoHome = useCallback(() => {
+    if (isHistoryMode()) return;
     useLibraryStore.getState().setLibrary({
       isHistoryMode: false,
       rootPaths: [],
@@ -132,7 +132,18 @@ export function useAppNavigation({ clearThumbnailQueue, refs }: AppNavigationPro
   }, []);
 
   const handleBackToLibrary = useCallback(() => {
-    if (useSettingsStore.getState().osPlatform !== 'android') imageSelectGeneration++;
+    if (isHistoryMode()) {
+      if (useLibraryStore.getState().imageList.length) return;
+      // Last entry removed: invalidate in-flight cache and metadata callbacks before clearing the canvas.
+      imageSelectGeneration++;
+      selectedImagePathRef.current = null;
+      debouncedSave.flush();
+      debouncedSetHistory.cancel();
+      clearLibrarySelection();
+      useLibraryStore.getState().setLibrary({ isViewLoading: false });
+      useUIStore.getState().setUI({ activeView: 'editor', isFullScreen: false, panelModal: null });
+      return;
+    }
     const { selectedImage } = useEditorStore.getState();
     const { setLibrary } = useLibraryStore.getState();
     const { setUI } = useUIStore.getState();
@@ -349,6 +360,7 @@ export function useAppNavigation({ clearThumbnailQueue, refs }: AppNavigationPro
       preserveEditor = false,
       skipHistory = false,
     ) => {
+      if (isHistoryMode()) return;
       const { appSettings, handleSettingsChange } = useSettingsStore.getState();
       const { pinnedFolders } = appSettings || { pinnedFolders: [] };
       const { setLibrary, sortCriteria } = useLibraryStore.getState();
@@ -461,6 +473,7 @@ export function useAppNavigation({ clearThumbnailQueue, refs }: AppNavigationPro
 
   const handleSelectAlbum = useCallback(
     async (albumId: string, albumName: string, imagePaths: string[], preserveEditor = false, skipHistory = false) => {
+      if (isHistoryMode()) return false;
       const { setLibrary, sortCriteria } = useLibraryStore.getState();
       const { setUI } = useUIStore.getState();
 
@@ -552,6 +565,7 @@ export function useAppNavigation({ clearThumbnailQueue, refs }: AppNavigationPro
   }, [handleSelectSubfolder, handleSelectAlbum]);
 
   const handleOpenFolder = useCallback(async () => {
+    if (isHistoryMode()) return;
     const { osPlatform, appSettings, handleSettingsChange } = useSettingsStore.getState();
     const { rootPaths, folderTrees, setLibrary } = useLibraryStore.getState();
     const isAndroid = osPlatform === 'android';
@@ -600,6 +614,7 @@ export function useAppNavigation({ clearThumbnailQueue, refs }: AppNavigationPro
   }, [handleSelectSubfolder]);
 
   const handleContinueSession = () => {
+    if (isHistoryMode()) return;
     const restore = async () => {
       const { appSettings } = useSettingsStore.getState();
       const { setLibrary } = useLibraryStore.getState();
@@ -626,35 +641,19 @@ export function useAppNavigation({ clearThumbnailQueue, refs }: AppNavigationPro
 
       setLibrary({ isTreeLoading: true });
       try {
-        let treesData;
-        if (preloadedDataRef.current?.rootPaths?.join() === rootFolders.join() && preloadedDataRef.current.trees) {
-          treesData = await preloadedDataRef.current.trees;
-          preloadedDataRef.current.trees = undefined;
-        } else {
-          const expandedArr = folderState?.expandedFolders
-            ? Array.from(new Set(folderState.expandedFolders))
-            : rootFolders;
-          treesData = await invoke(Invokes.GetPinnedFolderTrees, {
-            paths: rootFolders,
-            expandedFolders: expandedArr,
-            showImageCounts: appSettings?.enableFolderImageCounts || appSettings?.folderTreeSort?.key === 'imageCount',
-          });
-        }
+        const expandedArr = folderState?.expandedFolders
+          ? Array.from(new Set(folderState.expandedFolders))
+          : rootFolders;
+        const treesData = await invoke<unknown[]>(Invokes.GetPinnedFolderTrees, {
+          paths: rootFolders,
+          expandedFolders: expandedArr,
+          showImageCounts: appSettings?.enableFolderImageCounts || appSettings?.folderTreeSort?.key === 'imageCount',
+        });
         setLibrary({ folderTrees: treesData });
       } catch (err) {
         console.error('Failed to restore folder trees:', err);
       } finally {
         setLibrary({ isTreeLoading: false });
-      }
-
-      let preloadedImages: ImageFile[] | undefined = undefined;
-      if (preloadedDataRef.current?.currentPath === pathToSelect && preloadedDataRef.current.images) {
-        try {
-          preloadedImages = await preloadedDataRef.current.images;
-          preloadedDataRef.current.images = undefined;
-        } catch (e) {
-          console.error('Failed to retrieve preloaded images', e);
-        }
       }
 
       if (pathToSelect && pathToSelect.startsWith('Album: ')) {
@@ -692,7 +691,7 @@ export function useAppNavigation({ clearThumbnailQueue, refs }: AppNavigationPro
           await handleSelectSubfolder(rootFolders[0], false, undefined, false);
         }
       } else {
-        await handleSelectSubfolder(pathToSelect, false, preloadedImages, false);
+        await handleSelectSubfolder(pathToSelect, false, undefined, false);
       }
     };
 
