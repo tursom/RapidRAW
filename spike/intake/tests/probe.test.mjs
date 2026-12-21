@@ -2,8 +2,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
+import { webcrypto } from 'node:crypto';
+import * as dropResolution from '../web/drop-resolution.mjs';
 
-const source = await readFile(new URL('../web/probe.js', import.meta.url), 'utf8');
+// vm.Script is not an ES module. Inject the actual drop helpers into the test realm.
+const source = (await readFile(new URL('../web/probe.js', import.meta.url), 'utf8'))
+  .replace(/import \{[^}]+\} from '\.\/drop-resolution\.mjs';/, '');
 
 function deferred() {
   let resolve;
@@ -43,6 +47,7 @@ async function harness({ native = false, invoke, postMessage } = {}) {
   const elements = Object.fromEntries([
     'versions', 'source', 'case', 'log', 'preview', 'drop', 'clipboard', 'clipboard-mode',
     'additional', 'export', 'export-status', 'clear', 'observation', 'environment',
+    'mac-capture', 'mac-capture-status', 'original-image', 'original-image-status',
   ].map((id) => [id, new Element()]));
   elements.clipboard.disabled = true;
   elements['clipboard-mode'].value = 'compare';
@@ -86,6 +91,7 @@ async function harness({ native = false, invoke, postMessage } = {}) {
     return { click() { downloads.push(blobs.get(this.href)); } };
   };
   const context = vm.createContext({
+    ...dropResolution, crypto: webcrypto,
     document, window, navigator: { userAgent: 'test VM' },
     location: { href: 'http://tauri.localhost/', origin: 'http://tauri.localhost' },
     performance: { now: () => 100 }, Blob,
@@ -137,7 +143,8 @@ test('HTML records preserve supplied isTrusted and dragstart-to-dragend state; n
   assert.equal(inside.isTrusted, true);
   assert.equal(inside.internalDrag, true);
   assert.equal(inside.files[0].name, photo.name);
-  assert.equal(h.images.length, 1, 'internal drop is still observed and decoded');
+  assert.equal(last(h, 'internal-drop-ignored').data.internalDrag, true);
+  assert.equal(h.images.length, 0, 'internal drop is recorded without reading its bytes');
   await h.document.fire('dragend', { isTrusted: true });
   assert.deepEqual(last(h, 'html-dragend').data, { eventSource: 'html', isTrusted: true, internalDrag: false });
   await h.document.fire('drop', { dataTransfer: transfer() });

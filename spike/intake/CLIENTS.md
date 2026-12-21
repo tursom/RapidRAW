@@ -24,6 +24,12 @@ Windows 的 HTML5 模式测本地路径时，勾选 AdditionalObjects 并等注�
 
 每个操作先填写来源、浏览器版本、用例和素材信息，再实际拖入或复制。复制后点“读取系统剪贴板”；没有拖入事件时点“记录当前用例/观察”留下原样结果。每个模式分别导出 JSON，工具显示的 `report-saved.path` 是实际保存位置。新报告会记录 HTML 事件是否可信、是否为窗口内部拖动，以及导出时仍未完成的诊断；`complete=false` 的报告需等操作完成后重新导出。
 
+以下新增入口需要包含 `a848a431` 的构建。旧 `ab016af8` 和仅含时序探针更新的 `13818add` 下载包均不包含这些功能。核对 BUILD.json 或候选构建记录中的源码输入 SHA，不能仅按基底提交判断。Mac arm64 已完成原生构建与部分 GUI 复验，结果见 [Mac 记录](evidence/macos/README.md)；本轮候选不是此前 CI 下载包，尚未获得完整验收。
+
+- **Mac HTML5 本地拖入：**等 `macos-bridge-installed` 后，点击“准备一次 Mac 拖入”，等准备成功再拖入一次。只有一对明确关联的 native/HTML drop 才选择原生路径；下一轮重新准备。未配对、过期或重复事件保留失败，不按文件名猜路径。此为单次实验约束，连续生产入口尚未验收。
+- **来源图片格式：**网页 File 记录实际签名和摘要。唯一 HTTP(S) 来源存在时，可显式点“读取原始图片 URL”；默认不请求。它验证新的网络响应，不声称收到的 PNG 能还原成原 WebP，也不自动带入浏览器认证。
+- **文件复制优先：**剪贴板文件列表有效时直接返回路径，不再把附带图片表示当作原图。GUI 图片读取由 app 自身的 worker 执行，超时后会终止并回收；无需把 ZIP 外的 CLI 留在 app 旁边。500ms 保护和三秒预算已有单机样本，仍为暂定参数，未证明通用完成上界；持续无可靠内容时显示 busy/unresolved，不确认空内容。
+
 CI 包的报告目录使用各自的新标识：`io.github.tursom.rapidraw.intake-spike.native` 或 `.html5`。Mac 默认在 `~/Library/Application Support/<标识>/results/`，Windows 默认在 `%APPDATA%\<标识>\results\`。请以工具返回的实际路径为准。
 
 ## Windows 剪贴板观察
